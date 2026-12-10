@@ -1,0 +1,160 @@
+// Pages CMS: reads { projetos: [...] } from projetos.json.
+// Keep before textos.js and paginas.js, without async or type="module".
+(() => {
+    'use strict';
+    const messages = {
+        pt: { loading: '', empty: 'Nenhum projeto cadastrado.', error: 'Não foi possível carregar os projetos.', retry: 'Tentar novamente', open: 'Ver projeto completo' },
+        en: { loading: '', empty: 'No projects added yet.', error: 'Could not load projects.', retry: 'Try again', open: 'View full project' }
+    };
+    const t = value => typeof value === 'string' ? value : (value?.[currentLang] || value?.pt || '');
+    const el = (tag, classes, text) => {
+        const node = document.createElement(tag);
+        if (classes) node.className = classes;
+        if (text != null) node.textContent = text;
+        return node;
+    };
+    let refs = [], state = 'loading', pending = false;
+    const list = document.getElementById('project-list');
+    const status = document.getElementById('project-status');
+    const retry = document.getElementById('project-retry');
+    const feedback = document.getElementById('project-feedback');
+    if (!list) return;
+
+    function applyLanguage() {
+        const T = messages[currentLang] || messages.pt;
+        if (status) status.textContent = T[state] || '';
+        if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
+        if (feedback) feedback.hidden = state === 'ready' || state === 'loading';
+        refs.forEach(({ p, image, title, description, tags, label, link, frame }) => {
+            image.alt = t(p.titulo);
+            image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : 'contain';
+            title.textContent = t(p.titulo);
+            description.textContent = t(p.descricao);
+            tags.replaceChildren();
+            const values = Array.isArray(p.tag) ? p.tag : [p.tag];
+            values.forEach(value => {
+                const text = t(value);
+                if (text) tags.append(el('span', 'px-3 py-1 rounded-full border border-accent/30 text-accent text-xs font-semibold', text));
+            });
+            // CMS labels may already contain arrows: the only arrow is drawn separately.
+            label.textContent = (t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open)
+                .replace(/[↗→➜➝⟶➡➔]/gu, '').trim();
+            link.setAttribute('aria-label', label.textContent + ' — ' + t(p.titulo));
+            frame.setAttribute('aria-label', (currentLang === 'en' ? 'Open project: ' : 'Abrir projeto: ') + t(p.titulo));
+        });
+    }
+    function setState(next) {
+        state = next;
+        list.setAttribute('aria-busy', String(next === 'loading'));
+        applyLanguage();
+    }
+    function destination(p) {
+        if (p.tipo === 'pagina' || p.tipo === 'interno') {
+            // Preserve the exact slug stored by Pages CMS, including capitals.
+            const slug = p.slug || p.pagina;
+            if (typeof slug !== 'string' || !slug.trim()) throw new Error('Missing project slug');
+            return '#/' + encodeURIComponent(slug);
+        }
+        if (typeof p.link !== 'string' || !p.link.trim()) throw new Error('Missing project link');
+        const url = new URL(p.link, document.baseURI);
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid project link');
+        return url.href;
+    }
+    function configureLink(anchor, p, href) {
+        anchor.href = href;
+        // Internal pages use the same hash router and the same CMS data as every other page.
+        if (p.tipo !== 'pagina' && p.tipo !== 'interno') {
+            anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
+        }
+    }
+    function createCard(p) {
+        if (!p || typeof p !== 'object' || !t(p.titulo)) throw new Error('Invalid project');
+        const href = destination(p);
+        const article = el('article', 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center reveal');
+        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl');
+        configureLink(frame, p, href);
+        const image = el('img', 'w-full aspect-[4/3] object-cover');
+        // Capas do Imgur usam a versão de 1024 px, suficiente para o tamanho do card.
+        if (p.capa) image.src = String(p.capa).replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.(?:jpe?g|png|webp))$/i, '$1h$2');
+        image.loading = 'lazy'; image.decoding = 'async';
+        frame.append(image);
+        const content = el('div', 'space-y-6');
+        const tags = el('div', 'flex flex-wrap gap-2');
+        const heading = el('h3', 'text-3xl md:text-5xl font-display font-bold text-balance');
+        const title = el('a', 'project-title font-display block');
+        configureLink(title, p, href);
+        heading.append(title);
+        const description = el('p', 'text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed');
+        const link = el('a', 'project-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-neutral-300 dark:border-neutral-700 px-6 py-3 font-sans text-xs font-bold tracking-widest');
+        configureLink(link, p, href);
+        const label = el('span');
+        link.append(label);
+        // The arrow marks links that open outside the portfolio, wherever they sit in the list.
+        if (p.tipo !== 'pagina' && p.tipo !== 'interno') {
+            const arrow = el('span', '', '↗'); arrow.setAttribute('aria-hidden', 'true');
+            link.append(arrow);
+        }
+        content.append(tags, heading, description, link);
+        article.append(frame, content);
+        refs.push({ p, image, title, description, tags, label, link, frame });
+        return article;
+    }
+    function reveal(cards) {
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            cards.forEach(card => card.classList.add('active')); return;
+        }
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); observer.unobserve(entry.target); } });
+        }, { threshold: 0.1 });
+        cards.forEach(card => observer.observe(card));
+    }
+    async function load() {
+        if (pending) return;
+        pending = true; setState('loading');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        try {
+            const response = await fetch('projetos.json', { cache: 'no-cache', signal: controller.signal });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const data = await response.json();
+            if (!data || !Array.isArray(data.projetos)) throw new Error('Expected projetos array');
+            refs = [];
+            // A malformed entry must not prevent the other cards from appearing.
+            const cards = [];
+            const validProjects = [];
+            data.projetos.forEach((p, index) => {
+                try {
+                    const card = createCard(p);
+                    cards.push(card);
+                    validProjects.push(p);
+                } catch (error) {
+                    console.warn('Projeto ignorado na posição ' + (index + 1) + ':', error);
+                }
+            });
+            if (data.projetos.length && !cards.length) throw new Error('No renderable projects');
+            window.PROJETOS = validProjects;
+            list.replaceChildren(...cards);
+            setState(cards.length ? 'ready' : 'empty');
+            try { reveal(cards); }
+            catch (error) {
+                cards.forEach(card => card.classList.add('active'));
+                console.warn('Animação indisponível; projetos exibidos sem movimento:', error);
+            }
+            document.dispatchEvent(new Event('projetos:prontos'));
+        } catch (error) {
+            refs = []; window.PROJETOS = [];
+            list.replaceChildren(); setState('error');
+            console.error('Não foi possível carregar projetos.json:', error);
+            document.dispatchEvent(new Event('projetos:erro'));
+        } finally { clearTimeout(timeout); pending = false; }
+    }
+    const previousChangeLang = changeLang;
+    changeLang = function(lang) { previousChangeLang(lang); applyLanguage(); };
+    retry?.addEventListener('click', () => {
+        // Keep keyboard focus stable while the retry button becomes hidden.
+        if (status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }
+        load();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
+    else load();
+})();

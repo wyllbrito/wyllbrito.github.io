@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>wyll brito</title>
+    <meta name="description" content="Portfólio de Wyll Brito, designer de UX e estudante de Design em Curitiba. Estudos de caso em UX, identidade visual, branding e design de produto.">
+    <meta name="author" content="Wyllams Brito">
+    <link rel="canonical" href="https://wyllbrito.github.io/">
+    <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="wyll brito">
+    <meta property="og:title" content="wyll brito — UX designer">
+    <meta property="og:description" content="Estudos de caso em UX, identidade visual, branding e design de produto.">
+    <meta property="og:url" content="https://wyllbrito.github.io/">
+    <meta property="og:image" content="https://wyllbrito.github.io/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Análise de visitas (Google Analytics e Microsoft Clarity): só carrega depois que o visitante aceita.
+         A escolha fica salva em localStorage ("wyll-consent") e pode ser revista pelo link no rodapé. -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        // Page views are sent by the CMS navigation tracker, including each project hash.
+        // Also disable Enhanced Measurement's browser-history page views in the GA panel.
+        gtag('config', 'G-CJ2NC0T4LF', { send_page_view: false });
+        window.loadAnalytics = function () {
+            if (window.analyticsLoaded) return;
+            window.analyticsLoaded = true;
+            const ga = document.createElement('script');
+            ga.async = true;
+            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJ2NC0T4LF';
+            document.head.appendChild(ga);
+            (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "yvkoj5k2bx");
+        };
+        try { if (localStorage.getItem('wyll-consent') === 'granted') window.loadAnalytics(); } catch {}
+    </script>
+
+    <!-- Preferência aplicada antes da primeira pintura. Sem escolha salva, abre no modo claro. -->
+    <script>
+        (() => {
+            let saved = null;
+            try { saved = localStorage.getItem('wyll-theme'); } catch {}
+            const dark = saved === 'dark';
+            document.documentElement.classList.toggle('dark', dark);
+            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fondamento:ital@0;1&display=swap" rel="stylesheet">
+
+
+    <style>
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Wordmark principal */
+        .plantasia-shadow {
+            color: #49A046;
+            text-shadow:
+                2px 2px 0 #FAFAFA,
+                4px 4px 0 #316E2F,
+                7px 7px 0 #1A3A19;
+            position: relative;
+        }
+
+        .dark .plantasia-shadow {
+            text-shadow:
+                2px 2px 0 #000000,
+                4px 4px 0 #224D20,
+                6px 6px 0 #112610,
+                0 0 25px rgba(73, 160, 70, 0.35);
+        }
+
+        /* WB com a mesma família do wordmark e sombra preta */
+        .wordmark-abbreviation {
+            font-family: 'Fondamento', serif;
+            font-weight: 700;
+            color: #49A046;
+            text-shadow: 2px 2px 0 #000000;
+            cursor: pointer;
+            transition:
+                transform 0.2s ease,
+                text-shadow 0.2s ease;
+        }
+
+        .wordmark-abbreviation:hover,
+        .wordmark-abbreviation:focus-visible {
+            transform: translate(-1px, -1px);
+            text-shadow: 3px 3px 0 #000000;
+        }
+
+        .wordmark-abbreviation:active {
+            transform: translate(1px, 1px);
+            text-shadow: 1px 1px 0 #000000;
+        }
+
+        .subtle-text-shadow {
+            text-shadow: 0 2px 12px rgba(73, 160, 70, 0.3);
+        }
+
+        .text-balance {
+            text-wrap: balance;
+        }
+
+        .nav-glow {
+            position: relative;
+            transition: all 0.3s ease;
+            z-index: 1;
+        }
+
+        .nav-glow:hover {
+            color: #49A046;
+            text-shadow: 0 0 12px rgba(73, 160, 70, 0.4);
+        }
+
+        .nav-glow::before {
+            content: '';
+            position: absolute;
+            inset: -6px -12px;
+            background: radial-gradient(
+                ellipse at center,
+                rgba(73, 160, 70, 0.12) 0%,
+                transparent 70%
+            );
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-glow:hover::before {
+            opacity: 1;
+        }
+
+        .animate-marquee {
+            animation: marquee 25s linear infinite;
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 14px), 0);
+            transition: opacity 560ms ease, transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(73, 160, 70, 0.3);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(73, 160, 70, 0.6);
+        }
+
+        select.custom-dropdown {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        body,
+        div,
+        section,
+        button,
+        a,
+        select {
+            transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        section[id] {
+            scroll-margin-top: 6rem;
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        select:focus-visible {
+            outline: 2px solid #49A046;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                font-size: 14px;
+            }
+
+            button,
+            a {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .max-w-7xl {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+
+            #about .grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            #about .sticky {
+                position: relative !important;
+                top: 0 !important;
+            }
+
+            #about .md\:col-span-4,
+            #about .md\:col-span-8 {
+                grid-column: auto !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html.scroll-smooth {
+                scroll-behavior: auto;
+            }
+
+            .animate-marquee {
+                animation: none;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0s !important;
+            }
+        }
+
+        /* Ajustes visuais: famílias sem alterar pesos e itálicos existentes. */
+        :root { --paper: #f3efe6; --ink: #242622; --accent-text: #306e2d; }
+        html.dark { --paper: #000000; --ink: #f0ede5; --accent-text: #85bf7c; }
+        /* Papel quadriculado: linhas suaves, sem ruído sobre o preto. */
+        :root { --paper-grid: rgb(65 72 60 / .12); }
+        html.dark { --paper-grid: rgb(224 239 228 / .10); }
+        body {
+            isolation: isolate;
+            background-color: var(--paper); color: var(--ink);
+            background-image:
+                linear-gradient(var(--paper-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        #ambient-grid {
+            position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;
+            pointer-events: none; user-select: none; filter: blur(.3px); opacity: .9;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            html.grid-motion-ready body { background-image: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #ambient-grid { display: none !important; }
+        }
+        body { font-family: 'Satoshi', sans-serif; }
+        body .font-sans, button, a, select, input, textarea { font-family: 'Satoshi', sans-serif; }
+        body :is(h1, h2, h3, h4, h5, h6), body .font-display,
+        body .wordmark-abbreviation, body [data-i18n="marquee"] {
+            font-family: 'Fondamento', serif;
+        }
+        /* A citação preserva sua tipografia e itálico originais. */
+        #quote-banner blockquote { font-family: 'Fondamento', serif; }
+        #quote-banner figcaption { font-family: 'Satoshi', sans-serif; }
+        [data-i18n="marquee"] { text-transform: lowercase; }
+        body .text-accent { color: var(--accent-text); }
+        [data-i18n^="info-"][data-i18n$="-label"] { color: #666960; }
+        .dark [data-i18n^="info-"][data-i18n$="-label"] { color: #b1b4ab; }
+        #work article > * { min-width: 0; }
+        main :is(h1, h2, h3):not(#hero-title-container) {
+            white-space: normal; overflow-wrap: normal; word-break: normal;
+        }
+        #hero-title-container {
+            white-space: nowrap;
+            min-width: 0;
+            font-size: clamp(3rem, 8vw, 8rem);
+        }
+        #hero-title-container > span {
+            display: inline;
+            transform: none !important;
+        }
+        #work [data-i18n$="-tag"] { max-width: 100%; white-space: normal; }
+        :is(#main-nav-links, #mobile-nav) button[aria-current="location"] { color: var(--accent-text); text-decoration: underline; text-underline-offset: 6px; }
+        #mobile-nav { display: none; }
+        @media (max-width: 767px) {
+            :root {
+                --mobile-top: calc(64px + env(safe-area-inset-top, 0px));
+                --mobile-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+            }
+            body.pt-20 { padding-top: var(--mobile-top); padding-bottom: var(--mobile-bottom); }
+            html { scroll-padding-bottom: calc(var(--mobile-bottom) + 16px); }
+            section[id] { scroll-margin-top: calc(var(--mobile-top) + 16px); }
+            #main-header nav, #project-header nav {
+                top: 0; bottom: auto;
+                padding-top: env(safe-area-inset-top, 0px);
+                padding-bottom: 0;
+                border-top: 0; border-bottom: 1px solid #b9b7ae;
+                background-color: var(--paper);
+                box-shadow: 0 4px 18px rgb(0 0 0 / .04);
+            }
+            .dark #main-header nav, .dark #project-header nav { border-bottom-color: #41443e; }
+            #main-header nav > div, #project-header nav > div {
+                display: flex; justify-content: space-between; height: 64px;
+                padding-left: max(12px, env(safe-area-inset-left));
+                padding-right: max(12px, env(safe-area-inset-right));
+            }
+            #main-nav-links { display: none; }
+            #main-header nav > div > div:last-child,
+            #project-header nav > div > div:last-child { gap: 4px; }
+            #mobile-nav {
+                position: fixed; inset: auto 0 0; z-index: 40;
+                display: flex; align-items: center; justify-content: space-between; gap: 4px;
+                min-height: var(--mobile-bottom); box-sizing: border-box;
+                padding: 10px max(12px, env(safe-area-inset-right))
+                    calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
+                background: var(--paper); border-top: 1px solid #b9b7ae;
+                box-shadow: 0 -4px 18px rgb(0 0 0 / .06);
+            }
+            .dark #mobile-nav { border-top-color: #41443e; }
+            #mobile-nav button { flex: 1; min-height: 44px; padding: 8px 4px; letter-spacing: .015em; }
+            button, select { min-height: 44px; }
+            #hero { min-height: calc(100svh - var(--mobile-top) - var(--mobile-bottom)); }
+        }
+    
+        /* Shared motion: short feedback, restrained travel, no layout shift. */
+        [data-i18n="about-title"] .title-neutral { color: #171717; }
+        .dark [data-i18n="about-title"] .title-neutral { color: #fff; }
+        :is(button, a, select):focus-visible {
+            outline: 2px solid var(--accent-text); outline-offset: 4px;
+        }
+        :is(button, a, select) {
+            transition-property: color, background-color, border-color, box-shadow, transform;
+            transition-duration: 180ms;
+            transition-timing-function: cubic-bezier(.2,.7,.3,1);
+        }
+        #download-cv { background: transparent; }
+        .project-status { padding: 2rem 0; color: #666960; font-size: .95rem; }
+        .dark .project-status { color: #b1b4ab; }
+        .project-retry { margin-top: .75rem; padding: .6rem 1rem; min-height: 44px;
+            border: 1px solid currentColor; border-radius: .6rem; background: transparent; }
+        @media (prefers-reduced-motion: no-preference) {
+            @media (hover: hover) and (pointer: fine) {
+                :is(#download-cv, .hero-title-container ~ div button, #project-list .project-cta):hover {
+                    transform: translateY(-2px);
+                }
+            }
+            :is(button, #download-cv, #project-list a):active { transform: translateY(1px); }
+        }
+        #project-list .project-cta {
+            color: var(--accent-text);
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: .5rem 0;
+            box-shadow: none;
+            font-family: 'Fondamento', serif;
+            font-size: 1.125rem;
+            font-weight: 400;
+            font-style: italic;
+            letter-spacing: .01em;
+            text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 5px;
+            transition: color 180ms ease, text-decoration-thickness 180ms ease,
+                transform 180ms ease;
+        }
+        #project-list .project-title { transition: color 180ms ease; }
+        #project-list .project-title:hover { color: var(--accent-text); }
+        /* Uniform frames; individual fit is controlled by Pages CMS. */
+        #project-list .project-cover {
+            position: relative;
+            aspect-ratio: 16 / 9;
+        }
+        #project-list .project-cover img {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            aspect-ratio: auto;
+            object-fit: contain;
+            object-position: center;
+        }
+        #project-list .project-cta:focus-visible {
+            color: var(--accent-text); background: transparent;
+            text-decoration-thickness: 2px;
+        }
+        @media (hover: hover) {
+            #project-list .project-cta:hover {
+                color: var(--accent-text); background: transparent;
+                text-decoration-thickness: 2px;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important; transition: none !important;
+                scroll-behavior: auto !important;
+            }
+            .reveal, .wordmark-abbreviation,
+            :is(button, a):hover, :is(button, a):active,
+            [class*="group-hover"], [class*="scale-105"] { transform: none !important; }
+            .reveal { opacity: 1 !important; }
+        }
+
+        /* One restrained entrance per block, shared with CMS-created cards. */
+        main { overflow-x: clip; container-type: inline-size; }
+        /* Imagens dos projetos: no celular vão de borda a borda; no computador ganham 30% da margem lateral. */
+        #view-dinamica .bleed {
+            width: 100vw; max-width: none; margin-inline: calc(50% - 50vw);
+            border-radius: 0; border-inline: 0; box-shadow: none;
+        }
+        @supports (width: 100cqw) {
+            #view-dinamica .bleed { width: 100cqw; margin-inline: calc(50% - 50cqw); }
+        }
+        @media (min-width: 768px) {
+            #view-dinamica .bleed { width: calc(70vw + 30%); margin-inline: calc(35% - 35vw); }
+            @supports (width: 100cqw) {
+                #view-dinamica .bleed { width: calc(70cqw + 30%); margin-inline: calc(35% - 35cqw); }
+            }
+        }
+        #view-dinamica .zoomable { cursor: zoom-in; }
+        #view-dinamica .zoomable:focus-visible { outline-offset: -4px; }
+        #view-dinamica .zoomable img { transition: opacity .3s ease; }
+        @media (hover: hover) { #view-dinamica .zoomable:hover img { opacity: .94; } }
+
+        /* Galeria dentro da página do projeto */
+        .gallery-stage {
+            position: relative; overflow: hidden;
+            border-block: 1px solid rgb(0 0 0 / .08);
+            background: rgb(0 0 0 / .035);
+        }
+        .dark .gallery-stage { border-color: rgb(255 255 255 / .08); background: rgb(255 255 255 / .03); }
+        .gallery-open {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: transparent; cursor: zoom-in;
+        }
+        @media (min-width: 768px) { .gallery-open { aspect-ratio: 16 / 10; } }
+        .gallery-open:focus-visible { outline-offset: -4px; }
+        .gallery-image { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+        .gallery-stage { touch-action: pan-y; }
+        .gallery-arrow {
+            position: absolute; top: calc(50% - 24px); z-index: 2;
+            display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+            border-radius: 999px; border: 1px solid rgb(0 0 0 / .12);
+            background: rgb(250 248 242 / .88); color: #22251f;
+            box-shadow: 0 4px 16px rgb(0 0 0 / .12);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        }
+        .dark .gallery-arrow { background: rgb(18 20 17 / .82); color: #f0ede5; border-color: rgb(255 255 255 / .14); }
+        .gallery-arrow-prev { left: max(12px, env(safe-area-inset-left)); }
+        .gallery-arrow-next { right: max(12px, env(safe-area-inset-right)); }
+        .gallery-arrow:hover { color: var(--accent-text); border-color: currentColor; }
+        @media (hover: hover) and (pointer: fine) {
+            .gallery-arrow { opacity: .75; }
+            .gallery-stage:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
+        }
+        .gallery-expand {
+            display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+            border: 1px solid rgb(0 0 0 / .15); border-radius: 12px; background: transparent;
+            font-size: 12px; font-weight: 600; letter-spacing: .03em;
+        }
+        .dark .gallery-expand { border-color: rgb(255 255 255 / .16); }
+        .gallery-expand:hover { color: var(--accent-text); border-color: currentColor; }
+        .gallery-expand svg { width: 16px; height: 16px; }
+        .gallery-thumbs {
+            display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px;
+            scroll-snap-type: x proximity; scrollbar-width: thin;
+        }
+        .gallery-thumb, .lb-thumb {
+            flex: 0 0 auto; width: 88px; height: 62px; min-width: 0 !important; min-height: 0 !important;
+            padding: 0; overflow: hidden; border-radius: 10px; scroll-snap-align: center;
+            border: 2px solid transparent; opacity: .55; background: rgb(0 0 0 / .06);
+            transition: opacity .2s ease, border-color .2s ease;
+        }
+        .gallery-thumb img, .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gallery-thumb:hover, .lb-thumb:hover { opacity: .9; }
+        .gallery-thumb.is-active, .lb-thumb.is-active { opacity: 1; border-color: #49A046; }
+        @media (min-width: 768px) { .gallery-thumb { width: 104px; height: 72px; } }
+
+        /* Visualizador em tela cheia */
+        #project-open-viewer { min-width: 44px; min-height: 44px; }
+        #project-open-viewer[hidden] { display: none; }
+        .lb {
+            position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+            margin: 0; padding: 0; border: 0; overflow: hidden;
+            background: #0d0f0c; color: #f0ede5;
+        }
+        .lb[open] {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+        }
+        .lb::backdrop { background: #0d0f0c; }
+        .lb [hidden] { display: none !important; }
+        .lb-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+            background: linear-gradient(#0d0f0c, rgb(13 15 12 / .85));
+        }
+        .lb-meta { min-width: 0; }
+        .lb-title { margin: 0; font-family: 'Fondamento', serif; font-size: 18px; line-height: 1.3;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-count { margin: 2px 0 0; font-size: 12px; color: #a9ada2; font-variant-numeric: tabular-nums; }
+        .lb-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+        .lb-btn, .lb-nav {
+            display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+            border-radius: 12px; border: 1px solid rgb(255 255 255 / .14);
+            background: rgb(255 255 255 / .06); color: inherit;
+        }
+        .lb-btn:hover, .lb-nav:hover { background: rgb(255 255 255 / .14); color: #9fd39a; }
+        .lb :is(button):focus-visible { outline: 2px solid #9fd39a; outline-offset: 2px; }
+        .lb-stage {
+            position: relative; overflow: auto; overscroll-behavior: contain;
+            display: flex; align-items: center; justify-content: center;
+            padding: 8px 72px; touch-action: pan-x pan-y pinch-zoom;
+        }
+        .lb-stage:focus-visible { outline: none; }
+        .lb-img {
+            display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+            object-fit: contain; cursor: zoom-in; user-select: none; -webkit-user-drag: none;
+            transition: opacity .2s ease;
+        }
+        .lb.is-zoomed .lb-stage { display: block; padding: 0; }
+        .lb.is-zoomed .lb-img { max-width: none; max-height: none; margin: 0 auto; cursor: zoom-out; }
+        .lb.is-loading .lb-img { opacity: .35; }
+        .lb-loading {
+            position: absolute; left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px;
+            border-radius: 50%; border: 3px solid rgb(255 255 255 / .2); border-top-color: #9fd39a;
+            animation: lb-spin .8s linear infinite; display: none; pointer-events: none;
+        }
+        .lb.is-loading .lb-loading { display: block; }
+        @keyframes lb-spin { to { transform: rotate(360deg); } }
+        .lb-error { text-align: center; padding: 24px; }
+        .lb-retry { margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 10px;
+            border: 1px solid rgb(255 255 255 / .3); background: transparent; color: inherit; }
+        .lb-nav {
+            position: absolute; top: calc(50% - 26px); z-index: 2; width: 52px; height: 52px; border-radius: 999px;
+            background: rgb(13 15 12 / .7);
+        }
+        .lb-prev { left: max(12px, env(safe-area-inset-left)); }
+        .lb-next { right: max(12px, env(safe-area-inset-right)); }
+        .lb-thumbs {
+            display: flex; gap: 8px; overflow-x: auto; justify-content: safe center;
+            padding: 10px max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+            background: linear-gradient(rgb(13 15 12 / .85), #0d0f0c); scrollbar-width: thin;
+        }
+        .lb-thumb { width: 64px; height: 46px; background: rgb(255 255 255 / .06); }
+        @media (max-width: 767px) {
+            .lb-stage { padding: 0; }
+            .lb-nav { top: auto; bottom: 76px; width: 46px; height: 46px; }
+            .lb.is-zoomed .lb-nav { opacity: .7; }
+        }
+        @media (max-height: 520px) { .lb-thumbs { display: none; } }
+
+        /* Fim da página do projeto: voltar ou seguir para o próximo */
+        .project-next {
+            display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px;
+            margin-top: 6rem; padding-top: 2.5rem; border-top: 1px solid rgb(0 0 0 / .1);
+        }
+        .dark .project-next { border-top-color: rgb(255 255 255 / .1); }
+        .project-next-all { min-height: 44px; padding: 0; background: transparent; border: 0;
+            font-size: 13px; font-weight: 600; letter-spacing: .04em; color: #666960; }
+        .dark .project-next-all { color: #b1b4ab; }
+        .project-next-all:hover { color: var(--accent-text); }
+        .project-next-link { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; margin-left: auto; }
+        .project-next-label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--accent-text); }
+        .project-next-title { font-family: 'Fondamento', serif; font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.1; }
+        .project-next-link:hover .project-next-title { color: var(--accent-text); }
+        /* Aviso de cookies */
+        #consent {
+            position: fixed; z-index: 45; left: 16px; right: 16px; bottom: 16px;
+            max-width: 440px; margin-left: auto; padding: 18px 18px 16px;
+            border-radius: 16px; border: 1px solid #c9c6bc;
+            background: var(--paper); color: var(--ink);
+            box-shadow: 0 12px 40px rgb(0 0 0 / .14);
+            font-size: 13px; line-height: 1.55;
+        }
+        .dark #consent { border-color: #3a3d37; box-shadow: 0 12px 40px rgb(0 0 0 / .6); }
+        #consent[hidden] { display: none; }
+        #consent .consent-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+        #consent button { min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: .03em; }
+        #consent-decline { background: transparent; border: 1px solid currentColor; opacity: .8; }
+        #consent-accept { background: #49A046; color: #fff; border: 1px solid #49A046; }
+        #consent-accept:hover { background: #3a8038; }
+        @media (max-width: 767px) {
+            #consent { left: 12px; right: 12px; bottom: calc(var(--mobile-bottom) + 12px); max-width: none; }
+        }
+        #project-list > article.reveal { --reveal-x: -28px; --reveal-y: 0px; }
+        #project-list > article.reveal:nth-child(even) { --reveal-x: 28px; }
+        #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
+        #hero-title-container.reveal { --reveal-y: 18px; }
+        #contact .reveal { --reveal-x: -18px; --reveal-y: 0px; }
+        #contact form.reveal { --reveal-x: 18px; transition-delay: 80ms !important; }
+        #project-feedback[hidden],
+        #project-feedback:has(+ #project-list[aria-busy="true"]) { display: none !important; }
+        @media (max-width: 767px) {
+            #project-list > article.reveal { --reveal-x: -14px; }
+            #project-list > article.reveal:nth-child(even) { --reveal-x: 14px; }
+            #quote-banner.reveal { --reveal-x: -12px; }
+            #hero-title-container.reveal { --reveal-y: 12px; }
+            #contact .reveal { --reveal-x: -12px; }
+            #contact form.reveal { --reveal-x: 12px; }
+        }
+    </style>
+    <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
+    <link rel="stylesheet" href="site.css?v=20261210-2">
+</head>
+
+<body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
+    <canvas id="ambient-grid" aria-hidden="true" role="presentation" tabindex="-1"></canvas>
+
+    <!-- Navegação principal -->
+    <header id="main-header">
+        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite/80 dark:bg-pureblack/80 backdrop-blur-xl transition-all duration-300">
+            <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-20">
+
+                <button
+                    type="button"
+                    onclick="switchView('portfolio')"
+                    aria-label="Voltar ao início do portfólio de Wyll Brito"
+                    data-i18n-aria="home-label"
+                    class="wordmark-abbreviation text-2xl tracking-tight px-2 py-2"
+                >
+                    WB
+                </button>
+
+                <div id="main-nav-links" class="hidden md:flex items-center gap-10">
+                    <button
+                        type="button"
+                        data-i18n="nav-work"
+                        onclick="scrollToSection('work')"
+                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow p-2"
+                    >
+                        Projetos
+                    </button>
+
+                    <button
+                        type="button"
+                        data-i18n="nav-about"
+                        onclick="scrollToSection('about')"
+                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow p-2"
+                    >
+                        Sobre mim
+                    </button>
+
+                    <button
+                        type="button"
+                        data-i18n="nav-contact"
+                        onclick="scrollToSection('contact')"
+                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow p-2"
+                    >
+                        Contato
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative group">
+                        <select
+                            aria-label="Selecionar idioma"
+                            data-i18n-aria="language-label"
+                            onchange="changeLang(this.value)"
+                            class="custom-dropdown bg-transparent px-5 py-3 rounded-xl font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 hover:text-accent dark:hover:text-accent transition-all cursor-pointer pr-8 nav-glow"
+                        >
+                            <option value="pt" class="bg-offwhite dark:bg-pureblack text-neutral-900 dark:text-white">PT</option>
+                            <option value="en" class="bg-offwhite dark:bg-pureblack text-neutral-900 dark:text-white">EN</option>
+                        </select>
+
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-2 flex items-center px-1 text-neutral-400 group-hover:text-accent transition-colors">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        aria-label="Alternar tema"
+                        data-i18n-aria="theme-label"
+                        onclick="toggleTheme()"
+                        class="w-12 h-12 flex items-center justify-center rounded-xl hover:text-accent transition-colors duration-300 bg-transparent nav-glow"
+                    >
+                        <svg id="theme-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Navegação das páginas internas -->
+    <header id="project-header" class="hidden">
+        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite/80 dark:bg-pureblack/80 backdrop-blur-xl transition-all duration-300">
+            <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-20">
+
+                <button
+                    type="button"
+                    onclick="switchView('portfolio')"
+                    aria-label="Voltar ao início do portfólio de Wyll Brito"
+                    data-i18n-aria="home-label"
+                    class="flex items-center gap-2 px-2 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:text-accent dark:hover:text-accent transition-all group/back nav-glow"
+                >
+                    <span aria-hidden="true" class="transform group-hover/back:-translate-x-1 transition-transform text-base">←</span>
+                    <span aria-hidden="true" class="wordmark-abbreviation text-2xl tracking-tight">WB</span>
+                </button>
+
+                <div class="flex items-center gap-4">
+                    <button id="project-open-viewer" type="button" hidden
+                        class="flex items-center justify-center gap-2 px-2 py-2 rounded-xl hover:text-accent transition-colors nav-glow"
+                        aria-label="Abrir imagens em tela cheia" data-i18n-aria="viewer-open">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="hidden sm:inline text-xs font-semibold" data-i18n="viewer-label">Tela cheia</span>
+                    </button>
+                    <div class="relative group">
+                        <select
+                            aria-label="Selecionar idioma"
+                            data-i18n-aria="language-label"
+                            onchange="changeLang(this.value)"
+                            class="custom-dropdown bg-transparent px-5 py-3 rounded-xl font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 hover:text-accent dark:hover:text-accent transition-all cursor-pointer pr-8 nav-glow"
+                        >
+                            <option value="pt" class="bg-offwhite dark:bg-pureblack text-neutral-900 dark:text-white">PT</option>
+                            <option value="en" class="bg-offwhite dark:bg-pureblack text-neutral-900 dark:text-white">EN</option>
+                        </select>
+
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-2 flex items-center px-1 text-neutral-400 group-hover:text-accent transition-colors">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        aria-label="Alternar tema"
+                        data-i18n-aria="theme-label"
+                        onclick="toggleTheme()"
+                        class="w-12 h-12 flex items-center justify-center rounded-xl hover:text-accent transition-colors duration-300 bg-transparent nav-glow"
+                    >
+                        <svg id="theme-icon-proj" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Independente dos cabeçalhos: disponível também nas páginas dos projetos. -->
+    <nav id="mobile-nav" aria-label="Navegação principal" data-i18n-aria="mobile-nav-label">
+        <button type="button" onclick="scrollToSection('work')" data-i18n="nav-work" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Projetos</button>
+        <button type="button" onclick="scrollToSection('about')" data-i18n="nav-about" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Sobre mim</button>
+        <button type="button" onclick="scrollToSection('contact')" data-i18n="nav-contact" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Contato</button>
+    </nav>
+
+    <main>
+        <!-- Portfólio -->
+        <div id="view-portfolio">
+
+            <!-- Apresentação -->
+            <section id="hero" class="min-h-[calc(100vh-5rem)] flex flex-col justify-between border-b border-neutral-200/80 dark:border-neutral-800/60">
+
+                <!-- Letreiro superior -->
+                <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-neutral-100/30 dark:bg-neutral-900/30 py-3.5">
+                    <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                    </div>
+
+                    <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                    </div>
+                </div>
+
+                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-16 my-auto py-24 items-center">
+                    <div class="md:col-span-8 flex flex-col justify-center md:border-r border-neutral-200/80 dark:border-neutral-800/80 md:pr-16">
+
+                        <div data-i18n="hero-tag" class="reveal font-sans text-xs tracking-widest text-accent mb-6 font-bold"></div>
+
+                        <h1
+                            id="hero-title-container"
+                            aria-label="Wyll Brito"
+                            class="hero-title-container reveal text-[5.5rem] md:text-[8rem] font-bold mb-16 font-display plantasia-shadow leading-[1.1] tracking-tight"
+                        >
+                            <span id="word-wyll">wyll</span>
+                            <span id="word-brito">brito.</span>
+                        </h1>
+
+                        <p data-i18n="hero-desc" class="reveal text-neutral-600 dark:text-neutral-400 text-lg md:text-xl max-w-xl leading-relaxed font-normal"></p>
+
+                        <div class="flex flex-wrap items-center gap-5 mt-12 reveal">
+                            <button
+                                type="button"
+                                data-i18n="hero-btn-work"
+                                onclick="scrollToSection('work')"
+                                class="bg-accent text-white px-8 py-4 font-semibold text-xs tracking-widest hover:bg-accent-hover transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1"
+                            >
+                                Ver projetos
+                            </button>
+
+                            <button
+                                type="button"
+                                data-i18n="hero-btn-contact"
+                                onclick="scrollToSection('contact')"
+                                class="border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:border-accent hover:text-accent transition-all duration-300 rounded-xl hover:-translate-y-1"
+                            >
+                                Contato
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4 hidden md:flex flex-col justify-center md:pl-12 gap-8 reveal">
+                        <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-6">
+                            <div data-i18n="hero-status-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
+                                Atualmente
+                            </div>
+                            <div data-i18n="hero-status-desc" class="font-semibold text-sm"></div>
+                        </div>
+
+                        <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-6">
+                            <div data-i18n="hero-base-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
+                                Base
+                            </div>
+                            <div data-i18n="hero-base-desc" class="font-semibold text-sm"></div>
+                        </div>
+
+                        <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-6">
+                            <div data-i18n="hero-avail-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
+                                Disponibilidade
+                            </div>
+                            <div class="flex items-center gap-2.5 mt-2">
+                                <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+                                <span data-i18n="hero-avail-desc" class="text-sm font-semibold text-accent"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Letreiro inferior -->
+                <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-neutral-100/30 dark:bg-neutral-900/30 py-3.5">
+                    <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                    </div>
+
+                    <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projetos -->
+            <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32">
+                <div class="mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6 reveal">
+                    <h2 data-i18n="work-title" class="text-5xl md:text-6xl font-normal font-display text-balance">
+                        Meus projetos
+                    </h2>
+                </div>
+
+                <!-- Conteúdo exclusivo de projetos.js, a partir de projetos.json.
+                     Não inserir cards fixos aqui: inclusões, exclusões e ordem vêm do CMS. -->
+                <div id="project-feedback" class="project-status" hidden>
+                    <p id="project-status" role="status" aria-live="polite" aria-atomic="true"></p>
+                    <button id="project-retry" class="project-retry" type="button" hidden>Tentar novamente</button>
+                </div>
+                <div id="project-list" class="space-y-32" aria-busy="true"></div>
+                <noscript>
+                    <p>Ative o JavaScript para visualizar os projetos do portfólio.</p>
+                </noscript>
+            </section>
+
+            <!-- Sobre mim -->
+            <section id="about" class="border-t border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-100/40 dark:bg-neutral-900/10 py-32 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-16 items-start">
+
+                    <div class="md:col-span-4 sticky top-32 reveal">
+                        <h2 data-i18n="about-label" class="font-display text-3xl md:text-4xl font-bold text-accent block mb-8 subtle-text-shadow">
+                            Sobre mim
+                        </h2>
+
+                        <div class="space-y-4 font-sans text-xs bg-white dark:bg-neutral-900/50 p-6 rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 backdrop-blur-md shadow-sm">
+
+                            <div class="relative w-48 h-48 mx-auto my-8">
+                                <div class="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 aspect-square w-44 h-44 mx-auto flex items-center justify-center relative z-10 shadow-lg">
+                                    <img
+                                        src="https://i.imgur.com/Vvg1TwI.jpg"
+                                        alt="Wyllams Brito"
+                                        loading="lazy"
+                                        class="w-full h-full object-cover"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-name-label" class="text-neutral-400">Nome</span>
+                                <span data-i18n="info-name-val" class="font-semibold text-right leading-tight"></span>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-age-label" class="text-neutral-400">Idade</span>
+                                <span data-i18n="info-age-val" class="font-semibold text-right leading-tight"></span>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-base-label" class="text-neutral-400">Baseado em</span>
+                                <span data-i18n="info-base-val" class="font-semibold text-right leading-tight"></span>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-lang-label" class="text-neutral-400">Idiomas</span>
+                                <span data-i18n="info-lang-val" class="font-semibold text-right leading-tight"></span>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-nat-label" class="text-neutral-400">Nacionalidade</span>
+                                <span data-i18n="info-nat-val" class="font-semibold text-right leading-tight"></span>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-edu-label" class="text-neutral-400">Formação</span>
+                                <span data-i18n="info-edu-val" class="font-semibold text-right leading-tight"></span>
+                            </div>
+
+                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                                <span data-i18n="info-linkedin-label" class="text-neutral-400">LinkedIn</span>
+                                <a
+                                    href="https://www.linkedin.com/in/wyllamsbrito/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-accent hover:underline font-semibold text-right p-1"
+                                >
+                                    Wyllams Brito ↗
+                                </a>
+                            </div>
+
+                            <div class="flex justify-between gap-3 pb-1">
+                                <span data-i18n="info-email-label" class="text-neutral-400">E-mail</span>
+                                <a href="mailto:wyllbrito@outlook.com" class="text-accent hover:underline font-semibold text-right p-1 break-all">
+                                    wyllbrito@outlook.com
+                                </a>
+                            </div>
+
+                            <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-5">
+                                <a
+                                    id="download-cv"
+                                    href="./Wyllams_Brito_Curriculo_ATS.pdf"
+                                    download="Wyllams_Brito_Curriculo_ATS.pdf"
+                                    type="application/pdf"
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:border-accent hover:text-accent transition-colors"
+                                >
+                                    <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"></path>
+                                    </svg>
+                                    <span data-i18n="download-cv-label">Baixar currículo (PDF)</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-8 reveal" style="transition-delay: 0.1s;">
+                        <h3 data-i18n="about-title" class="text-4xl md:text-6xl font-normal font-display leading-tight mb-10 text-neutral-900 dark:text-white text-balance"></h3>
+
+                        <div class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-[1.8] max-w-3xl font-normal space-y-6">
+                            <p data-i18n="about-p1"></p>
+
+                            <p data-i18n="about-p2"></p>
+
+                            <p data-i18n="about-p3"></p>
+
+                            <p data-i18n="about-p4"></p>
+
+                            <p data-i18n="about-p5"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <aside
+                    id="quote-banner"
+                    aria-label="Citação de Frank Chimero"
+                    data-i18n-aria="quote-label"
+                    class="max-w-7xl mx-auto px-6 md:px-12 mt-16 reveal"
+                >
+                    <figure class="border-t border-neutral-200/80 dark:border-neutral-800/60 pt-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                        <blockquote lang="en" class="text-xs md:text-sm leading-relaxed italic max-w-4xl font-display font-normal border-l-2 border-accent pl-4">
+                            “If you can't draw as well as someone, or use the software as well, or if you do not have as much money to buy supplies, or if you do not have access to the tools they have, beat them by being more thoughtful. Thoughtfulness is free and burns on time and empathy.”
+                        </blockquote>
+
+                        <figcaption class="text-[11px] tracking-widest shrink-0 font-sans text-accent">
+                            <cite class="not-italic">— Frank Chimero</cite>
+                        </figcaption>
+                    </figure>
+                </aside>
+            </section>
+
+            <!-- Contato -->
+            <section id="contact" class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-32">
+                <div class="max-w-7xl mx-auto px-6 md:px-12">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                        <div class="reveal">
+                            <h2 data-i18n="contact-label" class="font-display text-3xl md:text-4xl font-bold text-accent block mb-8 subtle-text-shadow">
+                                Contato
+                            </h2>
+
+                            <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-8 leading-tight text-neutral-900 dark:text-white text-balance"></h3>
+
+                            <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-normal mb-10"></p>
+
+                            <a href="mailto:wyllbrito@outlook.com" class="text-xl md:text-2xl font-bold border-b-2 border-accent pb-1 hover:text-accent-hover transition-colors duration-300 inline-block p-1 break-all">
+                                wyllbrito@outlook.com
+                            </a>
+                        </div>
+
+                        <form
+                            onsubmit="handleContactSubmit(event)"
+                            class="flex flex-col gap-6 bg-white/50 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 p-8 md:p-10 rounded-3xl shadow-lg backdrop-blur-md reveal"
+                            style="transition-delay: 0.2s;"
+                        >
+                            <div>
+                                <label
+                                    for="contact-name"
+                                    data-i18n="contact-form-name"
+                                    class="block font-sans text-[10px] tracking-widest text-neutral-500 dark:text-neutral-400 mb-3 font-bold"
+                                >
+                                    Seu nome
+                                </label>
+                                <input
+                                    id="contact-name"
+                                    name="name"
+                                    type="text"
+                                    autocomplete="name"
+                                    required
+                                    class="w-full bg-offwhite dark:bg-pureblack border border-neutral-300 dark:border-neutral-800 px-5 py-4 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent text-sm rounded-xl transition-all"
+                                >
+                            </div>
+
+                            <div>
+                                <label
+                                    for="contact-email"
+                                    data-i18n="contact-form-email"
+                                    class="block font-sans text-[10px] tracking-widest text-neutral-500 dark:text-neutral-400 mb-3 font-bold"
+                                >
+                                    Seu e-mail
+                                </label>
+                                <input
+                                    id="contact-email"
+                                    name="email"
+                                    type="email"
+                                    autocomplete="email"
+                                    required
+                                    class="w-full bg-offwhite dark:bg-pureblack border border-neutral-300 dark:border-neutral-800 px-5 py-4 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent text-sm rounded-xl transition-all"
+                                >
+                            </div>
+
+                            <div>
+                                <label
+                                    for="contact-msg"
+                                    data-i18n="contact-form-msg"
+                                    class="block font-sans text-[10px] tracking-widest text-neutral-500 dark:text-neutral-400 mb-3 font-bold"
+                                >
+                                    Mensagem
+                                </label>
+                                <textarea
+                                    id="contact-msg"
+                                    name="message"
+                                    rows="4"
+                                    required
+                                    class="w-full bg-offwhite dark:bg-pureblack border border-neutral-300 dark:border-neutral-800 px-5 py-4 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent text-sm rounded-xl transition-all resize-none"
+                                ></textarea>
+                            </div>
+
+                            <button
+                                data-i18n="contact-form-btn"
+                                type="submit"
+                                class="bg-accent text-white px-8 py-4 font-semibold text-xs tracking-widest hover:bg-accent-hover transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1 mt-2 min-h-[44px]"
+                            >
+                                Enviar mensagem
+                            </button>
+                            <p id="contact-feedback" role="status" aria-live="polite" class="text-sm text-neutral-600 dark:text-neutral-400 empty:hidden"></p>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="border-t border-neutral-200/80 dark:border-neutral-800/80 px-6 md:px-12 py-10 text-neutral-500 font-sans text-xs transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
+            <span data-i18n="footer-rights">
+                © 2026 Wyllams Brito. Todos os direitos reservados.
+            </span>
+
+            <p data-i18n="footer-credit" class="mt-3 max-w-2xl text-[10px] leading-relaxed text-neutral-500 dark:text-neutral-400 opacity-70">
+                Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.
+            </p>
+            <button type="button" id="consent-manage" data-i18n="consent-manage" class="mt-3 text-[11px] underline underline-offset-4 text-neutral-500 dark:text-neutral-400 hover:text-accent">
+                Preferências de cookies
+            </button>
+        </div>
+    </footer>
+
+    <!-- Aviso de cookies: aparece só enquanto não houver escolha salva. -->
+    <section id="consent" role="region" aria-label="Aviso de cookies" data-i18n-aria="consent-label" hidden>
+        <p data-i18n="consent-text">Uso cookies de análise (Google Analytics e Microsoft Clarity) para entender como o portfólio é visitado. Você aceita?</p>
+        <div class="consent-actions">
+            <button type="button" id="consent-decline" data-i18n="consent-decline">Recusar</button>
+            <button type="button" id="consent-accept" data-i18n="consent-accept">Aceitar</button>
+        </div>
+    </section>
+
+    <script>
+        // Textos da interface em português e inglês.
+        // Os 19 campos editoriais de hero, sobre, ficha e contato não têm cópia aqui:
+        // textos.js os acrescenta a translations a partir de textos.json (Pages CMS).
+        const translations = {
+            pt: {
+                "download-cv-label": "Baixar currículo (PDF)",
+                "nav-work": "Projetos",
+                "mobile-nav-label": "Navegação principal",
+                "nav-about": "Sobre mim",
+                "nav-contact": "Contato",
+
+
+                "hero-btn-work": "Ver projetos",
+                "hero-btn-contact": "Contato",
+                "hero-status-title": "Atualmente",
+
+                "hero-base-title": "Base",
+
+                "hero-avail-title": "Disponibilidade",
+
+
+                "work-title": "Meus projetos",
+
+
+                "proj-btn-view": "Ver projeto completo →",
+
+                "about-label": "Sobre mim",
+
+                "contact-label": "Contato",
+
+                "contact-form-name": "Seu nome",
+                "contact-form-email": "Seu e-mail",
+                "contact-form-msg": "Mensagem",
+                "contact-form-btn": "Enviar mensagem",
+
+                "footer-rights": "© 2026 Wyllams Brito. Todos os direitos reservados.",
+                "footer-credit": "Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.",
+
+                "label-role": "Meu papel",
+                "label-year": "Ano de realização",
+                "label-scope": "Escopo do projeto",
+
+                "info-name-label": "Nome",
+
+                "info-age-label": "Idade",
+
+                "info-base-label": "Baseado em",
+
+                "info-lang-label": "Idiomas",
+
+                "info-nat-label": "Nacionalidade",
+
+                "info-edu-label": "Formação",
+
+                "info-linkedin-label": "LinkedIn",
+                "info-email-label": "E-mail",
+
+                "preview-pages": "Pré-visualização das páginas",
+
+                "marquee": "⛤ human-centered designer",
+
+                "home-label": "Voltar ao início do portfólio de Wyll Brito",
+                "language-label": "Selecionar idioma",
+                "theme-label": "Alternar tema",
+                "quote-label": "Citação de Frank Chimero",
+                "thumbnail-label": "Ver imagem",
+                "slide-label": "Imagem",
+                "viewer-label": "Tela cheia",
+                "viewer-open": "Abrir imagens em tela cheia",
+                "viewer-enlarge": "Ampliar imagem",
+                "viewer-close": "Fechar (Esc)",
+                "viewer-prev": "Imagem anterior",
+                "viewer-next": "Próxima imagem",
+                "viewer-zoom-in": "Ampliar (Z)",
+                "viewer-zoom-out": "Ajustar à tela (Z)",
+                "viewer-image-error": "Não foi possível carregar esta imagem.",
+                "viewer-retry": "Tentar novamente",
+                "gallery-role": "galeria",
+                "next-project": "Próximo projeto",
+                "all-projects": "Todos os projetos",
+                "contact-opening": "Abrindo seu aplicativo de e-mail… Se nada acontecer, escreva direto para wyllbrito@outlook.com.",
+                "consent-text": "Uso cookies de análise (Google Analytics e Microsoft Clarity) para entender como o portfólio é visitado. Você aceita?",
+                "consent-accept": "Aceitar",
+                "consent-decline": "Recusar",
+                "consent-label": "Aviso de cookies",
+                "consent-manage": "Preferências de cookies"
+            },
+
+            en: {
+                "download-cv-label": "Download résumé (PDF)",
+                "mobile-nav-label": "Main navigation",
+                "nav-work": "Projects",
+                "nav-about": "About me",
+                "nav-contact": "Contact",
+
+
+                "hero-btn-work": "View projects",
+                "hero-btn-contact": "Contact",
+                "hero-status-title": "Currently",
+
+                "hero-base-title": "Based in",
+
+                "hero-avail-title": "Availability",
+
+
+                "work-title": "My projects",
+
+
+                "proj-btn-view": "View full project →",
+
+                "about-label": "About me",
+
+                "contact-label": "Contact",
+
+                "contact-form-name": "Your name",
+                "contact-form-email": "Your e-mail",
+                "contact-form-msg": "Message",
+                "contact-form-btn": "Send message",
+
+                "footer-rights": "© 2026 Wyllams Brito. All rights reserved.",
+                "footer-credit": "Carefully coded together with Figma Make, carefully conceived by me.",
+
+                "label-role": "My role",
+                "label-year": "Year of completion",
+                "label-scope": "Project scope",
+
+                "info-name-label": "Name",
+
+                "info-age-label": "Age",
+
+                "info-base-label": "Based in",
+
+                "info-lang-label": "Languages",
+
+                "info-nat-label": "Nationality",
+
+                "info-edu-label": "Education",
+
+                "info-linkedin-label": "LinkedIn",
+                "info-email-label": "E-mail",
+
+                "preview-pages": "Page preview",
+
+                "marquee": "⛤ human-centered designer",
+
+                "home-label": "Return to the beginning of Wyll Brito’s portfolio",
+                "language-label": "Select language",
+                "theme-label": "Toggle theme",
+                "quote-label": "Quote by Frank Chimero",
+                "thumbnail-label": "View image",
+                "slide-label": "Image",
+                "viewer-label": "Full screen",
+                "viewer-open": "Open images in full screen",
+                "viewer-enlarge": "Enlarge image",
+                "viewer-close": "Close (Esc)",
+                "viewer-prev": "Previous image",
+                "viewer-next": "Next image",
+                "viewer-zoom-in": "Zoom in (Z)",
+                "viewer-zoom-out": "Fit to screen (Z)",
+                "viewer-image-error": "This image could not be loaded.",
+                "viewer-retry": "Try again",
+                "gallery-role": "gallery",
+                "next-project": "Next project",
+                "all-projects": "All projects",
+                "contact-opening": "Opening your e-mail app… If nothing happens, write directly to wyllbrito@outlook.com.",
+                "consent-text": "I use analytics cookies (Google Analytics and Microsoft Clarity) to understand how this portfolio is visited. Do you accept?",
+                "consent-accept": "Accept",
+                "consent-decline": "Decline",
+                "consent-label": "Cookie notice",
+                "consent-manage": "Cookie preferences"
+            }
+        };
+
+        // Idioma: escolha salva; sem escolha, segue o navegador (português para pt-*, inglês para os demais).
+        let currentLang = (() => {
+            try {
+                const saved = localStorage.getItem('wyll-lang');
+                if (saved === 'pt' || saved === 'en') return saved;
+            } catch {}
+            return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
+        })();
+
+        // Abre o aplicativo de e-mail com os dados do formulário.
+        function handleContactSubmit(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const name = form.elements.name.value.trim();
+            const email = form.elements.email.value.trim();
+            const message = form.elements.message.value.trim();
+
+            const subject = encodeURIComponent(
+                currentLang === 'pt'
+                    ? `Contato do portfólio — ${name}`
+                    : `Portfolio contact — ${name}`
+            );
+
+            const body = encodeURIComponent(
+                currentLang === 'pt'
+                    ? `Nome: ${name}\nE-mail: ${email}\n\nMensagem:\n${message}`
+                    : `Name: ${name}\nE-mail: ${email}\n\nMessage:\n${message}`
+            );
+
+            window.location.href =
+                `mailto:wyllbrito@outlook.com?subject=${subject}&body=${body}`;
+            const feedback = document.getElementById('contact-feedback');
+            if (feedback) feedback.textContent = translations[currentLang]['contact-opening'];
+        }
+
+        // Atualiza todos os textos e sincroniza os seletores de idioma.
+        function changeLang(lang) {
+            if (!Object.hasOwn(translations, lang)) return;
+
+            currentLang = lang;
+            try { localStorage.setItem('wyll-lang', lang); } catch {}
+            document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.dataset.i18n;
+
+                if (Object.hasOwn(translations[lang], key)) {
+                    element.innerHTML = translations[lang][key];
+                    if (key === 'about-title') {
+                        // Preserve CMS content; only neutralize punctuation and conjunctions.
+                        element.querySelectorAll('.text-accent').forEach(accent => {
+                            const walker = document.createTreeWalker(accent, NodeFilter.SHOW_TEXT);
+                            const nodes = [];
+                            while (walker.nextNode()) nodes.push(walker.currentNode);
+                            nodes.forEach(node => {
+                                const parts = node.textContent.split(/(\b(?:e|and)\b|[,.;:!?])/gi);
+                                const fragment = document.createDocumentFragment();
+                                parts.forEach((part, index) => {
+                                    if (index % 2) {
+                                        const neutral = document.createElement('span');
+                                        neutral.className = 'title-neutral';
+                                        neutral.textContent = part;
+                                        fragment.append(neutral);
+                                    } else fragment.append(document.createTextNode(part));
+                                });
+                                node.replaceWith(fragment);
+                            });
+                        });
+                    }
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-aria]').forEach(element => {
+                const key = element.dataset.i18nAria;
+
+                if (Object.hasOwn(translations[lang], key)) {
+                    element.setAttribute(
+                        'aria-label',
+                        translations[lang][key]
+                    );
+                }
+            });
+
+            document.querySelectorAll('select.custom-dropdown')
+                .forEach(select => {
+                    select.value = lang;
+                });
+
+        }
+
+        function motionBehavior() {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'auto'
+                : 'smooth';
+        }
+
+        function scrollToSection(id) {
+            const portfolio = document.getElementById('view-portfolio');
+            if (portfolio.classList.contains('hidden')) switchView('portfolio');
+            requestAnimationFrame(() => {
+                document.getElementById(id)?.scrollIntoView({ behavior: motionBehavior() });
+            });
+        }
+
+        // Only the portfolio lives in HTML. paginas.js owns every project route.
+        function switchView(view) {
+            if (view !== 'portfolio') {
+                window.location.hash = '#/' + encodeURIComponent(view);
+                return;
+            }
+            // Atualiza a URL na barra de endereços
+            if (window.location.hash !== `#/${view}`) {
+                window.history.pushState(null, null, `#/${view}`);
+            }
+
+            // Esconde todas as seções de visualização
+            document.querySelectorAll('[id^="view-"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // The only static view is the portfolio.
+            const targetView = document.getElementById(`view-${view}`);
+
+            // Show the portfolio; project pages are rendered separately by the CMS router.
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            } else {
+                document.getElementById('view-portfolio').classList.remove('hidden');
+                view = 'portfolio';
+            }
+
+            // Lógica do cabeçalho
+            const portfolioVisible = view === 'portfolio';
+            document.getElementById('main-header').classList.toggle('hidden', !portfolioVisible);
+            document.getElementById('project-header').classList.toggle('hidden', portfolioVisible);
+
+            // IntersectionObserver reveals each block only when it reaches the viewport.
+
+            window.scrollTo({
+                top: 0,
+                behavior: motionBehavior()
+            });
+        }
+
+        // 2. Roteador: Lê a URL (o #) e abre o projeto certo
+        function handleHashChange() {
+            // Project slugs and legacy URLs are resolved exclusively by paginas.js.
+            const raw = window.location.hash.replace(/^#\/?/, '');
+            let route;
+            try { route = decodeURIComponent(raw); } catch { return; }
+            if (!route) {
+                switchView('portfolio');
+                return;
+            }
+            if (route === 'portfolio') {
+                switchView(route);
+            }
+        }
+
+        // 3. Fica escutando mudanças na URL
+        window.addEventListener('hashchange', handleHashChange);
+
+        function applyTheme(isDark) {
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+            const svg = isDark
+                ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+                : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+            ['theme-icon', 'theme-icon-proj'].forEach(id => {
+                const icon = document.getElementById(id);
+                if (icon) icon.innerHTML = svg;
+            });
+            document.querySelectorAll('[onclick="toggleTheme()"]').forEach(button => {
+                button.setAttribute('aria-pressed', String(isDark));
+            });
+        }
+
+        function toggleTheme() {
+            const dark = !document.documentElement.classList.contains('dark');
+            try { localStorage.setItem('wyll-theme', dark ? 'dark' : 'light'); } catch {}
+            applyTheme(dark);
+        }
+        window.addEventListener('storage', event => {
+            if (event.key === 'wyll-theme' || event.key === null) {
+                const saved = event.newValue;
+                applyTheme(saved === 'dark');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme(document.documentElement.classList.contains('dark'));
+            // Feedback da seção atual; não depende dos arquivos externos.
+            if ('IntersectionObserver' in window) {
+                const navObserver = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        document.querySelectorAll('#main-nav-links button, #mobile-nav button').forEach(button => {
+                            if (button.getAttribute('onclick') === `scrollToSection('${entry.target.id}')`) {
+                                button.setAttribute('aria-current', 'location');
+                            } else button.removeAttribute('aria-current');
+                        });
+                    });
+                }, { rootMargin: '-10% 0px -55% 0px', threshold: 0 });
+                ['hero', 'work', 'about', 'contact'].forEach(id => {
+                    const section = document.getElementById(id);
+                    if (section) navObserver.observe(section);
+                });
+            }
+            changeLang(currentLang);
+
+            // Lê a URL assim que a página carrega pela primeira vez
+            handleHashChange();
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const registered = new WeakSet();
+            const observer = 'IntersectionObserver' in window
+                ? new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0, rootMargin: '0px 0px -24px 0px' })
+                : null;
+
+            function registerMotion() {
+                // Dynamic project pages receive the same section-level rhythm.
+                document.querySelectorAll('#view-dinamica > header, #view-dinamica > section')
+                    .forEach(element => element.classList.add('reveal'));
+                document.querySelectorAll('.reveal').forEach(element => {
+                    if (registered.has(element)) return;
+                    registered.add(element);
+                    if (!observer || reducedMotion.matches) element.classList.add('active');
+                    else observer.observe(element);
+                });
+            }
+            registerMotion();
+            new MutationObserver(registerMotion).observe(document.querySelector('main'), {
+                childList: true, subtree: true
+            });
+            reducedMotion.addEventListener('change', event => {
+                if (!event.matches) return;
+                document.querySelectorAll('.reveal').forEach(element => element.classList.add('active'));
+                observer?.disconnect();
+            });
+        });
+    </script>
+    <!-- Campos editoriais começam vazios e são preenchidos somente por textos.js.
+         Se textos.json falhar ou um campo estiver vazio, não há texto reserva no HTML. -->
+    <!-- Integração Pages CMS: scripts clássicos em ordem; não usar async ou type="module".
+         A base acima fornece translations, currentLang, changeLang e switchView.
+         projetos.js lê projetos.json e emite projetos:prontos.
+         textos.js lê textos.json e atualiza o dicionário.
+         paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
+         Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
+         .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
+    <script src="projetos.js?v=20261210-2"></script>
+    <script src="textos.js?v=20261210-2"></script>
+    <script src="paginas.js?v=20261210-2"></script>
+
+    <script>
+        // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
+        // Recalcula após fontes carregadas, tradução, mudança de página e resize.
+        (() => {
+            const selector = '#hero-title-container';
+            let pending = false;
+            function fitTitles() {
+                pending = false;
+                document.querySelectorAll(selector).forEach(title => {
+                    if (!title.getClientRects().length || !title.clientWidth) return;
+                    title.style.removeProperty('font-size');
+                    const maximum = parseFloat(getComputedStyle(title).fontSize);
+                    const available = title.clientWidth - 10; // Reserva para a sombra do wordmark.
+                    const range = document.createRange();
+                    range.selectNodeContents(title);
+                    const width = () => range.getBoundingClientRect().width;
+                    if (width() <= available) return;
+                    let low = 1, high = maximum;
+                    for (let step = 0; step < 14; step++) {
+                        const size = (low + high) / 2;
+                        title.style.fontSize = size + 'px';
+                        if (width() <= available - 1) low = size;
+                        else high = size;
+                    }
+                    title.style.fontSize = low.toFixed(3) + 'px';
+                });
+            }
+            function schedule() {
+                if (!pending) { pending = true; requestAnimationFrame(fitTitles); }
+            }
+            window.addEventListener('resize', schedule, { passive: true });
+            window.addEventListener('load', schedule);
+            document.fonts.ready.then(schedule);
+            document.fonts.addEventListener('loadingdone', schedule);
+            new MutationObserver(records => {
+                if (records.some(record => record.type !== 'attributes' ||
+                    record.target.id?.startsWith('view-'))) schedule();
+            }).observe(document.querySelector('main'), {
+                subtree: true, childList: true, characterData: true,
+                attributes: true, attributeFilter: ['class']
+            });
+            schedule();
+        })();
+    </script>
+    <script id="consent-banner">
+        (() => {
+            const banner = document.getElementById('consent');
+            if (!banner) return;
+            const read = () => { try { return localStorage.getItem('wyll-consent'); } catch { return null; } };
+            const save = value => { try { localStorage.setItem('wyll-consent', value); } catch {} };
+            function close(value) {
+                save(value);
+                banner.hidden = true;
+                if (value === 'granted') {
+                    window.loadAnalytics?.();
+                    // Registra a página atual assim que a análise é permitida.
+                    window.dispatchEvent(new Event('popstate'));
+                }
+            }
+            document.getElementById('consent-accept').addEventListener('click', () => close('granted'));
+            document.getElementById('consent-decline').addEventListener('click', () => close('denied'));
+            document.getElementById('consent-manage')?.addEventListener('click', () => {
+                banner.hidden = false;
+                document.getElementById('consent-accept').focus();
+            });
+            if (!read()) banner.hidden = false;
+        })();
+    </script>
+    <script id="cms-navigation-analytics">
+        (() => {
+            const main = document.querySelector('main');
+            if (!main) return;
+            const siteTitle = document.title;
+            let scheduled = false, previousPage = '', previousTags = '';
+
+            function measure() {
+                scheduled = false;
+                const visible = main.querySelector(':scope > [id^="view-"]:not(.hidden)');
+                const url = new URL(location.href);
+                let type = 'portfolio', slug = '', title = siteTitle;
+                if (visible?.id === 'view-dinamica') {
+                    let route;
+                    try { route = decodeURIComponent(location.hash.slice(2)); } catch { return; }
+                    const project = (window.PROJETOS || []).find(p =>
+                        (p.tipo === 'pagina' || p.tipo === 'interno') && (p.slug === route || p.pagina === route));
+                    const heading = visible.querySelector(':scope > header h1');
+                    // Loading, missing projects and JSON failures are not project page views.
+                    if (!project || !heading) return;
+                    type = 'project';
+                    slug = project.slug || project.pagina;
+                    const projectTitle = heading.textContent.trim();
+                    title = projectTitle ? projectTitle + ' | ' + siteTitle : siteTitle;
+                    url.hash = '/' + encodeURIComponent(slug);
+                } else if (visible?.id === 'view-portfolio') {
+                    // An initial deep link must wait for the CMS router to render its page.
+                    if (location.hash && location.hash !== '#/portfolio' && location.hash !== '#') return;
+                    url.hash = '';
+                } else return;
+
+                document.title = title;
+                const page = url.href;
+                const navigation = page !== previousPage;
+                if (navigation) {
+                    const referrer = previousPage || document.referrer;
+                    previousPage = page;
+                    try {
+                        window.gtag?.('event', 'page_view', {
+                            send_to: 'G-CJ2NC0T4LF', page_location: page,
+                            page_title: title, page_referrer: referrer
+                        });
+                    } catch {} // A blocked analytics script must not interfere with the portfolio.
+                }
+                const tags = {
+                    page_type: type, project_slug: slug,
+                    project_title: type === 'project' ? visible.querySelector(':scope > header h1').textContent.trim() : '',
+                    page_path: url.pathname + url.hash, language: currentLang
+                };
+                const serialized = JSON.stringify(tags);
+                if (serialized !== previousTags) {
+                    previousTags = serialized;
+                    for (const [key, value] of Object.entries(tags)) {
+                        try { window.clarity?.('set', key, String(value).slice(0, 255)); } catch {}
+                    }
+                }
+                if (navigation) {
+                    try { window.clarity?.('event', type === 'project' ? 'project_view' : 'portfolio_view'); } catch {}
+                }
+            }
+            function schedule() {
+                if (scheduled) return;
+                scheduled = true;
+                requestAnimationFrame(measure);
+            }
+            window.addEventListener('hashchange', schedule);
+            window.addEventListener('popstate', schedule);
+            document.addEventListener('projetos:prontos', schedule);
+            new MutationObserver(schedule).observe(main, {
+                childList: true, subtree: true, attributes: true, attributeFilter: ['class']
+            });
+            schedule();
+        })();
+    </script>
+    <script id="ambient-grid-motion">
+        // Decorative elastic mesh: coherent distortion, inertial input and organic click waves.
+        (() => {
+            const canvas = document.getElementById('ambient-grid');
+            let ctx;
+            try { ctx = canvas?.getContext('2d'); } catch { return; }
+            if (!ctx) return; // Keep the CSS paper grid when Canvas is unavailable.
+
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+            const fine = matchMedia('(hover: hover) and (pointer: fine)');
+            const root = document.documentElement;
+            const viewer = document.getElementById('project-image-viewer');
+            const waves = [];
+            const waveDuration = 2850;
+            const target = { x: 0, y: 0, hover: 0, scroll: window.scrollY };
+            const current = { ...target };
+            const inputVelocity = { x: 0, y: 0, hover: 0, scroll: 0 };
+            let width = 0, height = 0, cols = 0, rows = 0, spacing = 28;
+            let base = new Float32Array(0), points = new Float32Array(0);
+            let offsets = new Float32Array(0), velocity = new Float32Array(0);
+            let previousRowShift = 0;
+            let raf = 0, lastFrame = null, paused = false, dark = false;
+            let flowPhase = 0, waveSerial = 0, contrast = 0;
+            const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+            const smooth = (a, b, v) => {
+                const t = clamp((v - a) / (b - a), 0, 1);
+                return t * t * (3 - 2 * t);
+            };
+
+            function canDraw() { return !reduced.matches && !document.hidden && !paused; }
+            function stop() {
+                if (raf) cancelAnimationFrame(raf);
+                raf = 0;
+                lastFrame = null;
+            }
+            function wake() {
+                if (!raf && canDraw()) raf = requestAnimationFrame(frame);
+            }
+            function updateColor() { dark = root.classList.contains('dark'); }
+            function resize() {
+                width = Math.max(1, root.clientWidth || innerWidth);
+                height = Math.max(1, innerHeight);
+                const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2400000 / (width * height)));
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                // Extra offscreen vertices cover even the strongest allowed deformation.
+                spacing = Math.max(28, Math.ceil(Math.max(width / 94, height / 64)));
+                cols = Math.ceil(width / spacing) + 9;
+                rows = Math.ceil(height / spacing) + 9;
+                base = new Float32Array(cols * rows * 2);
+                points = new Float32Array(base.length);
+                offsets = new Float32Array(base.length);
+                velocity = new Float32Array(base.length);
+                for (let row = 0; row < rows; row++) {
+                    for (let col = 0; col < cols; col++) {
+                        const n = row * cols + col, i = n * 2;
+                        const x = (col - 4) * spacing, y = (row - 4) * spacing;
+                        base[i] = x; base[i + 1] = y;
+                    }
+                }
+                waves.length = 0;
+                current.scroll = target.scroll = scrollY;
+                inputVelocity.scroll = 0;
+                previousRowShift = Math.floor(current.scroll * (fine.matches ? .04 : .015) / spacing);
+                updateColor();
+                wake();
+            }
+            function followInput(dt) {
+                let unsettled = false;
+                // Exact critically damped springs: consistent response at 60, 120 or variable FPS.
+                for (const key of ['x', 'y', 'hover', 'scroll']) {
+                    const frequency = key === 'hover' ? 14 : key === 'scroll' ? 18 : 26;
+                    const delta = current[key] - target[key];
+                    const v = inputVelocity[key];
+                    const impulse = (v + frequency * delta) * dt;
+                    const decay = Math.exp(-frequency * dt);
+                    const next = target[key] + (delta + impulse) * decay;
+                    const nextVelocity = (v - frequency * impulse) * decay;
+                    const tolerance = key === 'scroll' ? .015 : .00012;
+                    if (Math.abs(next - target[key]) > tolerance || Math.abs(nextVelocity) > tolerance * 20) {
+                        current[key] = next;
+                        inputVelocity[key] = nextVelocity;
+                        unsettled = true;
+                    } else {
+                        current[key] = target[key];
+                        inputVelocity[key] = 0;
+                    }
+                }
+                return unsettled;
+            }
+            function deform(now, dt) {
+                // Keep scroll coordinates continuous; wrapping only happens in offscreen rows.
+                const scrollOffset = current.scroll * (fine.matches ? .04 : .015);
+                const phase = -scrollOffset;
+                const rowShift = Math.floor(scrollOffset / spacing);
+                const rowDelta = rowShift - previousRowShift;
+                if (rowDelta) {
+                    // Recycle offscreen rows while retaining the springs of visible vertices.
+                    const shift = Math.abs(rowDelta) * cols * 2;
+                    for (const field of [offsets, velocity]) {
+                        if (shift >= field.length) field.fill(0);
+                        else if (rowDelta > 0) { field.copyWithin(0, shift); field.fill(0, field.length - shift); }
+                        else { field.copyWithin(shift, 0, field.length - shift); field.fill(0, 0, shift); }
+                    }
+                    previousRowShift = rowShift;
+                }
+                const cursorX = width * (.5 + current.x * .5);
+                const cursorY = height * (.5 + current.y * .5);
+                const spread = Math.max(width, height) * .4;
+                const inputSpeed = Math.hypot(inputVelocity.x, inputVelocity.y);
+                flowPhase += Math.min(inputSpeed, 6) * dt * .65;
+                const strength = current.hover * (15 + Math.min(inputSpeed * 2, 8));
+                const p = flowPhase + current.x * .85 + current.y * .6;
+
+                // A lightly damped spring for each vertex adds inertia to the whole deformation.
+                const frequency = 30, damping = frequency * .84;
+                const oscillation = Math.sqrt(frequency * frequency - damping * damping);
+                const decay = Math.exp(-damping * dt);
+                const sine = Math.sin(oscillation * dt), cosine = Math.cos(oscillation * dt);
+                let unsettled = false;
+                const angleX = current.y * .012, angleY = current.x * .016;
+                const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+                const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+                const focal = Math.max(width, height) * 1.9;
+
+                for (let i = 0; i < base.length; i += 2) {
+                    const bx = base[i];
+                    const by = base[i + 1] + rowShift * spacing + phase;
+                    const nx = (bx - width * .5) / spread, ny = (by - height * .5) / spread;
+                    // Coherent variation in screen space stays continuous across recycled rows.
+                    const material = Math.sin(bx / 133 + Math.sin(by / 167)) * .65 +
+                        Math.sin(by / 91 - bx / 207) * .35;
+                    // Two coupled, domain-warped fields break circular and mirror symmetry.
+                    const curlX = (Math.sin(ny * 2.4 + Math.sin(nx * 1.6 + p) * 1.2 + p * .7) +
+                        Math.sin(nx * 3.1 - ny * 1.4 - p * .45) * .4) / 1.4;
+                    const curlY = (Math.sin(nx * 2.2 + Math.sin(ny * 1.8 - p * .8) + p * .45) +
+                        Math.sin(ny * 3.3 + nx * 1.3 + p * .6) * .35) / 1.35;
+                    // Soft horizontal shear gives a restrained glitch character without jumps or flashes.
+                    const band = ny * 4.5 + Math.sin(nx * 1.7 + p * .5) * .7 + p * .6;
+                    const shear = Math.tanh(Math.sin(band) * 2.8) * current.hover * 5.5;
+                    let gx = curlX * strength * (1 + material * .16) + shear;
+                    let gy = curlY * strength * .8;
+                    for (const wave of waves) {
+                        const progress = clamp((now - wave.born) / waveDuration, 0, 1);
+                        const wx = bx - wave.x, wy = by - wave.y;
+                        const distance = Math.hypot(wx, wy);
+                        if (distance < 1) continue;
+                        const angle = Math.atan2(wy, wx);
+                        const irregularity = 1 + Math.sin(angle * 3 + wave.seed) * .085 +
+                            Math.sin(angle * 5 - wave.seed * .7) * .045;
+                        const warpedDistance = distance * irregularity + material * 24 * smooth(0, 100, distance);
+                        const ring = warpedDistance - progress * wave.reach;
+                        const envelope = Math.exp(-(ring * ring) / (2 * 165 * 165)) *
+                            smooth(0, .07, progress) * (1 - smooth(.58, 1, progress));
+                        const carrier = (Math.sin(ring / 36) +
+                            Math.sin(ring / 19 + Math.sin(angle * 4 + wave.seed) * .6) * .22) / 1.22;
+                        const displacement = carrier * envelope * wave.amplitude * smooth(0, 105, distance);
+                        const twist = Math.sin(angle * 3 + wave.seed + progress * 2) * .32;
+                        gx += (wx / distance - wy / distance * twist) * displacement;
+                        gy += (wy / distance + wx / distance * twist) * displacement;
+                    }
+                    const magnitude = Math.hypot(gx, gy);
+                    if (magnitude > 46) { gx *= 46 / magnitude; gy *= 46 / magnitude; }
+                    for (let axis = 0; axis < 2; axis++) {
+                        const j = i + axis, goal = axis ? gy : gx;
+                        const displacement = offsets[j] - goal, v = velocity[j];
+                        const next = goal + decay * (displacement * cosine + (v + damping * displacement) / oscillation * sine);
+                        const nextVelocity = decay * (v * cosine - (damping * v + frequency * frequency * displacement) / oscillation * sine);
+                        if (Math.abs(next - goal) > .006 || Math.abs(nextVelocity) > .08) {
+                            offsets[j] = next;
+                            velocity[j] = nextVelocity;
+                            unsettled = true;
+                        } else { offsets[j] = goal; velocity[j] = 0; }
+                    }
+                    const x = bx - width * .5 + offsets[i] + current.x * 3;
+                    const y = by - height * .5 + offsets[i + 1] + current.y * 3;
+                    const lift = offsets[i] * .6 - offsets[i + 1] * .45;
+                    const rotatedY = y * cosX - lift * sinX;
+                    const depth = y * sinX + lift * cosX;
+                    const rotatedX = x * cosY + depth * sinY;
+                    const z = -x * sinY + depth * cosY;
+                    const perspective = focal / (focal - z);
+                    points[i] = width * .5 + rotatedX * perspective;
+                    points[i + 1] = height * .5 + rotatedY * perspective;
+                }
+
+                return unsettled;
+            }
+            function paint(dt) {
+                ctx.clearRect(0, 0, width, height);
+                // Curves pass through the vertices instead of exposing polygonal corners in the waves.
+                function line(start, stride, count) {
+                    ctx.moveTo(points[start], points[start + 1]);
+                    for (let k = 1; k < count; k++) {
+                        const a = start + (k - 1) * stride, b = a + stride;
+                        const before = k === 1 ? a : a - stride;
+                        const after = k === count - 1 ? b : b + stride;
+                        ctx.bezierCurveTo(
+                            points[a] + (points[b] - points[before]) / 6,
+                            points[a + 1] + (points[b + 1] - points[before + 1]) / 6,
+                            points[b] - (points[after] - points[a]) / 6,
+                            points[b + 1] - (points[after + 1] - points[a + 1]) / 6,
+                            points[b], points[b + 1]
+                        );
+                    }
+                }
+                ctx.beginPath();
+                for (let row = 0; row < rows; row++) line(row * cols * 2, 2, cols);
+                for (let col = 0; col < cols; col++) line(col * 2, cols * 2, rows);
+                const active = Math.max(current.hover * .85, waves.length ? 1 : 0);
+                const nextContrast = active + (contrast - active) * Math.exp(-dt / .2);
+                const unsettled = Math.abs(nextContrast - active) > .001;
+                if (unsettled) contrast = nextContrast;
+                else contrast = active;
+                const alpha = dark ? .145 + contrast * .06 : .165 + contrast * .055;
+                ctx.strokeStyle = dark ? `rgba(224,239,228,${alpha})` : `rgba(65,72,60,${alpha})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                root.classList.add('grid-motion-ready');
+                return unsettled;
+            }
+            function frame(now) {
+                raf = 0;
+                if (!canDraw()) return;
+                // Use the display's animation frames; cap elapsed time after interruptions.
+                const dt = lastFrame === null ? 1 / 60 : clamp((now - lastFrame) / 1000, .001, .05);
+                lastFrame = now;
+                // Small simulation steps keep the same inertia on different refresh rates.
+                // Only the final mesh is painted, so intermediate steps add no Canvas work.
+                const steps = Math.max(1, Math.ceil(dt * 120 - .00001));
+                const stepTime = dt / steps;
+                let inputUnsettled = false, meshUnsettled = false;
+                for (let step = 0; step < steps; step++) {
+                    const instant = now - (steps - step - 1) * stepTime * 1000;
+                    inputUnsettled = followInput(stepTime);
+                    for (let i = waves.length - 1; i >= 0; i--) {
+                        if (instant - waves[i].born >= waveDuration) waves.splice(i, 1);
+                    }
+                    meshUnsettled = deform(instant, stepTime);
+                }
+                const contrastUnsettled = paint(dt);
+                if (inputUnsettled || meshUnsettled || contrastUnsettled || waves.length) wake();
+                else lastFrame = null;
+            }
+            function resetPointer() {
+                target.x = target.y = target.hover = 0;
+                wake();
+            }
+            function clearTransient() {
+                waves.length = 0;
+                resetPointer();
+            }
+            function updatePause() {
+                paused = Boolean(document.fullscreenElement || viewer?.open);
+                if (paused) { clearTransient(); stop(); }
+                else wake();
+            }
+            function updatePreference() {
+                stop();
+                waves.length = 0;
+                for (const key of ['x', 'y', 'hover']) target[key] = current[key] = inputVelocity[key] = 0;
+                flowPhase = contrast = 0;
+                canvas.hidden = reduced.matches;
+                if (reduced.matches) root.classList.remove('grid-motion-ready');
+                else resize();
+            }
+            window.addEventListener('pointermove', event => {
+                if (!canDraw() || !fine.matches || event.pointerType === 'touch') return;
+                target.x = clamp(event.clientX / width * 2 - 1, -1, 1);
+                target.y = clamp(event.clientY / height * 2 - 1, -1, 1);
+                target.hover = 1;
+                wake();
+            }, { passive: true });
+            window.addEventListener('click', event => {
+                if (!canDraw() || event.button || !event.detail) return;
+                if (waves.length === 4) waves.shift();
+                const x = clamp(event.clientX, 0, width), y = clamp(event.clientY, 0, height);
+                const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) * 1.15 + 240;
+                waves.push({ x, y, reach, born: performance.now(), amplitude: fine.matches ? 36 : 19, seed: ++waveSerial * 2.39996 });
+                wake();
+            }, { capture: true, passive: true });
+            window.addEventListener('scroll', () => { target.scroll = scrollY; wake(); }, { passive: true });
+            window.addEventListener('resize', resize, { passive: true });
+            root.addEventListener('pointerleave', resetPointer, { passive: true });
+            window.addEventListener('blur', resetPointer);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) { clearTransient(); stop(); }
+                else wake();
+            });
+            document.addEventListener('fullscreenchange', updatePause);
+            if (viewer) new MutationObserver(updatePause).observe(viewer, { attributes: true, attributeFilter: ['open'] });
+            new MutationObserver(records => {
+                if (records.some(record => (record.oldValue || '').split(/\s+/).includes('dark') !== root.classList.contains('dark'))) {
+                    updateColor(); wake();
+                }
+            }).observe(root, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+            reduced.addEventListener('change', updatePreference);
+            fine.addEventListener('change', resetPointer);
+            updatePause();
+            updatePreference();
+        })();
+    </script>
+</body>
+</html>
