@@ -19,7 +19,6 @@
       const fo = f.formacao || {};
 
       por('hero-tag', g(h.tag));
-      por('hero-desc', g(h.descricao));
       por('hero-status-desc', g(h.atualmente));
       por('hero-base-desc', g(h.base));
       por('hero-avail-desc', g(h.disponibilidade));

@@ -196,10 +196,6 @@
         },
         {
           "bloco": "galeria",
-          "titulo": {
-            "pt": "SKAMBAL",
-            "en": "SKAMBAL"
-          },
           "imagens": [
             "public/images/skambal-01-capa.jpg",
             "public/images/skambal-02-conceito.jpg",

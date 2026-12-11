@@ -34,7 +34,7 @@
             const values = Array.isArray(p.tag) ? p.tag : [p.tag];
             values.forEach(value => {
                 const text = t(value);
-                if (text) tags.append(el('span', 'px-4 py-1.5 rounded-full border border-accent/30 text-accent text-xs font-semibold', text));
+                if (text) tags.append(el('span', 'px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', text));
             });
             // CMS labels may already contain arrows: the only arrow is drawn separately.
             label.textContent = (t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open)
@@ -67,11 +67,11 @@
             anchor.target = '_blank'; anchor.rel = 'noopener noreferrer';
         }
     }
-    function createCard(p) {
+    function createCard(p, index) {
         if (!p || typeof p !== 'object' || !t(p.titulo)) throw new Error('Invalid project');
         const href = destination(p);
-        const article = el('article', 'grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8 md:gap-x-12 items-center reveal');
-        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl');
+        const article = el('article', 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center reveal');
+        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl' + (index === 0 ? ' border-accent/60 ring-1 ring-accent/30 shadow-2xl shadow-accent/10' : ' border-neutral-200 dark:border-neutral-800'));
         configureLink(frame, p, href);
         const image = el('img', 'w-full aspect-[4/3] object-cover');
         // Capas do Imgur usam a versão de 1024 px, suficiente para o tamanho do card.
@@ -124,7 +124,7 @@
             const validProjects = [];
             data.projetos.forEach((p, index) => {
                 try {
-                    const card = createCard(p);
+                    const card = createCard(p, cards.length);
                     cards.push(card);
                     validProjects.push(p);
                 } catch (error) {

@@ -244,30 +244,6 @@
     alvo.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
   }
 
-  function proximoProjeto() {
-    const internos = projetos.filter(x => x.tipo === 'pagina' || x.tipo === 'interno');
-    if (internos.length < 2) return null;
-    const i = internos.indexOf(atual);
-    return internos[(i + 1) % internos.length];
-  }
-
-  function rodapeProjeto() {
-    const nav = el('nav', 'project-next');
-    nav.setAttribute('aria-label', T('next-project'));
-    const todos = el('button', 'project-next-all', '← ' + T('all-projects'));
-    todos.type = 'button';
-    todos.addEventListener('click', () => scrollToSection('work'));
-    nav.appendChild(todos);
-    const p = proximoProjeto();
-    if (p) {
-      const link = el('a', 'project-next-link');
-      link.href = '#/' + encodeURIComponent(p.slug || p.pagina);
-      link.append(el('span', 'project-next-label', T('next-project')), el('span', 'project-next-title', t(p.titulo) + ' →'));
-      nav.appendChild(link);
-    }
-    return nav;
-  }
-
   function desenhar() {
     const p = atual;
     imagens = [];
@@ -277,7 +253,7 @@
     const etiquetas = (Array.isArray(p.tag) ? p.tag : [p.tag]).map(t).filter(Boolean);
     if (etiquetas.length) {
       const linha = el('div', 'flex flex-wrap gap-2 mt-8');
-      etiquetas.forEach(x => linha.appendChild(el('span', 'px-4 py-1.5 rounded-full border border-accent/30 text-accent text-xs font-semibold', x)));
+      etiquetas.forEach(x => linha.appendChild(el('span', 'px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', x)));
       cab.appendChild(linha);
     }
     cab.appendChild(el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo)));
@@ -311,7 +287,6 @@
         console.warn('Bloco do CMS não pôde ser exibido:', error);
       }
     });
-    view.appendChild(rodapeProjeto());
     atualizarBotaoTopo();
   }
 

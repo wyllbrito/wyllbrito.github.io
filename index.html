@@ -121,6 +121,18 @@
             text-wrap: balance;
         }
 
+        .theme-icon-glyph {
+            transition: transform 0.4s ease;
+        }
+
+        .dark .theme-icon-glyph {
+            transform: rotate(180deg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .theme-icon-glyph { transition: none; }
+        }
+
         .nav-glow {
             position: relative;
             transition: all 0.3s ease;
@@ -605,20 +617,6 @@
         }
         @media (max-height: 520px) { .lb-thumbs { display: none; } }
 
-        /* Fim da página do projeto: voltar ou seguir para o próximo */
-        .project-next {
-            display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px;
-            margin-top: 6rem; padding-top: 2.5rem; border-top: 1px solid rgb(0 0 0 / .1);
-        }
-        .dark .project-next { border-top-color: rgb(255 255 255 / .1); }
-        .project-next-all { min-height: 44px; padding: 0; background: transparent; border: 0;
-            font-size: 13px; font-weight: 600; letter-spacing: .04em; color: #666960; }
-        .dark .project-next-all { color: #b1b4ab; }
-        .project-next-all:hover { color: var(--accent-text); }
-        .project-next-link { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; margin-left: auto; }
-        .project-next-label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--accent-text); }
-        .project-next-title { font-family: 'Fondamento', serif; font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.1; }
-        .project-next-link:hover .project-next-title { color: var(--accent-text); }
         .footer-analytics-note summary { cursor: pointer; list-style: none; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: currentColor; opacity: .85; }
         .footer-analytics-note summary::-webkit-details-marker { display: none; }
         .footer-analytics-note summary:hover { color: var(--accent-text); opacity: 1; }
@@ -716,8 +714,9 @@
                         onclick="toggleTheme()"
                         class="w-12 h-12 flex items-center justify-center rounded-xl hover:text-accent transition-colors duration-300 bg-transparent nav-glow"
                     >
-                        <svg id="theme-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        <svg id="theme-icon" class="theme-icon-glyph" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
                         </svg>
                     </button>
                 </div>
@@ -773,8 +772,9 @@
                         onclick="toggleTheme()"
                         class="w-12 h-12 flex items-center justify-center rounded-xl hover:text-accent transition-colors duration-300 bg-transparent nav-glow"
                     >
-                        <svg id="theme-icon-proj" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        <svg id="theme-icon-proj" class="theme-icon-glyph" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
                         </svg>
                     </button>
                 </div>
@@ -826,8 +826,6 @@
                             <span id="word-wyll">wyll</span>
                             <span id="word-brito">brito.</span>
                         </h1>
-
-                        <p data-i18n="hero-desc" class="reveal text-neutral-600 dark:text-neutral-400 text-lg md:text-xl max-w-xl leading-relaxed font-normal"></p>
 
                         <div class="flex flex-wrap items-center gap-5 mt-12 reveal">
                             <button
@@ -909,7 +907,7 @@
                     <p id="project-status" role="status" aria-live="polite" aria-atomic="true"></p>
                     <button id="project-retry" class="project-retry" type="button" hidden>Tentar novamente</button>
                 </div>
-                <div id="project-list" class="space-y-40" aria-busy="true"></div>
+                <div id="project-list" class="space-y-48" aria-busy="true"></div>
                 <noscript>
                     <p>Ative o JavaScript para visualizar os projetos do portfólio.</p>
                 </noscript>
@@ -1231,7 +1229,6 @@
                 "viewer-image-error": "Não foi possível carregar esta imagem.",
                 "viewer-retry": "Tentar novamente",
                 "gallery-role": "galeria",
-                "next-project": "Próximo projeto",
                 "all-projects": "Todos os projetos",
                 "contact-opening": "Abrindo seu aplicativo de e-mail… Se nada acontecer, escreva direto para wyllbrito@outlook.com.",
                 "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba mais",
@@ -1312,7 +1309,6 @@
                 "viewer-image-error": "This image could not be loaded.",
                 "viewer-retry": "Try again",
                 "gallery-role": "gallery",
-                "next-project": "Next project",
                 "all-projects": "All projects",
                 "contact-opening": "Opening your e-mail app… If nothing happens, write directly to wyllbrito@outlook.com.",
                 "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn more",
@@ -1487,14 +1483,6 @@
             document.documentElement.classList.toggle('dark', isDark);
             document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
-            const svg = isDark
-                ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
-                : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-
-            ['theme-icon', 'theme-icon-proj'].forEach(id => {
-                const icon = document.getElementById(id);
-                if (icon) icon.innerHTML = svg;
-            });
             document.querySelectorAll('[onclick="toggleTheme()"]').forEach(button => {
                 button.setAttribute('aria-pressed', String(isDark));
             });
