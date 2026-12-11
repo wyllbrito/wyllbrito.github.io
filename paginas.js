@@ -112,7 +112,7 @@
     const chave = (atual.slug || atual.pagina) + ':' + i;
     let n = Math.min(estado[chave] || 0, fotos.length - 1);
     const base = imagens.length;
-    fotos.forEach((url, k) => registrar(url, T('slide-label') + ' ' + (k + 1) + ' — ' + titulo, titulo, k + 1, fotos.length));
+    fotos.forEach((url, k) => registrar(url, T('slide-label') + ' ' + (k + 1) + ' - ' + titulo, titulo, k + 1, fotos.length));
 
     const s = el('section', 'mb-20 space-y-6');
     s.setAttribute('aria-roledescription', T('gallery-role'));
@@ -131,6 +131,7 @@
     topo.appendChild(acoes);
 
     const palco = el('div', 'gallery-stage bleed');
+    palco.dataset.multiplo = fotos.length > 1 ? '1' : '0';
     const principal = el('img', 'gallery-image');
     principal.decoding = 'async';
     const abrir = el('button', 'gallery-open');
@@ -211,6 +212,9 @@
   }
 
   // Gesto horizontal: chama mover(-1 | 1) e evita que o toque vire clique.
+  // Em telas de toque, um toque (sem arrastar) perto da borda esquerda/direita também navega,
+  // como em visualizadores de stories, mas só quando o alvo tem mais de uma imagem
+  // (alvo.dataset.multiplo = '1'); em imagem única, o toque não navega, só o scroll normal.
   function deslizar(alvo, mover, podeDeslizar) {
     let x0 = null, y0 = 0, id = null;
     alvo.addEventListener('pointerdown', e => {
@@ -219,12 +223,22 @@
     }, { passive: true });
     alvo.addEventListener('pointerup', e => {
       if (x0 === null || e.pointerId !== id) return;
-      const dx = e.clientX - x0, dy = e.clientY - y0;
+      const dx = e.clientX - x0, dy = e.clientY - y0, toqueX = x0;
       x0 = null;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         alvo.dataset.arrastou = '1';
         setTimeout(() => delete alvo.dataset.arrastou, 350);
         mover(dx < 0 ? 1 : -1);
+        return;
+      }
+      if (e.pointerType === 'touch' && alvo.dataset.multiplo === '1' && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        const r = alvo.getBoundingClientRect();
+        const fracao = (toqueX - r.left) / r.width;
+        if (fracao <= .25 || fracao >= .75) {
+          alvo.dataset.arrastou = '1';
+          setTimeout(() => delete alvo.dataset.arrastou, 350);
+          mover(fracao <= .25 ? -1 : 1);
+        }
       }
     }, { passive: true });
     alvo.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
@@ -263,7 +277,7 @@
     const etiquetas = (Array.isArray(p.tag) ? p.tag : [p.tag]).map(t).filter(Boolean);
     if (etiquetas.length) {
       const linha = el('div', 'flex flex-wrap gap-2 mt-8');
-      etiquetas.forEach(x => linha.appendChild(el('span', 'px-3 py-1 rounded-full border border-accent/30 text-accent text-xs font-semibold', x)));
+      etiquetas.forEach(x => linha.appendChild(el('span', 'px-4 py-1.5 rounded-full border border-accent/30 text-accent text-xs font-semibold', x)));
       cab.appendChild(linha);
     }
     cab.appendChild(el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo)));
@@ -464,6 +478,7 @@
       if (!imagens.length) return;
       if (dialog.open) { i = indice; mostrarImagem(); return; }
       lista = imagens.slice();
+      palco.dataset.multiplo = lista.length > 1 ? '1' : '0';
       i = Math.max(0, Math.min(indice, lista.length - 1));
       origem = gatilho || document.activeElement;
       faixa.replaceChildren(...lista.map((item, k) => {
@@ -504,7 +519,7 @@
       aplicarZoom(e.clientX, e.clientY);
     });
     // Clique no fundo escuro fecha, como em qualquer visualizador.
-    palco.addEventListener('click', e => { if (e.target === palco && !ampliado) dialog.close(); });
+    palco.addEventListener('click', e => { if (e.target === palco && !ampliado && !palco.dataset.arrastou) dialog.close(); });
     dialog.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1); }

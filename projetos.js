@@ -34,12 +34,12 @@
             const values = Array.isArray(p.tag) ? p.tag : [p.tag];
             values.forEach(value => {
                 const text = t(value);
-                if (text) tags.append(el('span', 'px-3 py-1 rounded-full border border-accent/30 text-accent text-xs font-semibold', text));
+                if (text) tags.append(el('span', 'px-4 py-1.5 rounded-full border border-accent/30 text-accent text-xs font-semibold', text));
             });
             // CMS labels may already contain arrows: the only arrow is drawn separately.
             label.textContent = (t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open)
                 .replace(/[↗→➜➝⟶➡➔]/gu, '').trim();
-            link.setAttribute('aria-label', label.textContent + ' — ' + t(p.titulo));
+            link.setAttribute('aria-label', label.textContent + ' - ' + t(p.titulo));
             frame.setAttribute('aria-label', (currentLang === 'en' ? 'Open project: ' : 'Abrir projeto: ') + t(p.titulo));
         });
     }
@@ -70,7 +70,7 @@
     function createCard(p) {
         if (!p || typeof p !== 'object' || !t(p.titulo)) throw new Error('Invalid project');
         const href = destination(p);
-        const article = el('article', 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center reveal');
+        const article = el('article', 'grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8 md:gap-x-12 items-center reveal');
         const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl');
         configureLink(frame, p, href);
         const image = el('img', 'w-full aspect-[4/3] object-cover');

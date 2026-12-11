@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="wyll brito">
-    <meta property="og:title" content="wyll brito — UX designer">
+    <meta property="og:title" content="wyll brito - UX designer">
     <meta property="og:description" content="Estudos de caso em UX, identidade visual, branding e design de produto.">
     <meta property="og:url" content="https://wyllbrito.github.io/">
     <meta property="og:image" content="https://wyllbrito.github.io/og-image.jpg">
@@ -23,8 +23,7 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Análise de visitas (Google Analytics e Microsoft Clarity): só carrega depois que o visitante aceita.
-         A escolha fica salva em localStorage ("wyll-consent") e pode ser revista pelo link no rodapé. -->
+    <!-- Análise de visitas (Google Analytics e Microsoft Clarity). -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
@@ -45,7 +44,7 @@
                 y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
             })(window, document, "clarity", "script", "yvkoj5k2bx");
         };
-        try { if (localStorage.getItem('wyll-consent') === 'granted') window.loadAnalytics(); } catch {}
+        window.loadAnalytics();
     </script>
 
     <!-- Preferência aplicada antes da primeira pintura. Sem escolha salva, abre no modo claro. -->
@@ -483,7 +482,7 @@
         @media (min-width: 768px) { .gallery-open { aspect-ratio: 16 / 10; } }
         .gallery-open:focus-visible { outline-offset: -4px; }
         .gallery-image { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-        .gallery-stage { touch-action: pan-y; }
+        .gallery-stage { touch-action: pan-y pinch-zoom; }
         .gallery-arrow {
             position: absolute; top: calc(50% - 24px); z-index: 2;
             display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
@@ -499,6 +498,10 @@
         @media (hover: hover) and (pointer: fine) {
             .gallery-arrow { opacity: .75; }
             .gallery-stage:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
+        }
+        /* Em telas de toque, deslizar ou tocar nas bordas já troca o slide: as setas saem do caminho. */
+        @media (pointer: coarse) {
+            .gallery-arrow { display: none; }
         }
         .gallery-expand {
             display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
@@ -596,6 +599,10 @@
             .lb-nav { top: auto; bottom: 76px; width: 46px; height: 46px; }
             .lb.is-zoomed .lb-nav { opacity: .7; }
         }
+        /* Em telas de toque, tocar na metade esquerda/direita da imagem já navega: as setas saem do caminho. */
+        @media (pointer: coarse) {
+            .lb-nav { display: none; }
+        }
         @media (max-height: 520px) { .lb-thumbs { display: none; } }
 
         /* Fim da página do projeto: voltar ou seguir para o próximo */
@@ -612,25 +619,9 @@
         .project-next-label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--accent-text); }
         .project-next-title { font-family: 'Fondamento', serif; font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.1; }
         .project-next-link:hover .project-next-title { color: var(--accent-text); }
-        /* Aviso de cookies */
-        #consent {
-            position: fixed; z-index: 45; left: 16px; right: 16px; bottom: 16px;
-            max-width: 440px; margin-left: auto; padding: 18px 18px 16px;
-            border-radius: 16px; border: 1px solid #c9c6bc;
-            background: var(--paper); color: var(--ink);
-            box-shadow: 0 12px 40px rgb(0 0 0 / .14);
-            font-size: 13px; line-height: 1.55;
-        }
-        .dark #consent { border-color: #3a3d37; box-shadow: 0 12px 40px rgb(0 0 0 / .6); }
-        #consent[hidden] { display: none; }
-        #consent .consent-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-        #consent button { min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: .03em; }
-        #consent-decline { background: transparent; border: 1px solid currentColor; opacity: .8; }
-        #consent-accept { background: #49A046; color: #fff; border: 1px solid #49A046; }
-        #consent-accept:hover { background: #3a8038; }
-        @media (max-width: 767px) {
-            #consent { left: 12px; right: 12px; bottom: calc(var(--mobile-bottom) + 12px); max-width: none; }
-        }
+        .footer-analytics-note summary { cursor: pointer; list-style: none; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: currentColor; opacity: .85; }
+        .footer-analytics-note summary::-webkit-details-marker { display: none; }
+        .footer-analytics-note summary:hover { color: var(--accent-text); opacity: 1; }
         #project-list > article.reveal { --reveal-x: -28px; --reveal-y: 0px; }
         #project-list > article.reveal:nth-child(even) { --reveal-x: 28px; }
         #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
@@ -918,7 +909,7 @@
                     <p id="project-status" role="status" aria-live="polite" aria-atomic="true"></p>
                     <button id="project-retry" class="project-retry" type="button" hidden>Tentar novamente</button>
                 </div>
-                <div id="project-list" class="space-y-32" aria-busy="true"></div>
+                <div id="project-list" class="space-y-40" aria-busy="true"></div>
                 <noscript>
                     <p>Ative o JavaScript para visualizar os projetos do portfólio.</p>
                 </noscript>
@@ -1041,7 +1032,7 @@
                         </blockquote>
 
                         <figcaption class="text-[11px] tracking-widest shrink-0 font-sans text-accent">
-                            <cite class="not-italic">— Frank Chimero</cite>
+                            <cite class="not-italic">- Frank Chimero</cite>
                         </figcaption>
                     </figure>
                 </aside>
@@ -1149,20 +1140,17 @@
             <p data-i18n="footer-credit" class="mt-3 max-w-2xl text-[10px] leading-relaxed text-neutral-500 dark:text-neutral-400 opacity-70">
                 Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.
             </p>
-            <button type="button" id="consent-manage" data-i18n="consent-manage" class="mt-3 text-[11px] underline underline-offset-4 text-neutral-500 dark:text-neutral-400 hover:text-accent">
-                Preferências de cookies
-            </button>
+
+            <details class="footer-analytics-note mt-4 max-w-md text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                <summary data-i18n="footer-analytics-summary">
+                    Uso analytics para aprimorar a navegação deste portfólio. Saiba mais
+                </summary>
+                <p data-i18n="footer-analytics-detail" class="mt-2 opacity-80">
+                    O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade.
+                </p>
+            </details>
         </div>
     </footer>
-
-    <!-- Aviso de cookies: aparece só enquanto não houver escolha salva. -->
-    <section id="consent" role="region" aria-label="Aviso de cookies" data-i18n-aria="consent-label" hidden>
-        <p data-i18n="consent-text">Uso cookies de análise (Google Analytics e Microsoft Clarity) para entender como o portfólio é visitado. Você aceita?</p>
-        <div class="consent-actions">
-            <button type="button" id="consent-decline" data-i18n="consent-decline">Recusar</button>
-            <button type="button" id="consent-accept" data-i18n="consent-accept">Aceitar</button>
-        </div>
-    </section>
 
     <script>
         // Textos da interface em português e inglês.
@@ -1246,11 +1234,8 @@
                 "next-project": "Próximo projeto",
                 "all-projects": "Todos os projetos",
                 "contact-opening": "Abrindo seu aplicativo de e-mail… Se nada acontecer, escreva direto para wyllbrito@outlook.com.",
-                "consent-text": "Uso cookies de análise (Google Analytics e Microsoft Clarity) para entender como o portfólio é visitado. Você aceita?",
-                "consent-accept": "Aceitar",
-                "consent-decline": "Recusar",
-                "consent-label": "Aviso de cookies",
-                "consent-manage": "Preferências de cookies"
+                "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba mais",
+                "footer-analytics-detail": "O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade."
             },
 
             en: {
@@ -1330,11 +1315,8 @@
                 "next-project": "Next project",
                 "all-projects": "All projects",
                 "contact-opening": "Opening your e-mail app… If nothing happens, write directly to wyllbrito@outlook.com.",
-                "consent-text": "I use analytics cookies (Google Analytics and Microsoft Clarity) to understand how this portfolio is visited. Do you accept?",
-                "consent-accept": "Accept",
-                "consent-decline": "Decline",
-                "consent-label": "Cookie notice",
-                "consent-manage": "Cookie preferences"
+                "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn more",
+                "footer-analytics-detail": "Google Analytics and Microsoft Clarity help me understand how this portfolio is navigated, using aggregated data (no commercial use) only to identify usability improvements."
             }
         };
 
@@ -1358,8 +1340,8 @@
 
             const subject = encodeURIComponent(
                 currentLang === 'pt'
-                    ? `Contato do portfólio — ${name}`
-                    : `Portfolio contact — ${name}`
+                    ? `Contato do portfólio - ${name}`
+                    : `Portfolio contact - ${name}`
             );
 
             const body = encodeURIComponent(
@@ -1644,30 +1626,6 @@
                 attributes: true, attributeFilter: ['class']
             });
             schedule();
-        })();
-    </script>
-    <script id="consent-banner">
-        (() => {
-            const banner = document.getElementById('consent');
-            if (!banner) return;
-            const read = () => { try { return localStorage.getItem('wyll-consent'); } catch { return null; } };
-            const save = value => { try { localStorage.setItem('wyll-consent', value); } catch {} };
-            function close(value) {
-                save(value);
-                banner.hidden = true;
-                if (value === 'granted') {
-                    window.loadAnalytics?.();
-                    // Registra a página atual assim que a análise é permitida.
-                    window.dispatchEvent(new Event('popstate'));
-                }
-            }
-            document.getElementById('consent-accept').addEventListener('click', () => close('granted'));
-            document.getElementById('consent-decline').addEventListener('click', () => close('denied'));
-            document.getElementById('consent-manage')?.addEventListener('click', () => {
-                banner.hidden = false;
-                document.getElementById('consent-accept').focus();
-            });
-            if (!read()) banner.hidden = false;
         })();
     </script>
     <script id="cms-navigation-analytics">

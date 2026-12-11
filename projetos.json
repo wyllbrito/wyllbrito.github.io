@@ -64,8 +64,8 @@
         {
           "bloco": "galeria",
           "titulo": {
-            "pt": "E-book — Elaine Marcante",
-            "en": "E-book — Elaine Marcante"
+            "pt": "E-book (Elaine Marcante)",
+            "en": "E-book (Elaine Marcante)"
           },
           "imagens": [
             "https://i.imgur.com/IjAAVc4.jpg",
@@ -181,6 +181,36 @@
             "public/images/similares-2_page-0001.jpg",
             "public/images/similares-1_page-0001.jpg",
             "public/images/similares_page-0001.jpg"
+          ]
+        },
+        {
+          "bloco": "texto",
+          "titulo": {
+            "pt": "SKAMBAL: Experiência de Marca",
+            "en": "SKAMBAL: Brand Experience"
+          },
+          "texto": {
+            "pt": "Desdobramento do branding em uma experiência de marca: o SKAMBAL, evento de troca de peças e primeiras remadas de skate promovido pela SKAMBO.",
+            "en": "An extension of the branding into a brand experience: SKAMBAL, a part-swap and first-ride skate event hosted by SKAMBO."
+          }
+        },
+        {
+          "bloco": "galeria",
+          "titulo": {
+            "pt": "SKAMBAL",
+            "en": "SKAMBAL"
+          },
+          "imagens": [
+            "public/images/skambal-01-capa.jpg",
+            "public/images/skambal-02-conceito.jpg",
+            "public/images/skambal-03-leve-monte.jpg",
+            "public/images/skambal-04-ande.jpg",
+            "public/images/skambal-05-local.jpg",
+            "public/images/skambal-06-cronograma.jpg",
+            "public/images/skambal-07-depoimento-bia.jpg",
+            "public/images/skambal-08-depoimento-lia.jpg",
+            "public/images/skambal-09-depoimento-davi.jpg",
+            "public/images/skambal-10-encerramento.jpg"
           ]
         }
       ]

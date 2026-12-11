@@ -1,8 +1,8 @@
 {
   "hero": {
     "tag": {
-      "pt": "UX Designer — 2026",
-      "en": "UX Designer — 2026"
+      "pt": "UX Designer - 2026",
+      "en": "UX Designer - 2026"
     },
     "descricao": {
       "pt": "Estudante de design de produto com paixão por UX, solucionando problemas reais e transformando estruturas complexas em experiências intuitivas e, acima de tudo, humanas.",
@@ -13,8 +13,8 @@
       "en": "UX Designer (Freelancer)"
     },
     "base": {
-      "pt": "Curitiba, PR — Brasil",
-      "en": "Curitiba, PR — Brazil"
+      "pt": "Curitiba, PR - Brasil",
+      "en": "Curitiba, PR - Brazil"
     },
     "disponibilidade": {
       "pt": "Online",
@@ -78,8 +78,8 @@
         "en": "Design"
       },
       "detalhe": {
-        "pt": "Universidade Positivo — Cursando, 2025–2028",
-        "en": "Universidade Positivo — Enrolled, 2025–2028"
+        "pt": "Universidade Positivo (cursando, 2025 - 2028)",
+        "en": "Universidade Positivo (enrolled, 2025 - 2028)"
       },
       "certificado": {
         "pt": "Google UX Design Certificate",

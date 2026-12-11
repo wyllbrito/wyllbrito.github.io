@@ -35,10 +35,13 @@
       por('info-lang-val', g(f.idiomas));
       por('info-nat-val', g(f.nacionalidade));
       if (g(fo.curso)) {
+        const linha = (texto, margem) => texto
+          ? '<span class="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal block' + margem + '">' + esc(texto) + '</span>'
+          : '';
         por('info-edu-val',
           esc(g(fo.curso)) +
-          '<br><span class="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal block">' +
-          esc(g(fo.detalhe)) + '</span>' + esc(g(fo.certificado)), true);
+          '<br>' + linha(g(fo.detalhe), ' mt-0.5') +
+          linha(g(fo.certificado), ' mt-1'), true);
       }
 
       if (g(ct.titulo_inicio) || g(ct.titulo_destaque)) {
