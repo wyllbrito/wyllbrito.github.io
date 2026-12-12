@@ -574,41 +574,46 @@
         .footer-analytics-note summary::-webkit-details-marker { display: none; }
         .footer-analytics-note summary:hover { color: var(--accent-text); opacity: 1; }
 
-        /* Efeito glass: translucidez + blur + borda com leve iridescência, aplicado
-           de forma unificada aos cards de informação e aos botões do site. O brilho
-           da borda vem de um ::before com gradiente mascarado (mask-composite: exclude),
-           que desenha só o anel de 1px sem precisar de markup extra. */
-        .glass, .glass-btn {
+        /* Efeito glass dos cards de informação: translucidez forte + blur alto, com uma
+           borda de iridescência bem visível (gradiente colorido mascarado via ::before,
+           mask-composite: exclude, desenhando só o anel sem precisar de markup extra). */
+        .glass {
             position: relative;
             isolation: isolate;
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            backdrop-filter: blur(26px) saturate(200%);
+            -webkit-backdrop-filter: blur(26px) saturate(200%);
+            background: rgba(255,255,255,.3);
+            border-color: transparent !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 10px 36px rgba(36,38,34,.12);
         }
-        .glass::before, .glass-btn::before {
+        html.dark .glass {
+            background: rgba(20,22,19,.34);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 36px rgba(0,0,0,.4);
+        }
+        .glass::before {
             content: "";
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            padding: 1px;
+            padding: 1.5px;
             pointer-events: none;
-            background: linear-gradient(135deg, rgba(255,255,255,.95) 0%, rgba(160,255,205,.55) 30%, rgba(255,255,255,0) 50%, rgba(170,210,255,.5) 75%, rgba(255,255,255,.85) 100%);
+            background: linear-gradient(135deg, #ffb3e6 0%, #9bf6d4 24%, #8ecbff 48%, #ffe08a 72%, #ffb3e6 100%);
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
+            opacity: .9;
         }
-        html.dark .glass::before, html.dark .glass-btn::before {
-            background: linear-gradient(135deg, rgba(255,255,255,.4) 0%, rgba(140,255,205,.35) 30%, rgba(255,255,255,0) 50%, rgba(140,195,255,.35) 75%, rgba(255,255,255,.3) 100%);
-        }
-        .glass {
-            background: rgba(255,255,255,.55);
-            border-color: rgba(255,255,255,.6) !important;
-        }
-        html.dark .glass {
-            background: rgba(23,23,23,.45);
-            border-color: rgba(255,255,255,.1) !important;
-        }
+        html.dark .glass::before { opacity: .6; }
+
+        /* Botões: mesma textura de vidro, mas sem anel ao redor — cada botão é tratado
+           como um ponto luminoso cuja luz só irradia por baixo dele (box-shadow colorido
+           via classes Tailwind shadow-*/shadow-accent/*, não um brilho em volta). */
         .glass-btn {
-            background: rgba(255,255,255,.45);
+            position: relative;
+            isolation: isolate;
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            background: rgba(255,255,255,.4);
             border-color: transparent !important;
         }
         html.dark .glass-btn {
@@ -841,7 +846,7 @@
                                 type="button"
                                 data-i18n="hero-btn-contact"
                                 onclick="scrollToSection('contact')"
-                                class="glass-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent transition-all duration-300 rounded-xl hover:-translate-y-1"
+                                class="glass-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1"
                             >
                                 Contato
                             </button>
@@ -990,7 +995,7 @@
                                     href="./Wyllams_Brito_Curriculo_ATS.pdf"
                                     download="Wyllams_Brito_Curriculo_ATS.pdf"
                                     type="application/pdf"
-                                    class="glass-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:text-accent transition-colors"
+                                    class="glass-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:text-accent shadow-lg shadow-accent/20 transition-colors"
                                 >
                                     <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"></path>
@@ -1990,40 +1995,8 @@
             reduced.addEventListener('change', updatePreference);
             fine.addEventListener('change', resetPointer);
 
-            // Em celulares (sem mouse), o giroscópio assume o papel do mousemove:
-            // inclinar o aparelho move a malha, do mesmo jeito que mexer o mouse no desktop.
-            // A onda de clique/toque continua funcionando como já funcionava.
-            function handleOrientation(event) {
-                if (!canDraw()) return;
-                const beta = typeof event.beta === 'number' ? event.beta : 0;
-                const gamma = typeof event.gamma === 'number' ? event.gamma : 0;
-                target.x = clamp(gamma / 35, -1, 1);
-                // ~35° é a inclinação natural de quem segura o celular para olhar a tela.
-                target.y = clamp((beta - 35) / 35, -1, 1);
-                target.hover = 1;
-                wake();
-            }
-            function startOrientation() {
-                if (typeof DeviceOrientationEvent === 'undefined' || fine.matches) return;
-                if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-                    // iOS exige que a permissão seja pedida dentro de um gesto do usuário:
-                    // usamos o primeiro toque na página como esse gesto, sem precisar de um botão à parte.
-                    window.addEventListener('pointerdown', () => {
-                        if (reduced.matches) return;
-                        DeviceOrientationEvent.requestPermission()
-                            .then(state => {
-                                if (state === 'granted') window.addEventListener('deviceorientation', handleOrientation, { passive: true });
-                            })
-                            .catch(() => {});
-                    }, { once: true, passive: true });
-                } else {
-                    window.addEventListener('deviceorientation', handleOrientation, { passive: true });
-                }
-            }
-
             updatePause();
             updatePreference();
-            startOrientation();
         })();
     </script>
 </body>
