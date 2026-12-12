@@ -70,15 +70,18 @@
     function createCard(p, index) {
         if (!p || typeof p !== 'object' || !t(p.titulo)) throw new Error('Invalid project');
         const href = destination(p);
-        const article = el('article', 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center reveal');
-        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl' + (index === 0 ? ' border-accent/60 ring-1 ring-accent/30 shadow-2xl shadow-accent/10' : ' border-neutral-200 dark:border-neutral-800'));
+        const destaque = index === 0;
+        const article = el('article', destaque
+            ? 'grid grid-cols-1 gap-8 reveal'
+            : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center reveal');
+        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl' + (destaque ? ' border-accent/60 ring-1 ring-accent/30 shadow-2xl shadow-accent/10' : ' border-neutral-200 dark:border-neutral-800'));
         configureLink(frame, p, href);
-        const image = el('img', 'w-full aspect-[4/3] object-cover');
+        const image = el('img', 'w-full object-cover ' + (destaque ? 'aspect-[16/9] md:aspect-[21/9]' : 'aspect-[4/3]'));
         // Capas do Imgur usam a versão de 1024 px, suficiente para o tamanho do card.
         if (p.capa) image.src = String(p.capa).replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.(?:jpe?g|png|webp))$/i, '$1h$2');
         image.loading = 'lazy'; image.decoding = 'async';
         frame.append(image);
-        const content = el('div', 'space-y-6');
+        const content = el('div', destaque ? 'space-y-6 max-w-3xl' : 'space-y-6');
         const tags = el('div', 'flex flex-wrap gap-2');
         const heading = el('h3', 'text-3xl md:text-5xl font-display font-bold text-balance');
         const title = el('a', 'project-title font-display block');

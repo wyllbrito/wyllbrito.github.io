@@ -77,6 +77,34 @@
     return s;
   }
 
+  // Sequência de imagens grandes, empilhadas com pouco espaço entre si,
+  // para rolagem contínua (ao estilo Behance) em vez de um carrossel com next/prev.
+  function blocoSequencia(b) {
+    const fotos = Array.isArray(b.imagens) ? b.imagens.filter(url => typeof url === 'string' && url) : [];
+    if (!fotos.length) return null;
+    const titulo = t(b.titulo) || t(atual.titulo);
+    const s = secao(b);
+    const pilha = el('div', 'space-y-3');
+    fotos.forEach((url, k) => {
+      const alt = titulo + ' - ' + T('slide-label') + ' ' + (k + 1);
+      const indice = registrar(url, alt, titulo, k + 1, fotos.length);
+      const botao = el('button', MOLDURA + ' block w-full p-0 zoomable');
+      botao.type = 'button';
+      botao.dataset.indice = indice;
+      botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
+      const img = el('img', 'w-full h-auto block');
+      img.src = url;
+      img.alt = alt;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      botao.appendChild(img);
+      botao.addEventListener('click', () => visualizador.abrir(indice, botao));
+      pilha.appendChild(botao);
+    });
+    s.appendChild(pilha);
+    return s;
+  }
+
   function blocoVideo(b) {
     const txt = String(b.youtube || '');
     const achado = txt.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || txt.match(/^([\w-]{11})$/);
@@ -276,7 +304,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, galeria: blocoGaleria, video: blocoVideo, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, galeria: blocoGaleria, sequencia: blocoSequencia, video: blocoVideo, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);

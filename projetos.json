@@ -34,7 +34,7 @@
       },
       "blocos": [
         {
-          "bloco": "galeria",
+          "bloco": "sequencia",
           "titulo": {
             "pt": "Case completo",
             "en": "Full case study"
