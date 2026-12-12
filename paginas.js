@@ -189,6 +189,8 @@
     const s = secao(b);
     const palco = el('div', 'slides-rail');
     const trilho = el('div', 'slides-track h-[42vh] md:h-[58vh]');
+    const previa = el('div', 'slides-preview');
+    const miniaturas = [];
     let pos = 0;
     itens.forEach(item => {
       if (typeof item === 'string') {
@@ -208,6 +210,19 @@
         botao.appendChild(img);
         botao.addEventListener('click', () => visualizador.abrir(indice, botao));
         trilho.appendChild(botao);
+
+        const mini = el('button', 'slides-preview-thumb');
+        mini.type = 'button';
+        mini.setAttribute('aria-label', alt);
+        const miniImg = el('img');
+        miniImg.src = url;
+        miniImg.alt = '';
+        miniImg.loading = 'lazy';
+        miniImg.decoding = 'async';
+        mini.appendChild(miniImg);
+        mini.addEventListener('click', () => botao.scrollIntoView({ behavior: movimento(), inline: 'center', block: 'nearest' }));
+        previa.appendChild(mini);
+        miniaturas.push(mini);
       } else {
         const moldura = el('div', MOLDURA + ' relative block');
         const video = el('video');
@@ -219,6 +234,7 @@
         video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
         moldura.appendChild(video);
         trilho.appendChild(moldura);
+        miniaturas.push(null);
       }
     });
     palco.appendChild(trilho);
@@ -238,7 +254,19 @@
     proxima.addEventListener('click', () => deslocar(1));
     palco.append(anterior, proxima);
 
-    s.appendChild(palco);
+    // Realça na prévia o slide que está mais visível na trilha.
+    if ('IntersectionObserver' in window) {
+      const observador = new IntersectionObserver(entradas => {
+        entradas.forEach(entrada => {
+          const indice = Array.prototype.indexOf.call(trilho.children, entrada.target);
+          if (indice === -1 || !miniaturas[indice]) return;
+          miniaturas[indice].classList.toggle('is-active', entrada.intersectionRatio > .6);
+        });
+      }, { root: trilho, threshold: [0, .6, 1] });
+      Array.from(trilho.children).forEach(filho => observador.observe(filho));
+    }
+
+    s.append(palco, previa);
     return s;
   }
 
@@ -348,6 +376,15 @@
         console.warn('Bloco do CMS não pôde ser exibido:', error);
       }
     });
+
+    // Fim da página: mesma aparência do link "Ver projeto completo" da lista.
+    const rodape = el('div', 'mt-16 pt-10 border-t border-neutral-200/80 dark:border-neutral-800/80 text-center');
+    const topo = el('button', 'project-cta', '↑ ' + T('back-to-top'));
+    topo.type = 'button';
+    topo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: movimento() }));
+    rodape.appendChild(topo);
+    view.appendChild(rodape);
+
     atualizarBotaoTopo();
   }
 
