@@ -574,147 +574,90 @@
         .footer-analytics-note summary::-webkit-details-marker { display: none; }
         .footer-analytics-note summary:hover { color: var(--accent-text); opacity: 1; }
 
-        /* Efeito glass de verdade, tipo "liquid glass" do macOS/iOS/Figma: mais
-           transparência (dá pra ver o fundo mudando atrás), as bordas distorcem
-           o que está atrás (feTurbulence + feDisplacementMap via SVG, só em
-           navegadores que suportam url() em backdrop-filter — nos demais, cai
-           pro blur comum) e um reflexo diagonal, feito um brilho de espelho,
-           além do rebordo que clareia no topo (Fresnel). */
-        .glass {
-            position: relative;
-            isolation: isolate;
-            -webkit-backdrop-filter: blur(20px) saturate(200%);
-            backdrop-filter: blur(14px) saturate(200%) url(#liquid-glass);
-            background: rgba(255,255,255,.22);
-            border-color: transparent !important;
-            box-shadow:
-                inset 0 1px 0 rgba(255,255,255,.8),
-                inset 0 -1px 0 rgba(36,38,34,.05),
-                0 24px 48px -14px rgba(36,38,34,.25),
-                0 2px 10px rgba(36,38,34,.08);
+        /* Sistema único de "papel": todo elemento elevado — botão, tag, card de
+           info, moldura de projeto — usa a mesma lógica do logo "WB" no canto
+           (texto + sombra sólida deslocada, sem desfoque, que recua no clique).
+           É cartolina recortada e pregada sobre o papel quadriculado do fundo,
+           não vidro: uma identidade só, do logo até o rodapé. */
+        :root {
+            --paper-card: #fbf7ee;
+            --paper-border: rgba(36,38,34,.22);
+            --paper-shadow: #242622;
         }
-        html.dark .glass {
-            background: rgba(255,255,255,.045);
-            box-shadow:
-                inset 0 1px 0 rgba(255,255,255,.14),
-                0 24px 48px -14px rgba(0,0,0,.6),
-                0 2px 10px rgba(0,0,0,.3);
-        }
-        .glass::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1px;
-            pointer-events: none;
-            background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(210,225,255,.22) 14%, rgba(255,255,255,.14) 30%, rgba(255,255,255,.06) 55%, rgba(255,235,245,.18) 86%, rgba(255,255,255,.35) 100%);
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-        }
-        html.dark .glass::before {
-            background: linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(200,220,255,.14) 14%, rgba(255,255,255,.08) 30%, rgba(255,255,255,.03) 55%, rgba(255,230,245,.1) 86%, rgba(255,255,255,.16) 100%);
-        }
-        .glass::after {
-            /* Reflexo "liquid glass": uma faixa diagonal de luz atravessando o
-               vidro, feito o brilho que um espelho ou uma tela de vidro reflete,
-               mais um realce suave no canto — nada de cor, só luz. */
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            background:
-                linear-gradient(115deg, rgba(255,255,255,0) 26%, rgba(255,255,255,.55) 44%, rgba(255,255,255,.14) 53%, rgba(255,255,255,0) 68%),
-                radial-gradient(55% 42% at 18% 12%, rgba(255,255,255,.7) 0%, rgba(255,255,255,.22) 40%, rgba(255,255,255,0) 72%);
-            mix-blend-mode: overlay;
-            opacity: .85;
-        }
-        html.dark .glass::after {
-            background:
-                linear-gradient(115deg, rgba(255,255,255,0) 26%, rgba(255,255,255,.22) 44%, rgba(255,255,255,.06) 53%, rgba(255,255,255,0) 68%),
-                radial-gradient(55% 42% at 18% 12%, rgba(255,255,255,.35) 0%, rgba(255,255,255,.1) 40%, rgba(255,255,255,0) 72%);
-            mix-blend-mode: soft-light;
-            opacity: .9;
+        html.dark {
+            --paper-card: #18160f;
+            --paper-border: rgba(240,237,229,.2);
+            --paper-shadow: #000000;
         }
 
-        /* Botões: vidro fosco mais opaco (para não "sumirem" contra o fundo claro),
-           sem rebordo nem brilho ao redor — cada botão é um ponto luminoso cuja luz
-           só irradia por baixo dele (box-shadow via classes Tailwind shadow-accent/*). */
-        .glass-btn {
+        /* Cards estáticos (sobre mim, formulário de contato, info do projeto):
+           cartolina parada, sem animação de clique. */
+        .paper {
             position: relative;
-            isolation: isolate;
-            -webkit-backdrop-filter: blur(18px) saturate(180%);
-            backdrop-filter: blur(14px) saturate(180%) url(#liquid-glass);
-            background: rgba(255,255,255,.75);
-            border-color: transparent !important;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
-        }
-        html.dark .glass-btn {
-            background: rgba(255,255,255,.12);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
-        }
-        .glass-btn.glass-btn-primary {
-            background: rgba(73,160,70,.88);
-        }
-        html.dark .glass-btn.glass-btn-primary {
-            background: rgba(73,160,70,.78);
+            background: var(--paper-card);
+            border: 1.5px solid var(--paper-border) !important;
+            box-shadow: 3px 3px 0 var(--paper-shadow);
         }
 
-        /* Pílulas de info do hero (Atualmente/Base/Disponibilidade): um vidro
-           mais discreto, que não deve parecer botão — Ver projetos/Contato já
-           são os botões da seção. Cantos menos arredondados, sombra mais rasa. */
-        .info-plate {
+        /* Botões: a mesma cartolina, mas reage ao toque feito o logo —
+           levanta no hover, afunda no clique. */
+        .paper-btn {
             position: relative;
-            isolation: isolate;
-            -webkit-backdrop-filter: blur(16px) saturate(170%);
-            backdrop-filter: blur(11px) saturate(170%) url(#liquid-glass-soft);
-            background: rgba(255,255,255,.14);
-            box-shadow: 0 1px 2px rgba(36,38,34,.06), 0 8px 18px -12px rgba(36,38,34,.22), inset 0 1px 0 rgba(255,255,255,.4);
+            background: var(--paper-card);
+            border: 1.5px solid var(--paper-border) !important;
+            box-shadow: 3px 3px 0 var(--paper-shadow);
+            transition: transform .15s ease, box-shadow .15s ease, color .15s ease, background-color .15s ease;
         }
-        html.dark .info-plate {
-            background: rgba(255,255,255,.035);
-            box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 18px -12px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+        html.dark .paper-btn { background: #201d16; }
+        .paper-btn.paper-btn-primary {
+            background: #49A046;
+            border-color: #3a8038 !important;
+        }
+        html.dark .paper-btn.paper-btn-primary {
+            background: #3f8a3c;
+            border-color: #2e6c2c !important;
+        }
+        .paper-btn:hover, .paper-btn:focus-visible {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--paper-shadow);
+        }
+        .paper-btn:active {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 1.5px 1.5px 0 var(--paper-shadow);
         }
 
-        /* Capas de projeto: mesmo rebordo realista do glass (clareia no topo, como luz
-           pegando a borda), só que sem blur nem tingimento — a capa já tem a própria
-           imagem, então aqui é só uma borda mais viva e mais sombra para destacá-la
-           do fundo, em vez de parecer "pelada" encostada direto no papel. */
+        /* Pílulas de info do hero (Atualmente/Base/Disponibilidade): a mesma
+           cartolina, só que parada e mais discreta — não é botão. */
+        .paper-plate {
+            position: relative;
+            background: var(--paper-card);
+            border: 1.5px solid var(--paper-border) !important;
+            box-shadow: 2px 2px 0 var(--paper-shadow);
+        }
+        html.dark .paper-plate { background: #171510; }
+
+        /* Capas de projeto: a foto também é um recorte pregado no papel — mesma
+           sombra sólida da família toda, e levanta ao passar o mouse porque o
+           quadro inteiro é um link. */
         .project-cover {
             position: relative;
-            isolation: isolate;
-            box-shadow: 0 20px 40px -16px rgba(36,38,34,.3), 0 2px 8px rgba(36,38,34,.1);
+            background: var(--paper-card);
+            border: 1.5px solid var(--paper-border) !important;
+            box-shadow: 4px 4px 0 var(--paper-shadow);
+            transition: transform .15s ease, box-shadow .15s ease;
         }
-        html.dark .project-cover {
-            box-shadow: 0 20px 40px -16px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.35);
-        }
-        .project-cover::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1px;
-            pointer-events: none;
-            z-index: 1;
-            background: linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.1) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.2) 100%);
-            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-        }
-        html.dark .project-cover::before {
-            background: linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,.05) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.1) 100%);
+        .project-cover:hover, .project-cover:focus-visible {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--paper-shadow);
         }
 
-        /* Tags: continuam com fundo transparente, mas ganham uma sombra leve e um
-           realce interno pra descolar do papel por baixo — uma pequena elevação,
-           sem virar um pill cheio feito os botões de glass. */
+        /* Tags: etiquetas de papel pequenas — mantêm a borda verde (cor e
+           identidade), ganham só a sombra sólida da família. */
         .tag-pill {
-            box-shadow: 0 1px 2px rgba(36,38,34,.07), 0 6px 14px -8px rgba(36,38,34,.3), inset 0 1px 0 rgba(255,255,255,.55);
+            background: var(--paper-card);
+            box-shadow: 1.5px 1.5px 0 var(--paper-shadow);
         }
-        html.dark .tag-pill {
-            box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 14px -8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
-        }
+        html.dark .tag-pill { background: #171510; }
         #project-list > article.reveal { --reveal-x: -28px; --reveal-y: 0px; }
         #project-list > article.reveal:nth-child(even) { --reveal-x: 28px; }
         #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
@@ -733,26 +676,10 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261212-3">
+    <link rel="stylesheet" href="site.css?v=20261213-1">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
-    <!-- Filtros SVG do efeito "liquid glass": distorcem o que está atrás dos
-         elementos .glass/.glass-btn/.info-plate (via backdrop-filter: url(#...)),
-         simulando a refração de um vidro de verdade. Navegadores sem suporte a
-         url() em backdrop-filter ignoram e usam só o blur comum (ver CSS). -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <filter id="liquid-glass" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="7" result="noise" />
-            <feGaussianBlur in="noise" stdDeviation="3" result="softNoise" />
-            <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="36" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-        <filter id="liquid-glass-soft" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="2" seed="11" result="noise" />
-            <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
-            <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="18" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-    </svg>
     <canvas id="ambient-grid" aria-hidden="true" role="presentation" tabindex="-1"></canvas>
 
     <!-- Navegação principal -->
@@ -943,7 +870,7 @@
                                 type="button"
                                 data-i18n="hero-btn-work"
                                 onclick="scrollToSection('work')"
-                                class="glass-btn glass-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1"
+                                class="paper-btn paper-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest rounded-xl"
                             >
                                 Ver projetos
                             </button>
@@ -952,7 +879,7 @@
                                 type="button"
                                 data-i18n="hero-btn-contact"
                                 onclick="scrollToSection('contact')"
-                                class="glass-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1"
+                                class="paper-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent rounded-xl"
                             >
                                 Contato
                             </button>
@@ -960,21 +887,21 @@
                     </div>
 
                     <div class="md:col-span-4 flex flex-row md:flex-col flex-wrap justify-center mt-10 md:mt-0 md:pl-12 gap-2 md:gap-5 reveal">
-                        <div class="info-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                        <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2 whitespace-nowrap">
                                 Atualmente
                             </div>
                             <div data-i18n="hero-status-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
-                        <div class="info-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                        <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-base-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2 whitespace-nowrap">
                                 Base
                             </div>
                             <div data-i18n="hero-base-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
-                        <div class="info-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                        <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-avail-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2 whitespace-nowrap">
                                 Disponibilidade
                             </div>
@@ -1033,10 +960,10 @@
                             Sobre mim
                         </h2>
 
-                        <div class="glass space-y-4 font-sans text-xs p-6 rounded-2xl border shadow-sm">
+                        <div class="paper space-y-4 font-sans text-xs p-6 rounded-2xl">
 
                             <div class="relative w-48 h-48 mx-auto my-8">
-                                <div class="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 aspect-square w-44 h-44 mx-auto flex items-center justify-center relative z-10 shadow-lg">
+                                <div class="project-cover overflow-hidden rounded-2xl aspect-square w-44 h-44 mx-auto flex items-center justify-center z-10">
                                     <img
                                         src="https://i.imgur.com/Vvg1TwI.jpg"
                                         alt="Wyllams Brito"
@@ -1101,7 +1028,7 @@
                                     href="./Wyllams_Brito_Curriculo_ATS.pdf"
                                     download="Wyllams_Brito_Curriculo_ATS.pdf"
                                     type="application/pdf"
-                                    class="glass-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:text-accent shadow-lg shadow-accent/20 transition-colors"
+                                    class="paper-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:text-accent"
                                 >
                                     <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"></path>
@@ -1167,7 +1094,7 @@
 
                         <form
                             onsubmit="handleContactSubmit(event)"
-                            class="glass flex flex-col gap-6 border p-8 md:p-10 rounded-3xl shadow-lg reveal"
+                            class="paper flex flex-col gap-6 p-8 md:p-10 rounded-3xl reveal"
                             style="transition-delay: 0.2s;"
                         >
                             <div>
@@ -1226,7 +1153,7 @@
                             <button
                                 data-i18n="contact-form-btn"
                                 type="submit"
-                                class="glass-btn glass-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1 mt-2 min-h-[44px]"
+                                class="paper-btn paper-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest rounded-xl mt-2 min-h-[44px]"
                             >
                                 Enviar mensagem
                             </button>
@@ -1679,9 +1606,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261212-3"></script>
-    <script src="textos.js?v=20261212-3"></script>
-    <script src="paginas.js?v=20261212-3"></script>
+    <script src="projetos.js?v=20261213-1"></script>
+    <script src="textos.js?v=20261213-1"></script>
+    <script src="paginas.js?v=20261213-1"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

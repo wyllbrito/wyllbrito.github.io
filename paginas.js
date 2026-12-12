@@ -256,7 +256,7 @@
 
     const infos = [['label-role', p.info?.papel], ['label-year', p.info?.ano], ['label-scope', p.info?.escopo]].filter(([, value]) => t(value));
     if (infos.length) {
-      const caixa = el('section', 'glass mb-16 grid grid-cols-1 md:grid-cols-3 gap-8 border p-8 rounded-2xl');
+      const caixa = el('section', 'paper mb-16 grid grid-cols-1 md:grid-cols-3 gap-8 p-8 rounded-2xl');
       infos.forEach(([k, v]) => {
         const d = el('div');
         d.append(
