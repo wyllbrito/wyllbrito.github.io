@@ -34,13 +34,22 @@
       },
       "blocos": [
         {
-          "bloco": "figma",
+          "bloco": "galeria",
           "titulo": {
             "pt": "Case completo",
             "en": "Full case study"
           },
-          "figma": "https://embed.figma.com/proto/yNHqX5cQlKm59C2xhXnvaJ/UX-Case-Study?embed-host=share",
-          "link": "https://www.figma.com/proto/yNHqX5cQlKm59C2xhXnvaJ/UX-Case-Study"
+          "imagens": [
+            "public/images/cafeteria-01-capa.jpg",
+            "public/images/cafeteria-02-contexto.jpg",
+            "public/images/cafeteria-03-fluxo-atual.jpg",
+            "public/images/cafeteria-04-problema.jpg",
+            "public/images/cafeteria-05-problema-impacto.jpg",
+            "public/images/cafeteria-06-fluxo-proposto-sketch.jpg",
+            "public/images/cafeteria-07-fluxo-proposto-wireframes.jpg",
+            "public/images/cafeteria-08-impacto.jpg",
+            "public/images/cafeteria-09-conclusao.jpg"
+          ]
         }
       ]
     },

@@ -95,30 +95,6 @@
     return s;
   }
 
-  function blocoFigma(b) {
-    if (typeof b.figma !== 'string' || !/^https:\/\/embed\.figma\.com\//.test(b.figma)) return null;
-    const s = secao(b);
-    const cx = el('div', 'overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-900 aspect-video border border-neutral-200/80 dark:border-neutral-800/80 shadow-lg relative');
-    const carregando = el('p', 'absolute inset-0 flex items-center justify-center text-center px-8 text-sm text-neutral-500 dark:text-neutral-400', T('figma-loading'));
-    cx.appendChild(carregando);
-    const f = el('iframe', 'w-full h-full absolute inset-0 border-0');
-    f.src = b.figma;
-    f.title = t(b.titulo) || t(atual.titulo);
-    f.allow = 'fullscreen';
-    f.allowFullscreen = true;
-    f.addEventListener('load', () => carregando.remove(), { once: true });
-    cx.appendChild(f);
-    s.appendChild(cx);
-    if (typeof b.link === 'string' && b.link) {
-      const abrir = el('a', 'inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline', T('figma-open'));
-      abrir.href = b.link;
-      abrir.target = '_blank';
-      abrir.rel = 'noopener noreferrer';
-      s.appendChild(abrir);
-    }
-    return s;
-  }
-
   function blocoTexto(b) {
     const paragrafos = t(b.texto).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
     if (!paragrafos.length && !t(b.titulo)) return null;
@@ -300,7 +276,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, galeria: blocoGaleria, video: blocoVideo, figma: blocoFigma, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, galeria: blocoGaleria, video: blocoVideo, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);
