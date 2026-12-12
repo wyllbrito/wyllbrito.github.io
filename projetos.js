@@ -34,7 +34,7 @@
             const values = Array.isArray(p.tag) ? p.tag : [p.tag];
             values.forEach(value => {
                 const text = t(value);
-                if (text) tags.append(el('span', 'glass px-5 py-2 rounded-full border text-accent text-xs font-semibold whitespace-nowrap shadow-md shadow-accent/25', text));
+                if (text) tags.append(el('span', 'px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', text));
             });
             // CMS labels may already contain arrows: the only arrow is drawn separately.
             label.textContent = (t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open)
