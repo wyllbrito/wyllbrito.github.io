@@ -25,96 +25,45 @@
     },
     {
       "titulo": {
-        "pt": "Elaine Marcante",
-        "en": "Elaine Marcante"
+        "pt": "TudoGostoso (Sprint)",
+        "en": "TudoGostoso (Sprint)"
       },
       "tag": [
         {
-          "pt": "Identidade Visual",
-          "en": "Visual Identity"
+          "pt": "Estudo de caso em Experiência do Usuário",
+          "en": "User Experience Case Study"
         },
         {
-          "pt": "Editorial",
-          "en": "Editorial"
+          "pt": "Onboarding",
+          "en": "Onboarding"
         }
       ],
       "descricao": {
-        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de \"Projeto Empreendedor\", na faculdade de Design.",
-        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the \"Entrepreneurial Project\" course in the Design program."
+        "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
+        "en": "Project developed as an exercise during the Apple Developer Academy selection process, completed in just one day. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the \"Double Diamond\" design process."
       },
-      "capa": "https://i.imgur.com/IjAAVc4.jpg",
+      "capa": "public/images/wyllbrito_tarefa01@2x.jpg",
       "tipo": "pagina",
-      "pagina": "elaine",
-      "slug": "elainemarcante",
+      "pagina": "onboarding",
+      "slug": "tudogostoso",
       "info": {
         "papel": {
-          "pt": "Confecção do e-book junto à cliente e ideação da logomarca",
-          "en": "E-book production and logomark ideation"
+          "pt": "Designer de Experiência do Usuário",
+          "en": "UX Designer"
         },
         "ano": {
           "pt": "2026",
           "en": "2026"
         },
         "escopo": {
-          "pt": "Identidade visual e e-book editorial",
-          "en": "Visual identity and editorial e-book"
+          "pt": "UX, UI, Onboarding, Double Diamond",
+          "en": "UX, UI, Onboarding, Double Diamond"
         }
       },
       "blocos": [
         {
-          "bloco": "galeria",
-          "titulo": {
-            "pt": "E-book (Elaine Marcante)",
-            "en": "E-book (Elaine Marcante)"
-          },
-          "imagens": [
-            "https://i.imgur.com/IjAAVc4.jpg",
-            "https://i.imgur.com/iuO6sZO.jpg",
-            "https://i.imgur.com/wh7qu0r.jpg",
-            "https://i.imgur.com/alQXJez.jpg",
-            "https://i.imgur.com/jArC4VP.jpg",
-            "https://i.imgur.com/0Wikesi.jpg",
-            "https://i.imgur.com/DZBD6ru.jpg",
-            "https://i.imgur.com/yrMyyet.jpg",
-            "https://i.imgur.com/FftFmJJ.jpg",
-            "https://i.imgur.com/qYaCVno.jpg",
-            "https://i.imgur.com/kXx9E6P.jpg",
-            "https://i.imgur.com/yLAPbJ3.jpg",
-            "https://i.imgur.com/gH7bB4Z.jpg",
-            "https://i.imgur.com/7S2RK4D.jpg",
-            "https://i.imgur.com/WAsdcqO.jpg",
-            "https://i.imgur.com/9ZuBil4.jpg",
-            "https://i.imgur.com/IRF1n50.jpg",
-            "https://i.imgur.com/yPohOdY.jpg",
-            "https://i.imgur.com/Hvq7gVv.jpg",
-            "https://i.imgur.com/jnvNpy5.jpg",
-            "https://i.imgur.com/ADQDlxb.jpg",
-            "https://i.imgur.com/TCBuvB4.jpg",
-            "https://i.imgur.com/hApOFXa.jpg",
-            "https://i.imgur.com/adsX1j5.jpg",
-            "https://i.imgur.com/omVAsqx.jpg",
-            "https://i.imgur.com/Gve66bg.jpg",
-            "https://i.imgur.com/dbORsOR.jpg",
-            "https://i.imgur.com/EsiLo3q.jpg",
-            "https://i.imgur.com/s6BikmN.jpg",
-            "https://i.imgur.com/qFA8MjR.jpg",
-            "https://i.imgur.com/j3MD096.jpg",
-            "https://i.imgur.com/tc5ymTq.jpg",
-            "https://i.imgur.com/E6NpXqI.jpg",
-            "https://i.imgur.com/PJNVlx1.jpg",
-            "https://i.imgur.com/arwVZZI.jpg",
-            "https://i.imgur.com/uPviNmz.jpg",
-            "https://i.imgur.com/j3dlB8k.jpg",
-            "https://i.imgur.com/o9xfz47.jpg"
-          ]
-        },
-        {
           "bloco": "imagem",
-          "titulo": {
-            "pt": "Apresentação da logomarca",
-            "en": "Logo presentation"
-          },
-          "imagem": "https://i.imgur.com/g6vCW5w.jpg"
+          "imagem": "public/images/wyllbrito_tarefa01@2x (1).jpg"
         }
       ]
     },
@@ -213,45 +162,96 @@
     },
     {
       "titulo": {
-        "pt": "TudoGostoso (Sprint)",
-        "en": "TudoGostoso (Sprint)"
+        "pt": "Elaine Marcante",
+        "en": "Elaine Marcante"
       },
       "tag": [
         {
-          "pt": "Estudo de caso em Experiência do Usuário",
-          "en": "User Experience Case Study"
+          "pt": "Identidade Visual",
+          "en": "Visual Identity"
         },
         {
-          "pt": "Onboarding",
-          "en": "Onboarding"
+          "pt": "Editorial",
+          "en": "Editorial"
         }
       ],
       "descricao": {
-        "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
-        "en": "Project developed as an exercise during the Apple Developer Academy selection process, completed in just one day. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the \"Double Diamond\" design process."
+        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de \"Projeto Empreendedor\", na faculdade de Design.",
+        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the \"Entrepreneurial Project\" course in the Design program."
       },
-      "capa": "public/images/wyllbrito_tarefa01@2x.jpg",
+      "capa": "https://i.imgur.com/IjAAVc4.jpg",
       "tipo": "pagina",
-      "pagina": "onboarding",
-      "slug": "tudogostoso",
+      "pagina": "elaine",
+      "slug": "elainemarcante",
       "info": {
         "papel": {
-          "pt": "Designer de Experiência do Usuário",
-          "en": "UX Designer"
+          "pt": "Confecção do e-book junto à cliente e ideação da logomarca",
+          "en": "E-book production and logomark ideation"
         },
         "ano": {
           "pt": "2026",
           "en": "2026"
         },
         "escopo": {
-          "pt": "UX, UI, Onboarding, Double Diamond",
-          "en": "UX, UI, Onboarding, Double Diamond"
+          "pt": "Identidade visual e e-book editorial",
+          "en": "Visual identity and editorial e-book"
         }
       },
       "blocos": [
         {
+          "bloco": "galeria",
+          "titulo": {
+            "pt": "E-book (Elaine Marcante)",
+            "en": "E-book (Elaine Marcante)"
+          },
+          "imagens": [
+            "https://i.imgur.com/IjAAVc4.jpg",
+            "https://i.imgur.com/iuO6sZO.jpg",
+            "https://i.imgur.com/wh7qu0r.jpg",
+            "https://i.imgur.com/alQXJez.jpg",
+            "https://i.imgur.com/jArC4VP.jpg",
+            "https://i.imgur.com/0Wikesi.jpg",
+            "https://i.imgur.com/DZBD6ru.jpg",
+            "https://i.imgur.com/yrMyyet.jpg",
+            "https://i.imgur.com/FftFmJJ.jpg",
+            "https://i.imgur.com/qYaCVno.jpg",
+            "https://i.imgur.com/kXx9E6P.jpg",
+            "https://i.imgur.com/yLAPbJ3.jpg",
+            "https://i.imgur.com/gH7bB4Z.jpg",
+            "https://i.imgur.com/7S2RK4D.jpg",
+            "https://i.imgur.com/WAsdcqO.jpg",
+            "https://i.imgur.com/9ZuBil4.jpg",
+            "https://i.imgur.com/IRF1n50.jpg",
+            "https://i.imgur.com/yPohOdY.jpg",
+            "https://i.imgur.com/Hvq7gVv.jpg",
+            "https://i.imgur.com/jnvNpy5.jpg",
+            "https://i.imgur.com/ADQDlxb.jpg",
+            "https://i.imgur.com/TCBuvB4.jpg",
+            "https://i.imgur.com/hApOFXa.jpg",
+            "https://i.imgur.com/adsX1j5.jpg",
+            "https://i.imgur.com/omVAsqx.jpg",
+            "https://i.imgur.com/Gve66bg.jpg",
+            "https://i.imgur.com/dbORsOR.jpg",
+            "https://i.imgur.com/EsiLo3q.jpg",
+            "https://i.imgur.com/s6BikmN.jpg",
+            "https://i.imgur.com/qFA8MjR.jpg",
+            "https://i.imgur.com/j3MD096.jpg",
+            "https://i.imgur.com/tc5ymTq.jpg",
+            "https://i.imgur.com/E6NpXqI.jpg",
+            "https://i.imgur.com/PJNVlx1.jpg",
+            "https://i.imgur.com/arwVZZI.jpg",
+            "https://i.imgur.com/uPviNmz.jpg",
+            "https://i.imgur.com/j3dlB8k.jpg",
+            "https://i.imgur.com/o9xfz47.jpg"
+          ]
+        },
+        {
           "bloco": "imagem",
-          "imagem": "public/images/wyllbrito_tarefa01@2x (1).jpg"
+          "titulo": {
+            "pt": "Apresentação da logomarca",
+            "en": "Logo presentation"
+          },
+          "imagem": "https://i.imgur.com/g6vCW5w.jpg"
         }
       ]
     },
