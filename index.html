@@ -668,7 +668,15 @@
 
         /* Etiquetas sempre lado a lado numa linha só, nunca uma sobre a outra;
            se não couberem, a própria linha rola de leve, sem barra visível. */
-        .tags-row { scrollbar-width: none; }
+        .tags-row {
+            scrollbar-width: none;
+            /* overflow-x: auto força overflow-y a virar auto também, o que
+               cortava a sombra das etiquetas (que escapa 1.5px pra baixo e
+               pra direita); essa folga dá espaço pra sombra sem mexer no
+               alinhamento do conteúdo. */
+            padding: 0 4px 4px 0;
+            margin: 0 -4px -4px 0;
+        }
         .tags-row::-webkit-scrollbar { display: none; }
 
         /* Campos do formulário: a mesma cartolina da família, mas com o recorte
@@ -702,7 +710,13 @@
         }
         .slides-track::-webkit-scrollbar { display: none; }
         .slides-track > * { flex: 0 0 auto; height: 100%; scroll-snap-align: center; }
-        .slides-track img, .slides-track video { height: 100%; width: auto; display: block; }
+        /* O reset do Tailwind limita toda <img> a max-width:100%, o que no
+           mobile espremia a foto (altura fixa + largura capada) e distorcia
+           a imagem. Aqui a largura precisa ser livre: cada foto pode ser mais
+           larga que a tela, e é por isso que a trilha rola de lado. */
+        .slides-track img, .slides-track video {
+            height: 100%; width: auto; max-width: none; display: block; object-fit: contain;
+        }
         .slides-nav {
             position: absolute; top: 50%; transform: translateY(-50%);
             width: 2.75rem; height: 2.75rem; border-radius: 9999px;
@@ -942,21 +956,21 @@
 
                     <div class="md:col-span-4 flex flex-row md:flex-col flex-wrap justify-center mt-10 md:mt-0 md:pl-12 gap-2 md:gap-5 reveal">
                         <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
-                            <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2 whitespace-nowrap">
+                            <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Atualmente
                             </div>
                             <div data-i18n="hero-status-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
                         <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
-                            <div data-i18n="hero-base-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2 whitespace-nowrap">
+                            <div data-i18n="hero-base-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Base
                             </div>
                             <div data-i18n="hero-base-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
                         <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
-                            <div data-i18n="hero-avail-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2 whitespace-nowrap">
+                            <div data-i18n="hero-avail-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Disponibilidade
                             </div>
                             <div class="flex items-center gap-1.5 md:gap-2.5 mt-1 md:mt-2">
