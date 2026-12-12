@@ -15,13 +15,34 @@
         "pt": "Como utilizei conhecimentos em arquitetura da informação para redesenhar o aplicativo de autoatendimento da cafeteria e reduzir pela metade um fluxo exaustivo de 12 telas, sob a perspectiva de quem atua na linha de frente do café.",
         "en": "How I applied information architecture to redesign a coffee shop self-service app, cutting an exhausting 12-screen flow in half, from the perspective of a front-line barista."
       },
-      "botao": {
-        "pt": "Ver protótipo no Figma ↗",
-        "en": "View prototype on Figma ↗"
-      },
       "capa": "https://i.imgur.com/tkiP1oM.jpg",
-      "tipo": "externo",
-      "link": "https://www.figma.com/proto/yNHqX5cQlKm59C2xhXnvaJ/UX-Case-Study"
+      "tipo": "pagina",
+      "slug": "cafeteria-to-go",
+      "info": {
+        "papel": {
+          "pt": "End-to-end UX Designer",
+          "en": "End-to-end UX Designer"
+        },
+        "ano": {
+          "pt": "2026",
+          "en": "2026"
+        },
+        "escopo": {
+          "pt": "Arquitetura da informação, pesquisa qualitativa/observacional, wireframes em papel, prototipação dinâmica e testes de usabilidade",
+          "en": "Information architecture, qualitative/observational research, paper wireframes, dynamic prototyping and usability testing"
+        }
+      },
+      "blocos": [
+        {
+          "bloco": "figma",
+          "titulo": {
+            "pt": "Case completo",
+            "en": "Full case study"
+          },
+          "figma": "https://embed.figma.com/proto/yNHqX5cQlKm59C2xhXnvaJ/UX-Case-Study?embed-host=share",
+          "link": "https://www.figma.com/proto/yNHqX5cQlKm59C2xhXnvaJ/UX-Case-Study"
+        }
+      ]
     },
     {
       "titulo": {
