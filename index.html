@@ -480,63 +480,16 @@
         #view-dinamica .zoomable img { transition: opacity .3s ease; }
         @media (hover: hover) { #view-dinamica .zoomable:hover img { opacity: .94; } }
 
-        /* Galeria dentro da página do projeto */
-        .gallery-stage {
-            position: relative; overflow: hidden;
-            border-block: 1px solid rgb(0 0 0 / .08);
-            background: rgb(0 0 0 / .035);
-        }
-        .dark .gallery-stage { border-color: rgb(255 255 255 / .08); background: rgb(255 255 255 / .03); }
-        .gallery-open {
-            display: flex; align-items: center; justify-content: center;
-            width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: transparent; cursor: zoom-in;
-        }
-        @media (min-width: 768px) { .gallery-open { aspect-ratio: 16 / 10; } }
-        .gallery-open:focus-visible { outline-offset: -4px; }
-        .gallery-image { width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-        .gallery-stage { touch-action: pan-y pinch-zoom; }
-        .gallery-arrow {
-            position: absolute; top: calc(50% - 24px); z-index: 2;
-            display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
-            border-radius: 999px; border: 1px solid rgb(0 0 0 / .12);
-            background: rgb(250 248 242 / .88); color: #22251f;
-            box-shadow: 0 4px 16px rgb(0 0 0 / .12);
-            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-        }
-        .dark .gallery-arrow { background: rgb(18 20 17 / .82); color: #f0ede5; border-color: rgb(255 255 255 / .14); }
-        .gallery-arrow-prev { left: max(12px, env(safe-area-inset-left)); }
-        .gallery-arrow-next { right: max(12px, env(safe-area-inset-right)); }
-        .gallery-arrow:hover { color: var(--accent-text); border-color: currentColor; }
-        @media (hover: hover) and (pointer: fine) {
-            .gallery-arrow { opacity: .75; }
-            .gallery-stage:hover .gallery-arrow, .gallery-arrow:focus-visible { opacity: 1; }
-        }
-        /* Em telas de toque, deslizar ou tocar nas bordas já troca o slide: as setas saem do caminho. */
-        @media (pointer: coarse) {
-            .gallery-arrow { display: none; }
-        }
-        .gallery-expand {
-            display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
-            border: 1px solid rgb(0 0 0 / .15); border-radius: 12px; background: transparent;
-            font-size: 12px; font-weight: 600; letter-spacing: .03em;
-        }
-        .dark .gallery-expand { border-color: rgb(255 255 255 / .16); }
-        .gallery-expand:hover { color: var(--accent-text); border-color: currentColor; }
-        .gallery-expand svg { width: 16px; height: 16px; }
-        .gallery-thumbs {
-            display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px;
-            scroll-snap-type: x proximity; scrollbar-width: thin;
-        }
-        .gallery-thumb, .lb-thumb {
+        .lb-thumb {
             flex: 0 0 auto; width: 88px; height: 62px; min-width: 0 !important; min-height: 0 !important;
             padding: 0; overflow: hidden; border-radius: 10px; scroll-snap-align: center;
             border: 2px solid transparent; opacity: .55; background: rgb(0 0 0 / .06);
             transition: opacity .2s ease, border-color .2s ease;
         }
-        .gallery-thumb img, .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .gallery-thumb:hover, .lb-thumb:hover { opacity: .9; }
-        .gallery-thumb.is-active, .lb-thumb.is-active { opacity: 1; border-color: #49A046; }
-        @media (min-width: 768px) { .gallery-thumb { width: 104px; height: 72px; } }
+        .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lb-thumb:hover { opacity: .9; }
+        .lb-thumb.is-active { opacity: 1; border-color: #49A046; }
+        @media (min-width: 768px) { .lb-thumb { width: 104px; height: 72px; } }
 
         /* Visualizador em tela cheia */
         #project-open-viewer { min-width: 44px; min-height: 44px; }
@@ -620,6 +573,53 @@
         .footer-analytics-note summary { cursor: pointer; list-style: none; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: currentColor; opacity: .85; }
         .footer-analytics-note summary::-webkit-details-marker { display: none; }
         .footer-analytics-note summary:hover { color: var(--accent-text); opacity: 1; }
+
+        /* Efeito glass: translucidez + blur + borda com leve iridescência, aplicado
+           de forma unificada aos cards de informação e aos botões do site. O brilho
+           da borda vem de um ::before com gradiente mascarado (mask-composite: exclude),
+           que desenha só o anel de 1px sem precisar de markup extra. */
+        .glass, .glass-btn {
+            position: relative;
+            isolation: isolate;
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+        }
+        .glass::before, .glass-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(255,255,255,.95) 0%, rgba(160,255,205,.55) 30%, rgba(255,255,255,0) 50%, rgba(170,210,255,.5) 75%, rgba(255,255,255,.85) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+        html.dark .glass::before, html.dark .glass-btn::before {
+            background: linear-gradient(135deg, rgba(255,255,255,.4) 0%, rgba(140,255,205,.35) 30%, rgba(255,255,255,0) 50%, rgba(140,195,255,.35) 75%, rgba(255,255,255,.3) 100%);
+        }
+        .glass {
+            background: rgba(255,255,255,.55);
+            border-color: rgba(255,255,255,.6) !important;
+        }
+        html.dark .glass {
+            background: rgba(23,23,23,.45);
+            border-color: rgba(255,255,255,.1) !important;
+        }
+        .glass-btn {
+            background: rgba(255,255,255,.45);
+            border-color: transparent !important;
+        }
+        html.dark .glass-btn {
+            background: rgba(255,255,255,.07);
+        }
+        .glass-btn.glass-btn-primary {
+            background: rgba(73,160,70,.85);
+        }
+        html.dark .glass-btn.glass-btn-primary {
+            background: rgba(73,160,70,.75);
+        }
         #project-list > article.reveal { --reveal-x: -28px; --reveal-y: 0px; }
         #project-list > article.reveal:nth-child(even) { --reveal-x: 28px; }
         #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
@@ -832,7 +832,7 @@
                                 type="button"
                                 data-i18n="hero-btn-work"
                                 onclick="scrollToSection('work')"
-                                class="bg-accent text-white px-8 py-4 font-semibold text-xs tracking-widest hover:bg-accent-hover transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1"
+                                class="glass-btn glass-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1"
                             >
                                 Ver projetos
                             </button>
@@ -841,29 +841,29 @@
                                 type="button"
                                 data-i18n="hero-btn-contact"
                                 onclick="scrollToSection('contact')"
-                                class="border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:border-accent hover:text-accent transition-all duration-300 rounded-xl hover:-translate-y-1"
+                                class="glass-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent transition-all duration-300 rounded-xl hover:-translate-y-1"
                             >
                                 Contato
                             </button>
                         </div>
                     </div>
 
-                    <div class="md:col-span-4 hidden md:flex flex-col justify-center md:pl-12 gap-8 reveal">
-                        <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-6">
+                    <div class="md:col-span-4 hidden md:flex flex-col justify-center md:pl-12 gap-5 reveal">
+                        <div class="glass rounded-2xl p-5 border">
                             <div data-i18n="hero-status-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
                                 Atualmente
                             </div>
                             <div data-i18n="hero-status-desc" class="font-semibold text-sm"></div>
                         </div>
 
-                        <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-6">
+                        <div class="glass rounded-2xl p-5 border">
                             <div data-i18n="hero-base-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
                                 Base
                             </div>
                             <div data-i18n="hero-base-desc" class="font-semibold text-sm"></div>
                         </div>
 
-                        <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-6">
+                        <div class="glass rounded-2xl p-5 border">
                             <div data-i18n="hero-avail-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
                                 Disponibilidade
                             </div>
@@ -922,7 +922,7 @@
                             Sobre mim
                         </h2>
 
-                        <div class="space-y-4 font-sans text-xs bg-white dark:bg-neutral-900/50 p-6 rounded-2xl border border-neutral-200/80 dark:border-neutral-800/80 backdrop-blur-md shadow-sm">
+                        <div class="glass space-y-4 font-sans text-xs p-6 rounded-2xl border shadow-sm">
 
                             <div class="relative w-48 h-48 mx-auto my-8">
                                 <div class="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 aspect-square w-44 h-44 mx-auto flex items-center justify-center relative z-10 shadow-lg">
@@ -990,7 +990,7 @@
                                     href="./Wyllams_Brito_Curriculo_ATS.pdf"
                                     download="Wyllams_Brito_Curriculo_ATS.pdf"
                                     type="application/pdf"
-                                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:border-accent hover:text-accent transition-colors"
+                                    class="glass-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:text-accent transition-colors"
                                 >
                                     <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"></path>
@@ -1056,7 +1056,7 @@
 
                         <form
                             onsubmit="handleContactSubmit(event)"
-                            class="flex flex-col gap-6 bg-white/50 dark:bg-neutral-900/40 border border-neutral-200/80 dark:border-neutral-800/80 p-8 md:p-10 rounded-3xl shadow-lg backdrop-blur-md reveal"
+                            class="glass flex flex-col gap-6 border p-8 md:p-10 rounded-3xl shadow-lg reveal"
                             style="transition-delay: 0.2s;"
                         >
                             <div>
@@ -1115,7 +1115,7 @@
                             <button
                                 data-i18n="contact-form-btn"
                                 type="submit"
-                                class="bg-accent text-white px-8 py-4 font-semibold text-xs tracking-widest hover:bg-accent-hover transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1 mt-2 min-h-[44px]"
+                                class="glass-btn glass-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest transition-all duration-300 shadow-xl shadow-accent/20 rounded-xl hover:-translate-y-1 mt-2 min-h-[44px]"
                             >
                                 Enviar mensagem
                             </button>
@@ -1228,7 +1228,6 @@
                 "viewer-zoom-out": "Ajustar à tela (Z)",
                 "viewer-image-error": "Não foi possível carregar esta imagem.",
                 "viewer-retry": "Tentar novamente",
-                "gallery-role": "galeria",
                 "demo-label": "demonstração em vídeo",
                 "all-projects": "Todos os projetos",
                 "contact-opening": "Abrindo seu aplicativo de e-mail… Se nada acontecer, escreva direto para wyllbrito@outlook.com.",
@@ -1309,7 +1308,6 @@
                 "viewer-zoom-out": "Fit to screen (Z)",
                 "viewer-image-error": "This image could not be loaded.",
                 "viewer-retry": "Try again",
-                "gallery-role": "gallery",
                 "demo-label": "video demo",
                 "all-projects": "All projects",
                 "contact-opening": "Opening your e-mail app… If nothing happens, write directly to wyllbrito@outlook.com.",
@@ -1991,8 +1989,41 @@
             }).observe(root, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
             reduced.addEventListener('change', updatePreference);
             fine.addEventListener('change', resetPointer);
+
+            // Em celulares (sem mouse), o giroscópio assume o papel do mousemove:
+            // inclinar o aparelho move a malha, do mesmo jeito que mexer o mouse no desktop.
+            // A onda de clique/toque continua funcionando como já funcionava.
+            function handleOrientation(event) {
+                if (!canDraw()) return;
+                const beta = typeof event.beta === 'number' ? event.beta : 0;
+                const gamma = typeof event.gamma === 'number' ? event.gamma : 0;
+                target.x = clamp(gamma / 35, -1, 1);
+                // ~35° é a inclinação natural de quem segura o celular para olhar a tela.
+                target.y = clamp((beta - 35) / 35, -1, 1);
+                target.hover = 1;
+                wake();
+            }
+            function startOrientation() {
+                if (typeof DeviceOrientationEvent === 'undefined' || fine.matches) return;
+                if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    // iOS exige que a permissão seja pedida dentro de um gesto do usuário:
+                    // usamos o primeiro toque na página como esse gesto, sem precisar de um botão à parte.
+                    window.addEventListener('pointerdown', () => {
+                        if (reduced.matches) return;
+                        DeviceOrientationEvent.requestPermission()
+                            .then(state => {
+                                if (state === 'granted') window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+                            })
+                            .catch(() => {});
+                    }, { once: true, passive: true });
+                } else {
+                    window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+                }
+            }
+
             updatePause();
             updatePreference();
+            startOrientation();
         })();
     </script>
 </body>
