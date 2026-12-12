@@ -47,8 +47,9 @@
             "public/images/cafeteria-05-problema-impacto.jpg",
             "public/images/cafeteria-06-fluxo-proposto-sketch.jpg",
             "public/images/cafeteria-07-fluxo-proposto-wireframes.jpg",
-            "public/images/cafeteria-08-impacto.jpg",
-            "public/images/cafeteria-09-conclusao.jpg"
+            { "video": "public/videos/cafeteria-08-demo.mp4" },
+            "public/images/cafeteria-09-impacto.jpg",
+            "public/images/cafeteria-10-conclusao.jpg"
           ]
         }
       ]

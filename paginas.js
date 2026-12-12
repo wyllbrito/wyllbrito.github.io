@@ -79,27 +79,48 @@
 
   // Sequência de imagens grandes, empilhadas com pouco espaço entre si,
   // para rolagem contínua (ao estilo Behance) em vez de um carrossel com next/prev.
+  // Cada item é uma URL de imagem, ou { video: "caminho.mp4" } para um clipe inline
+  // (sem áudio, em loop) — não entra na contagem do visualizador, que é só de fotos.
   function blocoSequencia(b) {
-    const fotos = Array.isArray(b.imagens) ? b.imagens.filter(url => typeof url === 'string' && url) : [];
-    if (!fotos.length) return null;
+    const itens = Array.isArray(b.imagens)
+      ? b.imagens.filter(it => typeof it === 'string' ? !!it : (it && typeof it === 'object' && typeof it.video === 'string' && it.video))
+      : [];
+    if (!itens.length) return null;
     const titulo = t(b.titulo) || t(atual.titulo);
+    const total = itens.filter(it => typeof it === 'string').length;
     const s = secao(b);
     const pilha = el('div', 'space-y-3');
-    fotos.forEach((url, k) => {
-      const alt = titulo + ' - ' + T('slide-label') + ' ' + (k + 1);
-      const indice = registrar(url, alt, titulo, k + 1, fotos.length);
-      const botao = el('button', MOLDURA + ' block w-full p-0 zoomable');
-      botao.type = 'button';
-      botao.dataset.indice = indice;
-      botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
-      const img = el('img', 'w-full h-auto block');
-      img.src = url;
-      img.alt = alt;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      botao.appendChild(img);
-      botao.addEventListener('click', () => visualizador.abrir(indice, botao));
-      pilha.appendChild(botao);
+    let pos = 0;
+    itens.forEach(item => {
+      if (typeof item === 'string') {
+        const url = item;
+        pos += 1;
+        const alt = titulo + ' - ' + T('slide-label') + ' ' + pos;
+        const indice = registrar(url, alt, titulo, pos, total);
+        const botao = el('button', MOLDURA + ' block w-full p-0 zoomable');
+        botao.type = 'button';
+        botao.dataset.indice = indice;
+        botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
+        const img = el('img', 'w-full h-auto block');
+        img.src = url;
+        img.alt = alt;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        botao.appendChild(img);
+        botao.addEventListener('click', () => visualizador.abrir(indice, botao));
+        pilha.appendChild(botao);
+      } else {
+        const moldura = el('div', MOLDURA + ' block w-full');
+        const video = el('video', 'w-full h-auto block');
+        video.src = item.video;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
+        moldura.appendChild(video);
+        pilha.appendChild(moldura);
+      }
     });
     s.appendChild(pilha);
     return s;
