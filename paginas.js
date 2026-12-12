@@ -228,7 +228,7 @@
     const etiquetas = (Array.isArray(p.tag) ? p.tag : [p.tag]).map(t).filter(Boolean);
     if (etiquetas.length) {
       const linha = el('div', 'flex flex-wrap gap-2 mt-8');
-      etiquetas.forEach(x => linha.appendChild(el('span', 'px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', x)));
+      etiquetas.forEach(x => linha.appendChild(el('span', 'glass px-5 py-2 rounded-full border text-accent text-xs font-semibold whitespace-nowrap shadow-md shadow-accent/25', x)));
       cab.appendChild(linha);
     }
     cab.appendChild(el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo)));
