@@ -8,7 +8,6 @@
   let carregado = false;
   let falhou = false;
   let imagens = [];      // todas as imagens da página atual, na ordem em que aparecem
-  const estado = {};     // imagem aberta em cada galeria, preservada ao trocar o idioma
 
   const H2 = 'text-3xl md:text-4xl font-bold font-display text-balance';
   const MOLDURA = 'bleed overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl';
@@ -89,7 +88,13 @@
     const titulo = t(b.titulo) || t(atual.titulo);
     const total = itens.filter(it => typeof it === 'string').length;
     const s = secao(b);
-    const pilha = el('div', 'space-y-3');
+    // fundo: "escuro" emoldura a sequência num painel escuro de palco, sinalizando
+    // que o conteúdo principal da página está ali dentro (usado no case da cafeteria).
+    const escuro = b.fundo === 'escuro';
+    const classeMoldura = escuro
+      ? 'overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-black/50'
+      : MOLDURA;
+    const pilha = el('div', escuro ? 'max-w-4xl mx-auto space-y-6 md:space-y-10' : 'space-y-3');
     let pos = 0;
     itens.forEach(item => {
       if (typeof item === 'string') {
@@ -97,7 +102,7 @@
         pos += 1;
         const alt = titulo + ' - ' + T('slide-label') + ' ' + pos;
         const indice = registrar(url, alt, titulo, pos, total);
-        const botao = el('button', MOLDURA + ' block w-full p-0 zoomable');
+        const botao = el('button', classeMoldura + ' block w-full p-0 zoomable');
         botao.type = 'button';
         botao.dataset.indice = indice;
         botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
@@ -110,7 +115,7 @@
         botao.addEventListener('click', () => visualizador.abrir(indice, botao));
         pilha.appendChild(botao);
       } else {
-        const moldura = el('div', MOLDURA + ' relative block w-full');
+        const moldura = el('div', classeMoldura + ' relative block w-full');
         const video = el('video', 'w-full h-auto block');
         video.src = item.video;
         video.autoplay = true;
@@ -143,7 +148,13 @@
         pilha.appendChild(moldura);
       }
     });
-    s.appendChild(pilha);
+    if (escuro) {
+      const painel = el('div', 'bleed bg-neutral-950 py-16 md:py-24 px-6 md:px-10');
+      painel.appendChild(pilha);
+      s.appendChild(painel);
+    } else {
+      s.appendChild(pilha);
+    }
     return s;
   }
 
@@ -172,112 +183,6 @@
     paragrafos.forEach(par => {
       s.appendChild(el('p', 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal max-w-3xl', par));
     });
-    return s;
-  }
-
-  function blocoGaleria(b, i) {
-    const fotos = Array.isArray(b.imagens) ? b.imagens.filter(url => typeof url === 'string' && url) : [];
-    if (!fotos.length) return null;
-    const titulo = t(b.titulo) || t(atual.titulo);
-    const chave = (atual.slug || atual.pagina) + ':' + i;
-    let n = Math.min(estado[chave] || 0, fotos.length - 1);
-    const base = imagens.length;
-    fotos.forEach((url, k) => registrar(url, T('slide-label') + ' ' + (k + 1) + ' - ' + titulo, titulo, k + 1, fotos.length));
-
-    const s = el('section', 'mb-20 space-y-6');
-    s.setAttribute('aria-roledescription', T('gallery-role'));
-    s.setAttribute('aria-label', titulo);
-    const topo = el('div', 'flex flex-wrap items-end justify-between gap-4');
-    if (t(b.titulo)) topo.appendChild(el('h2', H2, t(b.titulo)));
-    const acoes = el('div', 'flex items-center gap-3 ml-auto');
-    const contador = el('span', 'gallery-count font-sans text-sm font-semibold tabular-nums text-neutral-600 dark:text-neutral-400');
-    contador.setAttribute('aria-live', 'polite');
-    const tela = el('button', 'gallery-expand');
-    tela.type = 'button';
-    tela.innerHTML = ICONES.ampliar + '<span>' + T('viewer-label') + '</span>';
-    tela.setAttribute('aria-label', T('viewer-open') + ': ' + titulo);
-    tela.addEventListener('click', () => visualizador.abrir(base + n, tela));
-    acoes.append(contador, tela);
-    topo.appendChild(acoes);
-
-    const palco = el('div', 'gallery-stage bleed');
-    palco.dataset.multiplo = fotos.length > 1 ? '1' : '0';
-    const principal = el('img', 'gallery-image');
-    principal.decoding = 'async';
-    const abrir = el('button', 'gallery-open');
-    abrir.type = 'button';
-    abrir.appendChild(principal);
-    abrir.addEventListener('click', () => {
-      if (palco.dataset.arrastou) return;
-      visualizador.abrir(base + n, abrir);
-    });
-    const ant = el('button', 'gallery-arrow gallery-arrow-prev');
-    const prox = el('button', 'gallery-arrow gallery-arrow-next');
-    ant.type = prox.type = 'button';
-    ant.innerHTML = ICONES.anterior;
-    prox.innerHTML = ICONES.proxima;
-    ant.setAttribute('aria-label', T('viewer-prev'));
-    prox.setAttribute('aria-label', T('viewer-next'));
-    palco.append(abrir);
-    if (fotos.length > 1) palco.append(ant, prox);
-
-    const faixa = el('div', 'gallery-thumbs');
-    faixa.setAttribute('aria-label', T('preview-pages'));
-    faixa.setAttribute('role', 'group');
-    const miniaturas = fotos.map((url, k) => {
-      const bt = el('button', 'gallery-thumb');
-      bt.type = 'button';
-      bt.setAttribute('aria-label', T('thumbnail-label') + ' ' + (k + 1));
-      bt.addEventListener('click', () => ir(k));
-      const im = el('img');
-      im.src = imgur(url, 'm');
-      im.alt = '';
-      im.loading = 'lazy';
-      im.decoding = 'async';
-      bt.appendChild(im);
-      faixa.appendChild(bt);
-      return bt;
-    });
-
-    function preCarregar(k) {
-      const im = new Image();
-      im.decoding = 'async';
-      im.src = fotos[(k + fotos.length) % fotos.length];
-    }
-    function atualizar(rolar) {
-      estado[chave] = n;
-      palco.dataset.atual = base + n;
-      principal.src = fotos[n];
-      principal.alt = imagens[base + n].alt;
-      abrir.setAttribute('aria-label', T('viewer-enlarge') + ': ' + principal.alt);
-      contador.textContent = (n + 1) + ' / ' + fotos.length;
-      miniaturas.forEach((bt, k) => {
-        const ativo = k === n;
-        bt.classList.toggle('is-active', ativo);
-        bt.setAttribute('aria-current', ativo ? 'true' : 'false');
-        if (ativo && rolar) {
-          // Rola só a faixa de miniaturas, sem mover a página.
-          faixa.scrollTo({ left: bt.offsetLeft - (faixa.clientWidth - bt.offsetWidth) / 2, behavior: movimento() });
-        }
-      });
-      if (fotos.length > 1) { preCarregar(n + 1); preCarregar(n - 1); }
-    }
-    const ir = k => { n = (k + fotos.length) % fotos.length; atualizar(true); };
-    ant.addEventListener('click', () => ir(n - 1));
-    prox.addEventListener('click', () => ir(n + 1));
-    palco.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(n - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); ir(n + 1); }
-    });
-    deslizar(palco, dir => ir(n + dir));
-    // O visualizador devolve a posição final para a galeria ao fechar.
-    palco.sincronizar = indiceGlobal => {
-      if (indiceGlobal >= base && indiceGlobal < base + fotos.length) ir(indiceGlobal - base);
-    };
-    atualizar(false);
-
-    s.append(topo, palco);
-    if (fotos.length > 1) s.append(faixa);
     return s;
   }
 
@@ -332,7 +237,7 @@
 
     const infos = [['label-role', p.info?.papel], ['label-year', p.info?.ano], ['label-scope', p.info?.escopo]].filter(([, value]) => t(value));
     if (infos.length) {
-      const caixa = el('section', 'mb-16 grid grid-cols-1 md:grid-cols-3 gap-8 bg-neutral-100/50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800/80 p-8 rounded-2xl');
+      const caixa = el('section', 'glass mb-16 grid grid-cols-1 md:grid-cols-3 gap-8 border p-8 rounded-2xl');
       infos.forEach(([k, v]) => {
         const d = el('div');
         d.append(
@@ -346,7 +251,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, galeria: blocoGaleria, sequencia: blocoSequencia, video: blocoVideo, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, video: blocoVideo, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);
@@ -547,7 +452,6 @@
 
     dialog.addEventListener('close', () => {
       document.documentElement.style.overflow = overflowAnterior;
-      view.querySelectorAll('.gallery-stage').forEach(g => g.sincronizar?.(i));
       img.removeAttribute('src');
       pedido++;
       origem?.focus?.({ preventScroll: true });
