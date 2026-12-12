@@ -615,27 +615,23 @@
             background: linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 30%, rgba(255,255,255,.03) 55%, rgba(255,255,255,.16) 100%);
         }
         .glass::after {
-            /* Dispersão, não um pingo de cor: uma faixa larga e bem borrada de matizes
-               que se dissolvem umas nas outras, como luz se espalhando no vidro. */
+            /* Refração "liquid glass": um halo de cor espalhado numa região maior do
+               vidro (tipo o canto inferior), como a luz se curva e dispersa ao atravessar
+               uma borda espessa — não uma borda inteira colorida, nem um pingo isolado. */
             content: "";
             position: absolute;
-            top: -22px;
-            left: 0;
-            width: 70%;
-            height: 50px;
+            inset: 0;
+            border-radius: inherit;
             pointer-events: none;
-            background: linear-gradient(100deg,
-                rgba(255,170,220,0) 0%,
-                rgba(255,170,220,.3) 20%,
-                rgba(150,255,205,.32) 40%,
-                rgba(130,195,255,.3) 60%,
-                rgba(255,215,130,.26) 80%,
-                rgba(255,215,130,0) 100%);
-            filter: blur(18px);
-            opacity: .5;
+            background: radial-gradient(130% 100% at 85% 115%,
+                rgba(255,110,195,.55) 0%,
+                rgba(170,120,255,.45) 28%,
+                rgba(110,170,255,.38) 50%,
+                rgba(255,255,255,0) 72%);
             mix-blend-mode: screen;
+            opacity: .6;
         }
-        html.dark .glass::after { opacity: .32; }
+        html.dark .glass::after { opacity: .42; }
 
         /* Botões: vidro fosco mais opaco (para não "sumirem" contra o fundo claro),
            sem rebordo nem brilho ao redor — cada botão é um ponto luminoso cuja luz
@@ -659,6 +655,35 @@
         html.dark .glass-btn.glass-btn-primary {
             background: rgba(73,160,70,.78);
         }
+
+        /* Capas de projeto: mesmo rebordo realista do glass (clareia no topo, como luz
+           pegando a borda), só que sem blur nem tingimento — a capa já tem a própria
+           imagem, então aqui é só uma borda mais viva e mais sombra para destacá-la
+           do fundo, em vez de parecer "pelada" encostada direto no papel. */
+        .project-cover {
+            position: relative;
+            isolation: isolate;
+            box-shadow: 0 20px 40px -16px rgba(36,38,34,.3), 0 2px 8px rgba(36,38,34,.1);
+        }
+        html.dark .project-cover {
+            box-shadow: 0 20px 40px -16px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.35);
+        }
+        .project-cover::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            pointer-events: none;
+            z-index: 1;
+            background: linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.1) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.2) 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+        html.dark .project-cover::before {
+            background: linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,.05) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.1) 100%);
+        }
         #project-list > article.reveal { --reveal-x: -28px; --reveal-y: 0px; }
         #project-list > article.reveal:nth-child(even) { --reveal-x: 28px; }
         #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
@@ -677,7 +702,7 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261210-2">
+    <link rel="stylesheet" href="site.css?v=20261212-1">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -887,7 +912,7 @@
                         </div>
                     </div>
 
-                    <div class="md:col-span-4 hidden md:flex flex-col justify-center md:pl-12 gap-5 reveal">
+                    <div class="md:col-span-4 flex flex-col justify-center mt-10 md:mt-0 md:pl-12 gap-5 reveal">
                         <div class="glass rounded-2xl p-5 border">
                             <div data-i18n="hero-status-title" class="font-sans text-xs tracking-widest font-bold text-neutral-400 mb-2">
                                 Atualmente
@@ -1607,9 +1632,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261210-2"></script>
-    <script src="textos.js?v=20261210-2"></script>
-    <script src="paginas.js?v=20261210-2"></script>
+    <script src="projetos.js?v=20261212-1"></script>
+    <script src="textos.js?v=20261212-1"></script>
+    <script src="paginas.js?v=20261212-1"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
