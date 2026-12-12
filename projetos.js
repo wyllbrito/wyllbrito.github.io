@@ -25,10 +25,11 @@
         if (status) status.textContent = T[state] || '';
         if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
         if (feedback) feedback.hidden = state === 'ready' || state === 'loading';
-        refs.forEach(({ p, image, title, description, tags, label, link, frame }) => {
+        refs.forEach(({ p, image, title, description, tags, label, link, frame, heading }) => {
             image.alt = t(p.titulo);
             image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : 'contain';
             title.textContent = t(p.titulo);
+            fitTitleOneLine(heading);
             description.textContent = t(p.descricao);
             tags.replaceChildren();
             const values = Array.isArray(p.tag) ? p.tag : [p.tag];
@@ -102,8 +103,25 @@
         content.append(heading, description, link);
         corpo.append(frame, content);
         article.append(tags, corpo);
-        refs.push({ p, image, title, description, tags, label, link, frame });
+        refs.push({ p, image, title, description, tags, label, link, frame, heading });
         return article;
+    }
+    function fitTitleOneLine(heading) {
+        // Em telas estreitas, evita o título do projeto quebrar em duas linhas
+        // desalinhadas: reduz a fonte até caber numa linha só, nunca menor que
+        // o equivalente a text-base, que ainda fica confortável de ler.
+        heading.style.whiteSpace = 'nowrap';
+        heading.style.fontSize = '';
+        if (window.matchMedia('(min-width: 768px)').matches) { heading.style.whiteSpace = ''; return; }
+        const available = heading.clientWidth;
+        if (!available) { heading.style.whiteSpace = ''; return; }
+        let size = 30; // tailwind text-3xl em px: tamanho base do título no mobile
+        const minSize = 16; // tailwind text-base em px
+        heading.style.fontSize = size + 'px';
+        while (heading.scrollWidth > available && size > minSize) {
+            size -= 1;
+            heading.style.fontSize = size + 'px';
+        }
     }
     function reveal(cards) {
         if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -156,6 +174,11 @@
     }
     const previousChangeLang = changeLang;
     changeLang = function(lang) { previousChangeLang(lang); applyLanguage(); };
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => refs.forEach(({ heading }) => fitTitleOneLine(heading)), 150);
+    });
     retry?.addEventListener('click', () => {
         // Keep keyboard focus stable while the retry button becomes hidden.
         if (status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }

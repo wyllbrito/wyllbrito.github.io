@@ -24,6 +24,23 @@
     if (txt != null) e.textContent = txt;
     return e;
   };
+  function fitHeadingOneLine(heading, baseSize, minSize) {
+    // Evita o título da página quebrar em duas linhas desalinhadas no mobile:
+    // reduz a fonte até caber numa linha só. Se nem no tamanho mínimo couber,
+    // volta a deixar o navegador quebrar normalmente em vez de ficar minúsculo.
+    heading.style.whiteSpace = 'nowrap';
+    heading.style.fontSize = '';
+    if (window.matchMedia('(min-width: 768px)').matches) { heading.style.whiteSpace = ''; return; }
+    const available = heading.clientWidth;
+    if (!available) { heading.style.whiteSpace = ''; return; }
+    let size = baseSize;
+    heading.style.fontSize = size + 'px';
+    while (heading.scrollWidth > available && size > minSize) {
+      size -= 1;
+      heading.style.fontSize = size + 'px';
+    }
+    if (heading.scrollWidth > available) { heading.style.whiteSpace = ''; heading.style.fontSize = ''; }
+  }
   const icone = d => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   const ICONES = {
     anterior: icone('<path d="m15 18-6-6 6-6"/>'),
@@ -231,9 +248,11 @@
       etiquetas.forEach(x => linha.appendChild(el('span', 'tag-pill px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', x)));
       cab.appendChild(linha);
     }
-    cab.appendChild(el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo)));
+    const h1 = el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo));
+    cab.appendChild(h1);
     if (t(p.descricao)) cab.appendChild(el('p', 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed font-normal', t(p.descricao)));
     view.appendChild(cab);
+    fitHeadingOneLine(h1, 48, 18);
 
     const infos = [['label-role', p.info?.papel], ['label-year', p.info?.ano], ['label-scope', p.info?.escopo]].filter(([, value]) => t(value));
     if (infos.length) {
@@ -546,5 +565,13 @@
     resolver();
   });
   window.addEventListener('hashchange', resolver);
+  let resizeTimerTitulo;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimerTitulo);
+    resizeTimerTitulo = setTimeout(() => {
+      const h1 = view.querySelector('header h1');
+      if (h1) fitHeadingOneLine(h1, 48, 18);
+    }, 150);
+  });
   resolver();
 })();
