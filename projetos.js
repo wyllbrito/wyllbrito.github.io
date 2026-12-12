@@ -77,7 +77,7 @@
         const corpo = el('div', destaque
             ? 'grid grid-cols-1 gap-8'
             : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center');
-        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl');
+        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30');
         configureLink(frame, p, href);
         const image = el('img', 'w-full object-cover ' + (destaque ? 'aspect-[16/9] md:aspect-[21/9]' : 'aspect-[4/3]'));
         // Capas do Imgur usam a versão de 1024 px, suficiente para o tamanho do card.
