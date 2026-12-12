@@ -74,7 +74,7 @@
         const destaque = index === 0;
         const article = el('article', 'space-y-6 reveal');
         // As tags ficam sempre acima da imagem, alinhadas à esquerda, em todo projeto.
-        const tags = el('div', 'flex flex-wrap gap-2');
+        const tags = el('div', 'tags-row flex flex-nowrap gap-2 overflow-x-auto');
         const corpo = el('div', destaque
             ? 'grid grid-cols-1 gap-8'
             : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center');

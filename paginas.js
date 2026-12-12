@@ -175,6 +175,73 @@
     return s;
   }
 
+  // Sequência de imagens lado a lado, com rolagem horizontal (em vez de
+  // empilhadas verticalmente): usado quando as fotos já são bem largas e
+  // ganham mais em ficar uma ao lado da outra, como um filminho — caso do
+  // SKAMBAL, onde as fotos de skate são todas no formato widescreen.
+  function blocoSlides(b) {
+    const itens = Array.isArray(b.imagens)
+      ? b.imagens.filter(it => typeof it === 'string' ? !!it : (it && typeof it === 'object' && typeof it.video === 'string' && it.video))
+      : [];
+    if (!itens.length) return null;
+    const titulo = t(b.titulo) || t(atual.titulo);
+    const total = itens.filter(it => typeof it === 'string').length;
+    const s = secao(b);
+    const palco = el('div', 'slides-rail');
+    const trilho = el('div', 'slides-track h-[42vh] md:h-[58vh]');
+    let pos = 0;
+    itens.forEach(item => {
+      if (typeof item === 'string') {
+        const url = item;
+        pos += 1;
+        const alt = titulo + ' - ' + T('slide-label') + ' ' + pos;
+        const indice = registrar(url, alt, titulo, pos, total);
+        const botao = el('button', MOLDURA + ' block p-0 zoomable');
+        botao.type = 'button';
+        botao.dataset.indice = indice;
+        botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
+        const img = el('img');
+        img.src = url;
+        img.alt = alt;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        botao.appendChild(img);
+        botao.addEventListener('click', () => visualizador.abrir(indice, botao));
+        trilho.appendChild(botao);
+      } else {
+        const moldura = el('div', MOLDURA + ' relative block');
+        const video = el('video');
+        video.src = item.video;
+        video.autoplay = true;
+        video.loop = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
+        moldura.appendChild(video);
+        trilho.appendChild(moldura);
+      }
+    });
+    palco.appendChild(trilho);
+
+    // Setas de navegação: só pra quem usa mouse — no toque o próprio gesto
+    // de arrastar já rola a trilha.
+    const deslocar = dir => trilho.scrollBy({ left: dir * trilho.clientWidth * .85, behavior: movimento() });
+    const anterior = el('button', 'slides-nav slides-nav-prev paper-btn');
+    anterior.type = 'button';
+    anterior.innerHTML = ICONES.anterior;
+    anterior.setAttribute('aria-label', T('viewer-prev'));
+    anterior.addEventListener('click', () => deslocar(-1));
+    const proxima = el('button', 'slides-nav slides-nav-next paper-btn');
+    proxima.type = 'button';
+    proxima.innerHTML = ICONES.proxima;
+    proxima.setAttribute('aria-label', T('viewer-next'));
+    proxima.addEventListener('click', () => deslocar(1));
+    palco.append(anterior, proxima);
+
+    s.appendChild(palco);
+    return s;
+  }
+
   function blocoVideo(b) {
     const txt = String(b.youtube || '');
     const achado = txt.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || txt.match(/^([\w-]{11})$/);
@@ -244,7 +311,7 @@
     const cab = el('header', 'mb-16 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-12');
     const etiquetas = (Array.isArray(p.tag) ? p.tag : [p.tag]).map(t).filter(Boolean);
     if (etiquetas.length) {
-      const linha = el('div', 'flex flex-wrap gap-2 mt-8');
+      const linha = el('div', 'tags-row flex flex-nowrap gap-2 mt-8 overflow-x-auto');
       etiquetas.forEach(x => linha.appendChild(el('span', 'tag-pill px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', x)));
       cab.appendChild(linha);
     }
@@ -270,7 +337,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, video: blocoVideo, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);

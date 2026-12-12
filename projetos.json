@@ -190,7 +190,7 @@
           }
         },
         {
-          "bloco": "sequencia",
+          "bloco": "slides",
           "imagens": [
             "public/images/skambal-01-capa.jpg",
             "public/images/skambal-02-conceito.jpg",
