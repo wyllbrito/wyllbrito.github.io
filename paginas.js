@@ -92,7 +92,7 @@
     // que o conteúdo principal da página está ali dentro (usado no case da cafeteria).
     const escuro = b.fundo === 'escuro';
     const classeMoldura = escuro
-      ? 'overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-black/50'
+      ? 'overflow-hidden rounded-xl border border-white/10 shadow-xl shadow-black/30'
       : MOLDURA;
     const pilha = el('div', escuro ? 'max-w-4xl mx-auto space-y-6 md:space-y-10' : 'space-y-3');
     let pos = 0;
@@ -149,7 +149,7 @@
       }
     });
     if (escuro) {
-      const painel = el('div', 'bleed bg-neutral-950 py-16 md:py-24 px-6 md:px-10');
+      const painel = el('div', 'bleed bg-neutral-900 py-16 md:py-20 px-6 md:px-10');
       painel.appendChild(pilha);
       s.appendChild(painel);
     } else {
