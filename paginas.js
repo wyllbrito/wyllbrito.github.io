@@ -110,7 +110,7 @@
         botao.addEventListener('click', () => visualizador.abrir(indice, botao));
         pilha.appendChild(botao);
       } else {
-        const moldura = el('div', MOLDURA + ' block w-full');
+        const moldura = el('div', MOLDURA + ' relative block w-full');
         const video = el('video', 'w-full h-auto block');
         video.src = item.video;
         video.autoplay = true;
@@ -119,6 +119,27 @@
         video.playsInline = true;
         video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
         moldura.appendChild(video);
+        // Áreas clicáveis invisíveis, posicionadas (em % do quadro) sobre os botões
+        // já desenhados no próprio vídeo, para não duplicar visualmente o design.
+        const botoesDados = Array.isArray(item.botoes)
+          ? item.botoes.filter(bt => bt && typeof bt.link === 'string' && bt.link && bt.area && t(bt.titulo))
+          : [];
+        if (botoesDados.length) {
+          const acoes = el('div', 'absolute inset-0 pointer-events-none');
+          botoesDados.forEach(bt => {
+            const a = el('a', 'absolute block rounded-xl pointer-events-auto ring-0 ring-inset ring-accent hover:ring-2 focus-visible:ring-2 transition-shadow');
+            a.href = bt.link;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.setAttribute('aria-label', t(bt.titulo).replace(/[↗→➜➝⟶➡➔]/gu, '').trim());
+            a.style.left = bt.area.x + '%';
+            a.style.top = bt.area.y + '%';
+            a.style.width = bt.area.w + '%';
+            a.style.height = bt.area.h + '%';
+            acoes.appendChild(a);
+          });
+          moldura.appendChild(acoes);
+        }
         pilha.appendChild(moldura);
       }
     });
