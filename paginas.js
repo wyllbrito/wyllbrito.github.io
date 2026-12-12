@@ -99,12 +99,14 @@
     if (typeof b.figma !== 'string' || !/^https:\/\/embed\.figma\.com\//.test(b.figma)) return null;
     const s = secao(b);
     const cx = el('div', 'overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-900 aspect-video border border-neutral-200/80 dark:border-neutral-800/80 shadow-lg relative');
+    const carregando = el('p', 'absolute inset-0 flex items-center justify-center text-center px-8 text-sm text-neutral-500 dark:text-neutral-400', T('figma-loading'));
+    cx.appendChild(carregando);
     const f = el('iframe', 'w-full h-full absolute inset-0 border-0');
     f.src = b.figma;
     f.title = t(b.titulo) || t(atual.titulo);
     f.allow = 'fullscreen';
     f.allowFullscreen = true;
-    f.loading = 'lazy';
+    f.addEventListener('load', () => carregando.remove(), { once: true });
     cx.appendChild(f);
     s.appendChild(cx);
     if (typeof b.link === 'string' && b.link) {
