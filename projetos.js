@@ -98,7 +98,9 @@
             link.append(arrow);
         }
         content.append(tags, heading, description, link);
-        article.append(frame, content);
+        // No card em destaque, o texto vem antes da imagem (testando: título/descrição no topo).
+        if (destaque) article.append(content, frame);
+        else article.append(frame, content);
         refs.push({ p, image, title, description, tags, label, link, frame });
         return article;
     }
