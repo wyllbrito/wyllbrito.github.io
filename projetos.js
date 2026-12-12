@@ -71,10 +71,13 @@
         if (!p || typeof p !== 'object' || !t(p.titulo)) throw new Error('Invalid project');
         const href = destination(p);
         const destaque = index === 0;
-        const article = el('article', destaque
-            ? 'grid grid-cols-1 gap-8 reveal'
-            : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center reveal');
-        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl' + (destaque ? ' border-accent/60 ring-1 ring-accent/30 shadow-2xl shadow-accent/10' : ' border-neutral-200 dark:border-neutral-800'));
+        const article = el('article', 'space-y-6 reveal');
+        // As tags ficam sempre acima da imagem, alinhadas à esquerda, em todo projeto.
+        const tags = el('div', 'flex flex-wrap gap-2');
+        const corpo = el('div', destaque
+            ? 'grid grid-cols-1 gap-8'
+            : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center');
+        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl');
         configureLink(frame, p, href);
         const image = el('img', 'w-full object-cover ' + (destaque ? 'aspect-[16/9] md:aspect-[21/9]' : 'aspect-[4/3]'));
         // Capas do Imgur usam a versão de 1024 px, suficiente para o tamanho do card.
@@ -82,7 +85,6 @@
         image.loading = 'lazy'; image.decoding = 'async';
         frame.append(image);
         const content = el('div', destaque ? 'space-y-6 max-w-3xl' : 'space-y-6');
-        const tags = el('div', 'flex flex-wrap gap-2');
         const heading = el('h3', 'text-3xl md:text-5xl font-display font-bold text-balance');
         const title = el('a', 'project-title font-display block');
         configureLink(title, p, href);
@@ -97,10 +99,9 @@
             const arrow = el('span', '', '↗'); arrow.setAttribute('aria-hidden', 'true');
             link.append(arrow);
         }
-        content.append(tags, heading, description, link);
-        // No card em destaque, o texto vem antes da imagem (testando: título/descrição no topo).
-        if (destaque) article.append(content, frame);
-        else article.append(frame, content);
+        content.append(heading, description, link);
+        corpo.append(frame, content);
+        article.append(tags, corpo);
         refs.push({ p, image, title, description, tags, label, link, frame });
         return article;
     }
