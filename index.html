@@ -703,15 +703,25 @@
             scroll-snap-type: x mandatory;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
+            align-items: flex-start;
         }
         .slides-track::-webkit-scrollbar { display: none; }
-        .slides-track > * { flex: 0 0 auto; height: 100%; scroll-snap-align: center; }
-        /* O reset do Tailwind limita toda <img> a max-width:100%, o que no
-           mobile espremia a foto (altura fixa + largura capada) e distorcia
-           a imagem. Aqui a largura precisa ser livre: cada foto pode ser mais
-           larga que a tela, e é por isso que a trilha rola de lado. */
+        .slides-track > * { flex: 0 0 auto; scroll-snap-align: center; }
+        /* Mobile: um slide por vez, do tamanho da tela — a própria foto manda
+           a altura (como um carrossel comum), em vez de forçar uma altura fixa
+           que deixava a imagem larga demais e cortada na tela estreita. */
+        .slides-track > * { width: 86vw; }
         .slides-track img, .slides-track video {
-            height: 100%; width: auto; max-width: none; display: block; object-fit: contain;
+            width: 100%; height: auto; max-width: none; display: block;
+        }
+        /* Desktop: aí sim vira um filme horizontal — altura fixa, a imagem
+           manda a largura, e dá pra ver mais de um quadro por vez. */
+        @media (min-width: 768px) {
+            .slides-track { height: 58vh; }
+            .slides-track > * { width: auto; height: 100%; }
+            .slides-track img, .slides-track video {
+                width: auto; height: 100%; object-fit: contain;
+            }
         }
         .slides-nav {
             position: absolute; top: 50%; transform: translateY(-50%);
@@ -759,7 +769,7 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261213-2">
+    <link rel="stylesheet" href="site.css?v=20261213-3">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1478,6 +1488,40 @@
         }
 
         // Atualiza todos os textos e sincroniza os seletores de idioma.
+        // Encolhe o texto até caber numa linha só (mesma ideia usada no título
+        // dos projetos): evita que "Disponibilidade" vaze da borda do cartão ou
+        // que "Curitiba, PR - Brasil" quebre em duas linhas em telas estreitas,
+        // sem depender de adivinhar o tamanho exato da fonte real do visitante.
+        function ajustarLinhaUnica(elemento, tamanhoBase, tamanhoMinimo) {
+            elemento.style.whiteSpace = 'nowrap';
+            elemento.style.fontSize = '';
+            if (window.matchMedia('(min-width: 768px)').matches) { elemento.style.whiteSpace = ''; return; }
+            const disponivel = elemento.clientWidth;
+            if (!disponivel) { elemento.style.whiteSpace = ''; return; }
+            let tamanho = tamanhoBase;
+            elemento.style.fontSize = tamanho + 'px';
+            while (elemento.scrollWidth > disponivel && tamanho > tamanhoMinimo) {
+                tamanho -= .5;
+                elemento.style.fontSize = tamanho + 'px';
+            }
+            if (elemento.scrollWidth > disponivel) { elemento.style.whiteSpace = ''; elemento.style.fontSize = ''; }
+        }
+        function ajustarEstatisticasHero() {
+            ['hero-status-title', 'hero-base-title', 'hero-avail-title'].forEach(chave => {
+                const el = document.querySelector('[data-i18n="' + chave + '"]');
+                if (el) ajustarLinhaUnica(el, 10, 7.5);
+            });
+            ['hero-status-desc', 'hero-base-desc'].forEach(chave => {
+                const el = document.querySelector('[data-i18n="' + chave + '"]');
+                if (el) ajustarLinhaUnica(el, 11, 8.5);
+            });
+        }
+        let ajusteHeroTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(ajusteHeroTimer);
+            ajusteHeroTimer = setTimeout(ajustarEstatisticasHero, 150);
+        });
+
         function changeLang(lang) {
             if (!Object.hasOwn(translations, lang)) return;
 
@@ -1530,6 +1574,7 @@
                     select.value = lang;
                 });
 
+            ajustarEstatisticasHero();
         }
 
         function motionBehavior() {
@@ -1693,9 +1738,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261213-2"></script>
-    <script src="textos.js?v=20261213-2"></script>
-    <script src="paginas.js?v=20261213-2"></script>
+    <script src="projetos.js?v=20261213-3"></script>
+    <script src="textos.js?v=20261213-3"></script>
+    <script src="paginas.js?v=20261213-3"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

@@ -11,6 +11,10 @@
 
   const H2 = 'text-3xl md:text-4xl font-bold font-display text-balance';
   const MOLDURA = 'bleed overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl';
+  // Mesma moldura, sem o "bleed": nos slides cada item já tem a própria
+  // largura controlada (86vw no mobile, auto no desktop), e o bleed (que força
+  // largura de respiro total) brigava com isso e distorcia o tamanho real.
+  const MOLDURA_SLIDE = 'overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl';
 
   const T = k => (translations[currentLang] || translations.pt)[k] || translations.pt[k] || '';
   const t = c => typeof c === 'string' ? c : (c ? (c[currentLang] || c.pt || '') : '');
@@ -188,7 +192,7 @@
     const total = itens.filter(it => typeof it === 'string').length;
     const s = secao(b);
     const palco = el('div', 'slides-rail');
-    const trilho = el('div', 'slides-track h-[42vh] md:h-[58vh]');
+    const trilho = el('div', 'slides-track');
     const previa = el('div', 'slides-preview');
     const miniaturas = [];
     let pos = 0;
@@ -198,7 +202,7 @@
         pos += 1;
         const alt = titulo + ' - ' + T('slide-label') + ' ' + pos;
         const indice = registrar(url, alt, titulo, pos, total);
-        const botao = el('button', MOLDURA + ' block p-0 zoomable');
+        const botao = el('button', MOLDURA_SLIDE + ' block p-0 zoomable');
         botao.type = 'button';
         botao.dataset.indice = indice;
         botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
@@ -224,7 +228,7 @@
         previa.appendChild(mini);
         miniaturas.push(mini);
       } else {
-        const moldura = el('div', MOLDURA + ' relative block');
+        const moldura = el('div', MOLDURA_SLIDE + ' relative block');
         const video = el('video');
         video.src = item.video;
         video.autoplay = true;
