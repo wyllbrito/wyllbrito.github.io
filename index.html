@@ -617,6 +617,65 @@
             box-shadow: 3px 3px 0 var(--paper-shadow);
         }
 
+        /* Fica só para leitores de tela: usado no e-mail de contato pra
+           explicar o comportamento (copia no PC, abre o app no celular)
+           sem precisar de um parágrafo visível ocupando espaço no card. */
+        .visually-hidden {
+            position: absolute !important;
+            width: 1px; height: 1px;
+            padding: 0; margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Card de e-mail: o único lugar (por enquanto) com o toque "café com
+           plantinhas" de caderno de sketch — levemente torto, com uma fita
+           prendendo o canto e uma xícara com uma muda brotando no canto,
+           como um adesivo colado na página. */
+        .contact-card-frame {
+            position: relative;
+            transform: rotate(-1.1deg);
+        }
+        .contact-card-frame::before {
+            content: '';
+            position: absolute;
+            top: -13px;
+            left: 30px;
+            width: 58px;
+            height: 24px;
+            background: rgba(73, 160, 70, .32);
+            border: 1px solid rgba(73, 160, 70, .45);
+            border-radius: 2px;
+            transform: rotate(-5deg);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+            z-index: 2;
+        }
+        html.dark .contact-card-frame::before {
+            background: rgba(133, 191, 124, .22);
+            border-color: rgba(133, 191, 124, .38);
+        }
+        .contact-card-frame .contact-card {
+            position: relative;
+            z-index: 1;
+        }
+        .contact-card-doodle {
+            position: absolute;
+            bottom: -22px;
+            right: -14px;
+            width: 64px;
+            height: 64px;
+            stroke: #49A046;
+            z-index: 2;
+            pointer-events: none;
+        }
+        html.dark .contact-card-doodle { stroke: #85bf7c; }
+        @media (max-width: 767px) {
+            .contact-card-frame { transform: rotate(-0.6deg); }
+            .contact-card-doodle { width: 50px; height: 50px; bottom: -16px; right: -8px; }
+        }
+
         /* Botões: a mesma cartolina, mas reage ao toque feito o logo —
            levanta no hover, afunda no clique. A sombra aqui é verde (não tinta
            preta): é a única peça "clicável" da família, então ganha a cor da
@@ -787,7 +846,7 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261214-4">
+    <link rel="stylesheet" href="site.css?v=20261214-5">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1201,21 +1260,41 @@
                             <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-normal"></p>
                         </div>
 
-                        <div class="contact-card paper flex flex-col gap-6 p-8 md:p-10 rounded-3xl reveal" style="transition-delay: 0.2s;">
-                            <svg aria-hidden="true" class="w-5 h-5 md:w-6 md:h-6 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                        <div class="contact-card-frame">
+                            <div class="contact-card paper flex flex-col gap-6 p-8 md:p-10 rounded-3xl reveal" style="transition-delay: 0.2s;">
+                                <svg aria-hidden="true" class="w-5 h-5 md:w-6 md:h-6 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
 
-                            <a
-                                href="mailto:wyllbrito@outlook.com"
-                                id="contact-email-link"
-                                onclick="handleContactEmailClick(event)"
-                                class="text-2xl md:text-3xl font-bold border-b-2 border-accent pb-1 hover:text-accent-hover transition-colors duration-300 inline-block break-all"
-                            >
-                                wyllbrito@outlook.com
-                            </a>
+                                <a
+                                    href="mailto:wyllbrito@outlook.com"
+                                    id="contact-email-link"
+                                    onclick="handleContactEmailClick(event)"
+                                    aria-describedby="contact-email-hint"
+                                    class="text-xl sm:text-2xl md:text-3xl font-bold border-b-2 border-accent pb-1 hover:text-accent-hover transition-colors duration-300 inline-block"
+                                >wyllbrito@<wbr>outlook.com</a>
+                                <span id="contact-email-hint" data-i18n="contact-email-hint" class="visually-hidden"></span>
 
-                            <p data-i18n="contact-email-hint" class="text-sm text-neutral-500 dark:text-neutral-400"></p>
+                                <p id="contact-feedback" role="status" aria-live="polite" class="text-sm font-semibold text-accent empty:hidden"></p>
+                            </div>
 
-                            <p id="contact-feedback" role="status" aria-live="polite" class="text-sm font-semibold text-accent empty:hidden"></p>
+                            <svg class="contact-card-doodle" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 40c-2-7-5-12-9-17"/>
+                                <path d="M30 40c-1-9-1-16-1-24"/>
+                                <path d="M39 40c2-7 5-12 9-17"/>
+                                <g transform="translate(4,12) rotate(-18) scale(0.5)">
+                                    <path d="M4 20c0-8 4-14 14-16-1 9-6 14-14 16Z"/>
+                                    <path d="M6 18c2-5 5-8 10-10"/>
+                                </g>
+                                <g transform="translate(19,0) scale(0.52)">
+                                    <path d="M4 20c0-8 4-14 14-16-1 9-6 14-14 16Z"/>
+                                    <path d="M6 18c2-5 5-8 10-10"/>
+                                </g>
+                                <g transform="translate(52,12) scale(-0.5,0.5) rotate(-18)">
+                                    <path d="M4 20c0-8 4-14 14-16-1 9-6 14-14 16Z"/>
+                                    <path d="M6 18c2-5 5-8 10-10"/>
+                                </g>
+                                <path d="M18 40h24v11a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7V40Z"/>
+                                <path d="M42 44h4a4 4 0 0 1 0 8h-4"/>
+                            </svg>
                         </div>
                     </div>
                 </div>
@@ -1694,9 +1773,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261214-4"></script>
-    <script src="textos.js?v=20261214-4"></script>
-    <script src="paginas.js?v=20261214-4"></script>
+    <script src="projetos.js?v=20261214-5"></script>
+    <script src="textos.js?v=20261214-5"></script>
+    <script src="paginas.js?v=20261214-5"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
