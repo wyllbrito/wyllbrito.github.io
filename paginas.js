@@ -136,7 +136,7 @@
         botao.addEventListener('click', () => visualizador.abrir(indice, botao));
         pilha.appendChild(botao);
       } else {
-        const moldura = el('div', classeMoldura + ' relative block w-full');
+        const moldura = el('div', classeMoldura + ' relative block w-full md:flex-1');
         const video = el('video', 'w-full h-auto block');
         video.src = item.video;
         video.autoplay = true;
@@ -145,28 +145,50 @@
         video.playsInline = true;
         video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
         moldura.appendChild(video);
-        // Áreas clicáveis invisíveis, posicionadas (em % do quadro) sobre os botões
-        // já desenhados no próprio vídeo, para não duplicar visualmente o design.
+
+        // Legenda e botões ficam ao lado do vídeo como HTML de verdade (não
+        // desenhados dentro do próprio clipe): assim traduzem com o resto do
+        // site e continuam clicáveis/legíveis em qualquer idioma ou tamanho.
+        const legenda = item.legenda;
         const botoesDados = Array.isArray(item.botoes)
-          ? item.botoes.filter(bt => bt && typeof bt.link === 'string' && bt.link && bt.area && t(bt.titulo))
+          ? item.botoes.filter(bt => bt && typeof bt.link === 'string' && bt.link && t(bt.titulo))
           : [];
-        if (botoesDados.length) {
-          const acoes = el('div', 'absolute inset-0 pointer-events-none');
-          botoesDados.forEach(bt => {
-            const a = el('a', 'absolute block rounded-xl pointer-events-auto ring-0 ring-inset ring-accent hover:ring-2 focus-visible:ring-2 transition-shadow');
-            a.href = bt.link;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.setAttribute('aria-label', t(bt.titulo).replace(/[↗→➜➝⟶➡➔]/gu, '').trim());
-            a.style.left = bt.area.x + '%';
-            a.style.top = bt.area.y + '%';
-            a.style.width = bt.area.w + '%';
-            a.style.height = bt.area.h + '%';
-            acoes.appendChild(a);
-          });
-          moldura.appendChild(acoes);
+        const corTexto = escuro ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-400';
+        let painel = null;
+        if ((legenda && (t(legenda.titulo) || t(legenda.texto))) || botoesDados.length) {
+          painel = el('div', 'mt-6 md:mt-0 md:flex-1 md:max-w-sm');
+          if (legenda && t(legenda.titulo)) {
+            painel.appendChild(el('h3', 'font-display text-xl md:text-2xl font-bold mb-3' + (escuro ? ' text-white' : ''), t(legenda.titulo)));
+          }
+          if (legenda && t(legenda.texto)) {
+            painel.appendChild(el('p', corTexto + ' text-sm leading-relaxed mb-6', t(legenda.texto)));
+          }
+          if (botoesDados.length) {
+            const acoes = el('div', 'flex flex-wrap items-center gap-4');
+            botoesDados.forEach((bt, i) => {
+              const a = el(
+                'a',
+                i === 0
+                  ? 'paper-btn paper-btn-primary text-white px-5 py-3 font-semibold text-xs tracking-widest rounded-xl inline-block'
+                  : 'text-xs font-semibold tracking-widest underline underline-offset-4 decoration-2 inline-block ' + (escuro ? 'text-white decoration-white/40 hover:decoration-white' : 'text-accent decoration-accent/40 hover:decoration-accent'),
+                t(bt.titulo)
+              );
+              a.href = bt.link;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              acoes.appendChild(a);
+            });
+            painel.appendChild(acoes);
+          }
         }
-        pilha.appendChild(moldura);
+
+        if (painel) {
+          const bloco = el('div', 'md:flex md:items-center md:gap-10');
+          bloco.append(moldura, painel);
+          pilha.appendChild(bloco);
+        } else {
+          pilha.appendChild(moldura);
+        }
       }
     });
     if (escuro) {

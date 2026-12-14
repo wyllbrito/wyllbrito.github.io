@@ -50,17 +50,16 @@
             "public/images/cafeteria-07-fluxo-proposto-wireframes.jpg",
             {
               "video": "public/videos/cafeteria-08-demo.mp4",
-              "botoes": [
-                {
-                  "titulo": { "pt": "Teste aqui ↗", "en": "Try it here ↗" },
-                  "link": "https://thecoffeeapp.netlify.app",
-                  "area": { "x": 66.4, "y": 49, "w": 26, "h": 16 }
-                },
-                {
-                  "titulo": { "pt": "Versão mobile ↗", "en": "Mobile version ↗" },
-                  "link": "https://thecoffeemobileapp.netlify.app",
-                  "area": { "x": 68, "y": 75, "w": 22.5, "h": 10.5 }
+              "legenda": {
+                "titulo": { "pt": "Veja a fluidez em ação", "en": "See the flow in action" },
+                "texto": {
+                  "pt": "Como o app se comporta ao pedir um True White, personalizando o tipo de leite e o nível de açúcar. Quer tentar com suas próprias personalizações?",
+                  "en": "How the app behaves when ordering a True White, customizing the milk type and sugar level. Want to try your own customization?"
                 }
+              },
+              "botoes": [
+                { "titulo": { "pt": "Teste aqui ↗", "en": "Try it here ↗" }, "link": "https://thecoffeeapp.netlify.app" },
+                { "titulo": { "pt": "Versão mobile ↗", "en": "Mobile version ↗" }, "link": "https://thecoffeemobileapp.netlify.app" }
               ]
             },
             "public/images/cafeteria-09-impacto.jpg",
