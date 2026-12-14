@@ -153,26 +153,30 @@
         const botoesDados = Array.isArray(item.botoes)
           ? item.botoes.filter(bt => bt && typeof bt.link === 'string' && bt.link && t(bt.titulo))
           : [];
+        // Visual sóbrio e monocromático, igual ao das próprias telas/mockups
+        // da sequência (sans bold, preto e branco) — não o verde/serifado do
+        // portfólio, que destoaria bem no meio do "clipe" e surpreenderia.
         const corTexto = escuro ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-400';
+        const corTitulo = escuro ? 'text-white' : 'text-neutral-900 dark:text-white';
+        const btnPrimario = escuro
+          ? 'bg-white text-neutral-900 hover:bg-neutral-200'
+          : 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200';
+        const btnSecundario = escuro
+          ? 'border border-white/40 text-white hover:border-white hover:bg-white/10'
+          : 'border border-neutral-900/30 text-neutral-900 hover:border-neutral-900 dark:border-white/30 dark:text-white dark:hover:border-white';
         let painel = null;
         if ((legenda && (t(legenda.titulo) || t(legenda.texto))) || botoesDados.length) {
           painel = el('div', 'mt-6 md:mt-0 md:flex-1 md:max-w-sm');
           if (legenda && t(legenda.titulo)) {
-            painel.appendChild(el('h3', 'font-display text-xl md:text-2xl font-bold mb-3' + (escuro ? ' text-white' : ''), t(legenda.titulo)));
+            painel.appendChild(el('h3', 'font-sans text-xl md:text-2xl font-extrabold mb-3 ' + corTitulo, t(legenda.titulo)));
           }
           if (legenda && t(legenda.texto)) {
             painel.appendChild(el('p', corTexto + ' text-sm leading-relaxed mb-6', t(legenda.texto)));
           }
           if (botoesDados.length) {
-            const acoes = el('div', 'flex flex-wrap items-center gap-4');
+            const acoes = el('div', 'flex flex-wrap items-center gap-3');
             botoesDados.forEach((bt, i) => {
-              const a = el(
-                'a',
-                i === 0
-                  ? 'paper-btn paper-btn-primary text-white px-5 py-3 font-semibold text-xs tracking-widest rounded-xl inline-block'
-                  : 'text-xs font-semibold tracking-widest underline underline-offset-4 decoration-2 inline-block ' + (escuro ? 'text-white decoration-white/40 hover:decoration-white' : 'text-accent decoration-accent/40 hover:decoration-accent'),
-                t(bt.titulo)
-              );
+              const a = el('a', 'inline-block rounded-xl px-5 py-3 text-xs font-bold transition-colors ' + (i === 0 ? btnPrimario : btnSecundario), t(bt.titulo));
               a.href = bt.link;
               a.target = '_blank';
               a.rel = 'noopener noreferrer';
