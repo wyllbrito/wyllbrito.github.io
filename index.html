@@ -774,7 +774,7 @@
         #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
         #hero-title-container.reveal { --reveal-y: 18px; }
         #contact .reveal { --reveal-x: -18px; --reveal-y: 0px; }
-        #contact form.reveal { --reveal-x: 18px; transition-delay: 80ms !important; }
+        #contact .contact-card.reveal { --reveal-x: 18px; transition-delay: 80ms !important; }
         #project-feedback[hidden],
         #project-feedback:has(+ #project-list[aria-busy="true"]) { display: none !important; }
         @media (max-width: 767px) {
@@ -783,11 +783,11 @@
             #quote-banner.reveal { --reveal-x: -12px; }
             #hero-title-container.reveal { --reveal-y: 12px; }
             #contact .reveal { --reveal-x: -12px; }
-            #contact form.reveal { --reveal-x: 12px; }
+            #contact .contact-card.reveal { --reveal-x: 12px; }
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261214-3">
+    <link rel="stylesheet" href="site.css?v=20261214-4">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1198,80 +1198,25 @@
 
                             <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-8 leading-tight text-neutral-900 dark:text-white text-balance"></h3>
 
-                            <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-normal mb-10"></p>
-
-                            <a href="mailto:wyllbrito@outlook.com" class="text-xl md:text-2xl font-bold border-b-2 border-accent pb-1 hover:text-accent-hover transition-colors duration-300 inline-block p-1 break-all">
-                                wyllbrito@outlook.com
-                            </a>
+                            <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-normal"></p>
                         </div>
 
-                        <form
-                            onsubmit="handleContactSubmit(event)"
-                            class="paper flex flex-col gap-6 p-8 md:p-10 rounded-3xl reveal"
-                            style="transition-delay: 0.2s;"
-                        >
-                            <div>
-                                <label
-                                    for="contact-name"
-                                    data-i18n="contact-form-name"
-                                    class="block font-sans text-[10px] tracking-widest text-neutral-500 dark:text-neutral-400 mb-3 font-bold"
-                                >
-                                    Seu nome
-                                </label>
-                                <input
-                                    id="contact-name"
-                                    name="name"
-                                    type="text"
-                                    autocomplete="name"
-                                    required
-                                    class="paper-field w-full px-5 py-4 text-neutral-900 dark:text-white text-sm rounded-xl"
-                                >
-                            </div>
+                        <div class="contact-card paper flex flex-col gap-6 p-8 md:p-10 rounded-3xl reveal" style="transition-delay: 0.2s;">
+                            <svg aria-hidden="true" class="w-5 h-5 md:w-6 md:h-6 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
 
-                            <div>
-                                <label
-                                    for="contact-email"
-                                    data-i18n="contact-form-email"
-                                    class="block font-sans text-[10px] tracking-widest text-neutral-500 dark:text-neutral-400 mb-3 font-bold"
-                                >
-                                    Seu e-mail
-                                </label>
-                                <input
-                                    id="contact-email"
-                                    name="email"
-                                    type="email"
-                                    autocomplete="email"
-                                    required
-                                    class="paper-field w-full px-5 py-4 text-neutral-900 dark:text-white text-sm rounded-xl"
-                                >
-                            </div>
-
-                            <div>
-                                <label
-                                    for="contact-msg"
-                                    data-i18n="contact-form-msg"
-                                    class="block font-sans text-[10px] tracking-widest text-neutral-500 dark:text-neutral-400 mb-3 font-bold"
-                                >
-                                    Mensagem
-                                </label>
-                                <textarea
-                                    id="contact-msg"
-                                    name="message"
-                                    rows="4"
-                                    required
-                                    class="paper-field w-full px-5 py-4 text-neutral-900 dark:text-white text-sm rounded-xl resize-none"
-                                ></textarea>
-                            </div>
-
-                            <button
-                                data-i18n="contact-form-btn"
-                                type="submit"
-                                class="paper-btn paper-btn-primary text-white px-8 py-4 font-semibold text-xs tracking-widest rounded-xl mt-2 min-h-[44px]"
+                            <a
+                                href="mailto:wyllbrito@outlook.com"
+                                id="contact-email-link"
+                                onclick="handleContactEmailClick(event)"
+                                class="text-2xl md:text-3xl font-bold border-b-2 border-accent pb-1 hover:text-accent-hover transition-colors duration-300 inline-block break-all"
                             >
-                                Enviar mensagem
-                            </button>
-                            <p id="contact-feedback" role="status" aria-live="polite" class="text-sm text-neutral-600 dark:text-neutral-400 empty:hidden"></p>
-                        </form>
+                                wyllbrito@outlook.com
+                            </a>
+
+                            <p data-i18n="contact-email-hint" class="text-sm text-neutral-500 dark:text-neutral-400"></p>
+
+                            <p id="contact-feedback" role="status" aria-live="polite" class="text-sm font-semibold text-accent empty:hidden"></p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1331,11 +1276,9 @@
                 "about-label": "Sobre mim",
 
                 "contact-label": "Contato",
+                "contact-email-hint": "No computador, clique para copiar. No celular, abre direto no seu app de e-mail.",
+                "contact-copied": "Copiado! Já pode colar (Ctrl+V) onde quiser. 🙂",
 
-                "contact-form-name": "Seu nome",
-                "contact-form-email": "Seu e-mail",
-                "contact-form-msg": "Mensagem",
-                "contact-form-btn": "Enviar mensagem",
 
                 "footer-rights": "© 2026 Wyllams Brito. Todos os direitos reservados.",
                 "footer-credit": "Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.",
@@ -1383,7 +1326,6 @@
                 "viewer-retry": "Tentar novamente",
                 "demo-label": "demonstração em vídeo",
                 "all-projects": "Todos os projetos",
-                "contact-opening": "Abrindo seu aplicativo de e-mail… Se nada acontecer, escreva direto para wyllbrito@outlook.com.",
                 "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba mais",
                 "footer-analytics-detail": "O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade."
             },
@@ -1413,11 +1355,9 @@
                 "about-label": "About me",
 
                 "contact-label": "Contact",
+                "contact-email-hint": "On desktop, click to copy. On mobile, it opens directly in your mail app.",
+                "contact-copied": "Copied! You can paste it (Ctrl+V) anywhere now. 🙂",
 
-                "contact-form-name": "Your name",
-                "contact-form-email": "Your e-mail",
-                "contact-form-msg": "Message",
-                "contact-form-btn": "Send message",
 
                 "footer-rights": "© 2026 Wyllams Brito. All rights reserved.",
                 "footer-credit": "Carefully coded together with Figma Make, carefully conceived by me.",
@@ -1465,7 +1405,6 @@
                 "viewer-retry": "Try again",
                 "demo-label": "video demo",
                 "all-projects": "All projects",
-                "contact-opening": "Opening your e-mail app… If nothing happens, write directly to wyllbrito@outlook.com.",
                 "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn more",
                 "footer-analytics-detail": "Google Analytics and Microsoft Clarity help me understand how this portfolio is navigated, using aggregated data (no commercial use) only to identify usability improvements."
             }
@@ -1480,31 +1419,28 @@
             return 'pt';
         })();
 
-        // Abre o aplicativo de e-mail com os dados do formulário.
-        function handleContactSubmit(event) {
+        // No celular (ponteiro "grosso" = toque), deixa o link mailto: abrir
+        // normalmente o app de e-mail. No computador (ponteiro fino = mouse),
+        // a maioria não tem um cliente de e-mail configurado, então em vez de
+        // navegar para um mailto: que não leva a nada, copia o endereço pro
+        // clipboard e avisa que já pode colar.
+        function handleContactEmailClick(event) {
+            const email = 'wyllbrito@outlook.com';
+            const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            if (isTouch) return;
+
             event.preventDefault();
-
-            const form = event.target;
-            const name = form.elements.name.value.trim();
-            const email = form.elements.email.value.trim();
-            const message = form.elements.message.value.trim();
-
-            const subject = encodeURIComponent(
-                currentLang === 'pt'
-                    ? `Contato do portfólio - ${name}`
-                    : `Portfolio contact - ${name}`
-            );
-
-            const body = encodeURIComponent(
-                currentLang === 'pt'
-                    ? `Nome: ${name}\nE-mail: ${email}\n\nMensagem:\n${message}`
-                    : `Name: ${name}\nE-mail: ${email}\n\nMessage:\n${message}`
-            );
-
-            window.location.href =
-                `mailto:wyllbrito@outlook.com?subject=${subject}&body=${body}`;
             const feedback = document.getElementById('contact-feedback');
-            if (feedback) feedback.textContent = translations[currentLang]['contact-opening'];
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(() => {
+                    if (feedback) feedback.textContent = translations[currentLang]['contact-copied'];
+                }).catch(() => {
+                    window.location.href = `mailto:${email}`;
+                });
+            } else {
+                window.location.href = `mailto:${email}`;
+            }
         }
 
         // Atualiza todos os textos e sincroniza os seletores de idioma.
@@ -1758,9 +1694,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261214-3"></script>
-    <script src="textos.js?v=20261214-3"></script>
-    <script src="paginas.js?v=20261214-3"></script>
+    <script src="projetos.js?v=20261214-4"></script>
+    <script src="textos.js?v=20261214-4"></script>
+    <script src="paginas.js?v=20261214-4"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
