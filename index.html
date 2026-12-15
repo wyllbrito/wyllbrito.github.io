@@ -767,27 +767,18 @@
             box-shadow: 1.5px 1.5px 0 var(--paper-btn-shadow), 1px 4px 8px -3px var(--paper-btn-shadow-soft);
         }
 
-        /* Selo "DESTAQUE" no canto da capa do primeiro projeto: mesma cartolina
-           verde do botão primário, só que fixa (não é clicável). */
-        .destaque-badge {
-            position: absolute;
-            top: 14px; left: 14px;
-            z-index: 10;
+        /* Etiqueta "Destaque" do primeiro projeto: mesma forma das outras tags,
+           só que com a cartolina verde sólida do botão primário (não fica por
+           cima da capa — é só mais uma tag, a primeira da fileira). */
+        .tag-pill.tag-pill-destaque {
             background-color: #49A046;
             background-image: var(--grain-bg);
             background-blend-mode: multiply;
             color: #fff;
-            font-family: 'Satoshi', sans-serif;
-            font-size: .68rem;
-            font-weight: 800;
-            letter-spacing: .12em;
-            padding: 6px 14px;
-            border-radius: 999px;
             border: 1.5px solid #3a8038;
-            box-shadow: 2px 2px 0 var(--paper-shadow);
-            pointer-events: none;
+            box-shadow: 1.5px 1.5px 0 var(--paper-shadow);
         }
-        html.dark .destaque-badge {
+        html.dark .tag-pill.tag-pill-destaque {
             background-color: #3f8a3c;
             border-color: #2e6c2c;
         }
