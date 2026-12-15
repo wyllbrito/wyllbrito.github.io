@@ -518,6 +518,10 @@
         '<div class="lb-loading" aria-hidden="true"></div>' +
         '<div class="lb-error" hidden><p role="alert"></p><button type="button" class="lb-retry"></button></div>' +
       '</div>' +
+      '<div class="lb-scroll-hint" aria-hidden="true">' +
+        '<span class="lb-scroll-hint-dot">' + icone('<path d="M12 5v14M6 13l6 6 6-6"/>') + '</span>' +
+        '<span class="lb-scroll-hint-label"></span>' +
+      '</div>' +
       '<button type="button" class="lb-nav lb-prev">' + ICONES.anterior + '</button>' +
       '<button type="button" class="lb-nav lb-next">' + ICONES.proxima + '</button>' +
       '<div class="lb-thumbs" role="group"></div>';
@@ -526,10 +530,11 @@
     const $ = s => dialog.querySelector(s);
     const palco = $('.lb-stage'), img = $('.lb-img'), titulo = $('.lb-title'), contador = $('.lb-count');
     const zoom = $('.lb-zoom'), fechar = $('.lb-close'), ant = $('.lb-prev'), prox = $('.lb-next');
-    const faixa = $('.lb-thumbs'), erro = $('.lb-error');
+    const faixa = $('.lb-thumbs'), erro = $('.lb-error'), dica = $('.lb-scroll-hint');
     let lista = [], i = 0, ampliado = false, origem = null, overflowAnterior = '', pedido = 0;
 
     function textos() {
+      dica.querySelector('.lb-scroll-hint-label').textContent = T('viewer-scroll-hint');
       zoom.innerHTML = ampliado ? ICONES.zoomMenos : ICONES.zoomMais;
       zoom.setAttribute('aria-label', T(ampliado ? 'viewer-zoom-out' : 'viewer-zoom-in'));
       zoom.title = zoom.getAttribute('aria-label');
@@ -545,6 +550,9 @@
     }
 
     const alta = () => img.naturalWidth && img.naturalHeight / img.naturalWidth > 1.8;
+    // O aviso de "arraste" só aparece em pranchas compridas (alta), com rolagem de fato, e no topo.
+    const dicaVisivel = () => alta() && palco.scrollHeight > palco.clientHeight + 4 && palco.scrollTop <= 2;
+    const atualizarDica = () => dica.classList.toggle('is-visible', dicaVisivel());
 
     // Ajustado: a imagem inteira cabe na tela. Ampliado: maior, com rolagem.
     function aplicarZoom(pontoX, pontoY) {
@@ -565,6 +573,7 @@
         palco.scrollTop = Math.max(0, img.offsetHeight * fy - palco.clientHeight / 2);
       }
       textos();
+      atualizarDica();
     }
 
     function mostrarImagem() {
@@ -574,6 +583,7 @@
       contador.textContent = item.total > 1 ? item.pos + ' / ' + item.total : '';
       erro.hidden = true;
       img.hidden = false;
+      dica.classList.remove('is-visible');
       dialog.classList.add('is-loading');
       img.alt = item.alt || '';
       img.onload = () => {
@@ -637,6 +647,7 @@
 
     dialog.addEventListener('close', () => {
       document.documentElement.style.overflow = overflowAnterior;
+      dica.classList.remove('is-visible');
       img.removeAttribute('src');
       pedido++;
       origem?.focus?.({ preventScroll: true });
@@ -671,6 +682,8 @@
     });
     // Deslizar troca de imagem quando não há rolagem horizontal em andamento.
     deslizar(palco, dir => ir(i + dir), () => palco.scrollWidth <= palco.clientWidth + 2);
+    // Some ao rolar (web e touch) e volta quando a pessoa retorna ao topo da imagem.
+    palco.addEventListener('scroll', atualizarDica, { passive: true });
     window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
     window.addEventListener('resize', () => { if (dialog.open && ampliado) aplicarZoom(); }, { passive: true });
 

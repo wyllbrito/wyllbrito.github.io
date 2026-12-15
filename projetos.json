@@ -16,6 +16,7 @@
         "en": "How I applied information architecture to redesign a coffee shop self-service app, cutting an exhausting 12-screen flow in half, from the perspective of a front-line barista."
       },
       "capa": "https://i.imgur.com/tkiP1oM.jpg",
+      "capa_qualidade": "alta",
       "tipo": "pagina",
       "slug": "cafeteria-to-go",
       "info": {
@@ -346,14 +347,6 @@
         {
           "bloco": "imagem",
           "titulo": {
-            "pt": "Relatório do projeto",
-            "en": "Project report"
-          },
-          "imagem": "https://i.imgur.com/bUrHstq.jpg"
-        },
-        {
-          "bloco": "imagem",
-          "titulo": {
             "pt": "Memorial descritivo",
             "en": "Descriptive report"
           },
@@ -376,6 +369,14 @@
             "https://i.imgur.com/LC3sAna.jpg",
             "https://i.imgur.com/yfGQ6ir.jpg"
           ]
+        },
+        {
+          "bloco": "imagem",
+          "titulo": {
+            "pt": "Relatório do projeto",
+            "en": "Project report"
+          },
+          "imagem": "https://i.imgur.com/bUrHstq.jpg"
         }
       ]
     },

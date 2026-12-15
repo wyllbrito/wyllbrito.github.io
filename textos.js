@@ -5,7 +5,7 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const comDestaque = (ini, dest, fim) =>
-    esc(ini) + ' <span class="text-accent">' + esc(dest) + '</span>' + (fim ? ' ' + esc(fim) : '');
+    esc(ini) + ' <span class="text-accent accent-highlight">' + esc(dest) + '</span>' + (fim ? ' ' + esc(fim) : '');
 
   function aplicar(d) {
     ['pt', 'en'].forEach(l => {

@@ -113,6 +113,45 @@
             text-shadow: 1px 1px 0 #000000;
         }
 
+        /* Giro de moeda ao clicar no WB, uma única vez. */
+        @keyframes wb-coin-flip {
+            0% { transform: perspective(400px) rotateY(0deg); }
+            100% { transform: perspective(400px) rotateY(360deg); }
+        }
+
+        .wordmark-abbreviation.is-flipping {
+            animation: wb-coin-flip .7s cubic-bezier(.65, 0, .35, 1) 1;
+        }
+
+        /* Mesma família de "etiqueta" do WB, só que contida — para as palavras em
+           destaque de "Sobre mim" e "Contato", que antes eram só um preenchimento
+           verde liso. Reaproveita a sombra sólida do sistema de papel do site. */
+        .text-accent.accent-highlight {
+            text-shadow: 2px 2px 0 var(--paper-shadow, #242622);
+        }
+
+        /* Traço desenhado à mão por baixo do item de navegação, só ao passar o mouse. */
+        .nav-underline {
+            position: relative;
+        }
+
+        .nav-underline::after {
+            content: '';
+            position: absolute;
+            left: 14%; right: 14%; bottom: 2px;
+            height: 2px;
+            background: #49A046;
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 0.35s cubic-bezier(.65, 0, .35, 1);
+        }
+
+        .nav-underline:hover::after,
+        .nav-underline:focus-visible::after {
+            transform: scaleX(1);
+        }
+
         .text-balance {
             text-wrap: balance;
         }
@@ -300,6 +339,13 @@
             position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;
             pointer-events: none; user-select: none; filter: blur(.3px); opacity: .9;
         }
+        /* Grão sutil de papel, sempre presente (independe do grid animado). */
+        #grain-overlay {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            opacity: .045; mix-blend-mode: multiply;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .dark #grain-overlay { opacity: .07; mix-blend-mode: screen; }
         @media (prefers-reduced-motion: no-preference) {
             html.grid-motion-ready body { background-image: none; }
         }
@@ -558,6 +604,24 @@
         }
         .lb.is-loading .lb-loading { display: block; }
         @keyframes lb-spin { to { transform: rotate(360deg); } }
+        /* Aviso de "isto é uma imagem comprida, arraste" — só aparece em imagens scrolláveis e no topo. */
+        .lb-scroll-hint {
+            grid-row: 2; grid-column: 1; place-self: start center; margin-top: 18px;
+            z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 8px;
+            opacity: 0; transform: translateY(-8px); pointer-events: none;
+            transition: opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1);
+        }
+        .lb-scroll-hint.is-visible { opacity: 1; transform: translateY(0); }
+        .lb-scroll-hint-dot {
+            display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px;
+            background: #49A046; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .35);
+        }
+        .lb-scroll-hint-dot svg { stroke-width: 3; }
+        .lb-scroll-hint-label {
+            font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+            color: #fff; background: rgb(13 15 12 / .6); padding: 5px 10px; border-radius: 999px;
+            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); white-space: nowrap;
+        }
         .lb-error { text-align: center; padding: 24px; }
         .lb-retry { margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 10px;
             border: 1px solid rgb(255 255 255 / .3); background: transparent; color: inherit; }
@@ -803,6 +867,7 @@
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
     <canvas id="ambient-grid" aria-hidden="true" role="presentation" tabindex="-1"></canvas>
+    <div id="grain-overlay" aria-hidden="true"></div>
 
     <!-- Navegação principal -->
     <header id="main-header">
@@ -824,7 +889,7 @@
                         type="button"
                         data-i18n="nav-work"
                         onclick="scrollToSection('work')"
-                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow p-2"
+                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
                         Projetos
                     </button>
@@ -833,7 +898,7 @@
                         type="button"
                         data-i18n="nav-about"
                         onclick="scrollToSection('about')"
-                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow p-2"
+                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
                         Sobre mim
                     </button>
@@ -842,7 +907,7 @@
                         type="button"
                         data-i18n="nav-contact"
                         onclick="scrollToSection('contact')"
-                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow p-2"
+                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
                         Contato
                     </button>
@@ -1328,6 +1393,7 @@
                 "viewer-zoom-out": "Ajustar à tela (Z)",
                 "viewer-image-error": "Não foi possível carregar esta imagem.",
                 "viewer-retry": "Tentar novamente",
+                "viewer-scroll-hint": "Arraste para visualizar",
                 "demo-label": "demonstração em vídeo",
                 "all-projects": "Todos os projetos",
                 "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba mais",
@@ -1407,6 +1473,7 @@
                 "viewer-zoom-out": "Fit to screen (Z)",
                 "viewer-image-error": "This image could not be loaded.",
                 "viewer-retry": "Try again",
+                "viewer-scroll-hint": "Drag to view",
                 "demo-label": "video demo",
                 "all-projects": "All projects",
                 "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn more",
@@ -1698,9 +1765,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261214-7"></script>
-    <script src="textos.js?v=20261214-7"></script>
-    <script src="paginas.js?v=20261214-7"></script>
+    <script src="projetos.js?v=20261215-1"></script>
+    <script src="textos.js?v=20261215-1"></script>
+    <script src="paginas.js?v=20261215-1"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
@@ -1744,6 +1811,19 @@
                 attributes: true, attributeFilter: ['class']
             });
             schedule();
+        })();
+    </script>
+    <script>
+        // Giro de moeda no WB ao clicar, suave e uma única vez por clique.
+        (() => {
+            document.querySelectorAll('.wordmark-abbreviation').forEach(wb => {
+                wb.addEventListener('click', () => {
+                    wb.classList.remove('is-flipping');
+                    void wb.offsetWidth; // reinicia a animação mesmo em cliques seguidos
+                    wb.classList.add('is-flipping');
+                });
+                wb.addEventListener('animationend', () => wb.classList.remove('is-flipping'));
+            });
         })();
     </script>
     <script id="cms-navigation-analytics">

@@ -76,13 +76,18 @@
         // As tags ficam sempre acima da imagem, alinhadas à esquerda, em todo projeto.
         const tags = el('div', 'tags-row flex flex-nowrap gap-2 overflow-x-auto');
         const corpo = el('div', destaque
-            ? 'grid grid-cols-1 gap-8'
+            // Um pouco maior que os demais cards (é o projeto em destaque), mas sem
+            // ocupar a largura toda: max-w-4xl evita que fique desproporcional.
+            ? 'grid grid-cols-1 gap-8 max-w-4xl mx-auto'
             : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center');
         const frame = el('a', 'project-cover block overflow-hidden rounded-3xl');
         configureLink(frame, p, href);
         const image = el('img', 'w-full object-cover ' + (destaque ? 'aspect-[16/9] md:aspect-[21/9]' : 'aspect-[4/3]'));
-        // Capas do Imgur usam a versão de 1024 px, suficiente para o tamanho do card.
-        if (p.capa) image.src = String(p.capa).replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.(?:jpe?g|png|webp))$/i, '$1h$2');
+        // Capas do Imgur usam a versão de 1024 px por padrão. A recompressão do Imgur
+        // borra capas com texto/telas de UI; capa_qualidade: alta mantém o arquivo original.
+        if (p.capa) image.src = p.capa_qualidade === 'alta'
+            ? String(p.capa)
+            : String(p.capa).replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.(?:jpe?g|png|webp))$/i, '$1h$2');
         image.loading = 'lazy'; image.decoding = 'async';
         frame.append(image);
         const content = el('div', destaque ? 'space-y-6 max-w-3xl' : 'space-y-6');

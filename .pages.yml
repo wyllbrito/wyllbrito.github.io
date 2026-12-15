@@ -48,6 +48,12 @@ content:
             default: inteira
             options:
               values: [inteira, preencher]
+          - name: capa_qualidade
+            label: Qualidade da capa (padrão comprime para carregar rápido; alta mantém o arquivo original, mais pesado — use em capas com texto ou telas de UI)
+            type: select
+            default: padrao
+            options:
+              values: [padrao, alta]
           - name: tipo
             label: Tipo (externo abre um link; pagina usa somente os dados e blocos do CMS)
             type: select
