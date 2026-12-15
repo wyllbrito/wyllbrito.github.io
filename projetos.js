@@ -3,8 +3,8 @@
 (() => {
     'use strict';
     const messages = {
-        pt: { loading: '', empty: 'Nenhum projeto cadastrado.', error: 'Não foi possível carregar os projetos.', retry: 'Tentar novamente', open: 'Ver projeto completo' },
-        en: { loading: '', empty: 'No projects added yet.', error: 'Could not load projects.', retry: 'Try again', open: 'View full project' }
+        pt: { loading: '', empty: 'Nenhum projeto cadastrado.', error: 'Não foi possível carregar os projetos.', retry: 'Tentar novamente', open: 'Ver projeto completo', destaque: 'Destaque' },
+        en: { loading: '', empty: 'No projects added yet.', error: 'Could not load projects.', retry: 'Try again', open: 'View full project', destaque: 'Featured' }
     };
     const t = value => typeof value === 'string' ? value : (value?.[currentLang] || value?.pt || '');
     const el = (tag, classes, text) => {
@@ -25,7 +25,8 @@
         if (status) status.textContent = T[state] || '';
         if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
         if (feedback) feedback.hidden = state === 'ready' || state === 'loading';
-        refs.forEach(({ p, image, title, description, tags, label, link, frame, heading }) => {
+        refs.forEach(({ p, image, title, description, tags, label, link, frame, heading, badge }) => {
+            if (badge) badge.textContent = T.destaque;
             image.alt = t(p.titulo);
             image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : 'contain';
             title.textContent = t(p.titulo);
@@ -78,8 +79,14 @@
         // Mesmo formato dos demais cards (grid de duas colunas, imagem 4:3):
         // o destaque fica só um pouco maior, no título e no respiro, sem mudar a estrutura.
         const corpo = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-8 ' + (destaque ? 'md:gap-16' : 'md:gap-12') + ' items-center');
-        const frame = el('a', 'project-cover block overflow-hidden rounded-3xl');
+        const frame = el('a', 'project-cover relative block overflow-hidden rounded-3xl');
         configureLink(frame, p, href);
+        let badge = null;
+        if (destaque) {
+            badge = el('span', 'destaque-badge');
+            badge.setAttribute('aria-hidden', 'true');
+            frame.append(badge);
+        }
         const image = el('img', 'w-full object-cover aspect-[4/3]');
         // Capas do Imgur usam a versão de 1024 px por padrão. A recompressão do Imgur
         // borra capas com texto/telas de UI; capa_qualidade: alta mantém o arquivo original.
@@ -106,7 +113,7 @@
         content.append(heading, description, link);
         corpo.append(frame, content);
         article.append(tags, corpo);
-        refs.push({ p, image, title, description, tags, label, link, frame, heading });
+        refs.push({ p, image, title, description, tags, label, link, frame, heading, badge });
         return article;
     }
     function fitTitleOneLine(heading) {

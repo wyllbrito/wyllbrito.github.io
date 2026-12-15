@@ -767,6 +767,31 @@
             box-shadow: 1.5px 1.5px 0 var(--paper-btn-shadow), 1px 4px 8px -3px var(--paper-btn-shadow-soft);
         }
 
+        /* Selo "DESTAQUE" no canto da capa do primeiro projeto: mesma cartolina
+           verde do botão primário, só que fixa (não é clicável). */
+        .destaque-badge {
+            position: absolute;
+            top: 14px; left: 14px;
+            z-index: 10;
+            background-color: #49A046;
+            background-image: var(--grain-bg);
+            background-blend-mode: multiply;
+            color: #fff;
+            font-family: 'Satoshi', sans-serif;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1.5px solid #3a8038;
+            box-shadow: 2px 2px 0 var(--paper-shadow);
+            pointer-events: none;
+        }
+        html.dark .destaque-badge {
+            background-color: #3f8a3c;
+            border-color: #2e6c2c;
+        }
+
         /* Pílulas de info do hero (Atualmente/Base/Disponibilidade): a mesma
            cartolina, só que parada e mais discreta — não é botão. */
         .paper-plate {
@@ -1860,7 +1885,12 @@
         // Giro de moeda no WB ao clicar, suave e uma única vez por clique.
         (() => {
             document.querySelectorAll('.wordmark-abbreviation').forEach(wb => {
-                wb.addEventListener('click', () => {
+                wb.addEventListener('click', e => {
+                    // Dentro das páginas de projeto, o WB fica dentro do botão de
+                    // "voltar": sem isto, a navegação troca de tela na hora e
+                    // corta o giro antes de ele aparecer. Clicar no WB em si só
+                    // gira (a seta ao lado continua voltando ao portfólio).
+                    e.stopPropagation();
                     wb.classList.remove('is-flipping');
                     void wb.offsetWidth; // reinicia a animação mesmo em cliques seguidos
                     wb.classList.add('is-flipping');

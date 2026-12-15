@@ -4,8 +4,21 @@
   const esc = s => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+  // No trecho em destaque, a conjunção ("e"/"and") isolada e o ponto final
+  // ficam de fora do efeito (cor normal, sem a sombra do destaque).
+  const destaqueParcial = dest => {
+    let core = dest, fimPontuacao = '';
+    const m = core.match(/([.!?]+)\s*$/);
+    if (m) { fimPontuacao = m[1]; core = core.slice(0, core.length - m[1].length); }
+    const partes = core.split(/(\s+(?:e|and)\s+)/i);
+    return partes.map((parte, i) => i % 2 === 1
+      ? esc(parte)
+      : (parte ? '<span class="text-accent accent-highlight">' + esc(parte) + '</span>' : '')
+    ).join('') + esc(fimPontuacao);
+  };
+
   const comDestaque = (ini, dest, fim) =>
-    esc(ini) + ' <span class="text-accent accent-highlight">' + esc(dest) + '</span>' + (fim ? ' ' + esc(fim) : '');
+    esc(ini) + ' ' + destaqueParcial(dest) + (fim ? ' ' + esc(fim) : '');
 
   function aplicar(d) {
     ['pt', 'en'].forEach(l => {
