@@ -123,19 +123,6 @@
             animation: wb-coin-flip 1.4s cubic-bezier(.65, 0, .35, 1) 1;
         }
 
-        /* Textura de papel recortada no verde do "wyll brito" e do WB —
-           a sombra sólida 3D de cada um continua por fora, intacta.
-           O texto do h1 vive em spans filhos (#word-wyll/#word-brito), e
-           background-image/clip não é herdado — precisa repetir nos spans. */
-        .plantasia-shadow, .plantasia-shadow span, .wordmark-abbreviation {
-            background-image: var(--grain-bg);
-            background-color: #49A046;
-            background-blend-mode: multiply;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
         /* Mesma família de "etiqueta" do WB, só que contida — para as palavras em
            destaque de "Sobre mim" e "Contato", que antes eram só um preenchimento
            verde liso. Reaproveita a sombra sólida do sistema de papel do site. */
@@ -352,13 +339,23 @@
             position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1;
             pointer-events: none; user-select: none; filter: blur(.3px); opacity: .9;
         }
-        /* Grão sutil de papel, sempre presente (independe do grid animado). */
+        /* Grão de papel envelhecido, sempre presente (independe do grid animado):
+           grão fino (tile maior, menos "mecânico" que um tile pequeno repetindo)
+           + manchas largas e suaves, tipo folha de papel antiga que pegou sol/
+           umidade de forma desigual — pra fugir do look "flat" e digital. */
         #grain-overlay {
             position: fixed; inset: 0; z-index: -1; pointer-events: none;
-            opacity: .045; mix-blend-mode: multiply;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            opacity: .16; mix-blend-mode: multiply;
+            background-image:
+                radial-gradient(ellipse 620px 480px at 12% 18%, rgba(120, 96, 56, .65), transparent 62%),
+                radial-gradient(ellipse 700px 560px at 88% 78%, rgba(100, 92, 58, .55), transparent 65%),
+                radial-gradient(ellipse 520px 420px at 65% 8%, rgba(132, 108, 68, .45), transparent 60%),
+                radial-gradient(ellipse 560px 460px at 30% 92%, rgba(104, 94, 60, .5), transparent 60%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.68' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: auto, auto, auto, auto, 320px 320px;
+            background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
         }
-        .dark #grain-overlay { opacity: .07; mix-blend-mode: screen; }
+        .dark #grain-overlay { opacity: .16; mix-blend-mode: screen; }
 
         /* Mesma trama de papel do fundo, só que com opacidade já embutida no
            SVG (em vez de um overlay por cima): dá pra recortar dentro de
