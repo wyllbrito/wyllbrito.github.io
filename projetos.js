@@ -75,14 +75,12 @@
         const article = el('article', 'space-y-6 reveal');
         // As tags ficam sempre acima da imagem, alinhadas à esquerda, em todo projeto.
         const tags = el('div', 'tags-row flex flex-nowrap gap-2 overflow-x-auto');
-        const corpo = el('div', destaque
-            // Um pouco maior que os demais cards (é o projeto em destaque), mas sem
-            // ocupar a largura toda: max-w-4xl evita que fique desproporcional.
-            ? 'grid grid-cols-1 gap-8 max-w-4xl mx-auto'
-            : 'grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center');
+        // Mesmo formato dos demais cards (grid de duas colunas, imagem 4:3):
+        // o destaque fica só um pouco maior, no título e no respiro, sem mudar a estrutura.
+        const corpo = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-8 ' + (destaque ? 'md:gap-16' : 'md:gap-12') + ' items-center');
         const frame = el('a', 'project-cover block overflow-hidden rounded-3xl');
         configureLink(frame, p, href);
-        const image = el('img', 'w-full object-cover ' + (destaque ? 'aspect-[16/9] md:aspect-[21/9]' : 'aspect-[4/3]'));
+        const image = el('img', 'w-full object-cover aspect-[4/3]');
         // Capas do Imgur usam a versão de 1024 px por padrão. A recompressão do Imgur
         // borra capas com texto/telas de UI; capa_qualidade: alta mantém o arquivo original.
         if (p.capa) image.src = p.capa_qualidade === 'alta'
@@ -90,8 +88,8 @@
             : String(p.capa).replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.(?:jpe?g|png|webp))$/i, '$1h$2');
         image.loading = 'lazy'; image.decoding = 'async';
         frame.append(image);
-        const content = el('div', destaque ? 'space-y-6 max-w-3xl' : 'space-y-6');
-        const heading = el('h3', 'text-3xl md:text-5xl font-display font-bold text-balance');
+        const content = el('div', 'space-y-6');
+        const heading = el('h3', 'text-3xl font-display font-bold text-balance ' + (destaque ? 'md:text-6xl' : 'md:text-5xl'));
         const title = el('a', 'project-title font-display block');
         configureLink(title, p, href);
         heading.append(title);

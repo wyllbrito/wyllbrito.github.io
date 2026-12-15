@@ -120,7 +120,20 @@
         }
 
         .wordmark-abbreviation.is-flipping {
-            animation: wb-coin-flip .7s cubic-bezier(.65, 0, .35, 1) 1;
+            animation: wb-coin-flip 1.4s cubic-bezier(.65, 0, .35, 1) 1;
+        }
+
+        /* Textura de papel recortada no verde do "wyll brito" e do WB —
+           a sombra sólida 3D de cada um continua por fora, intacta.
+           O texto do h1 vive em spans filhos (#word-wyll/#word-brito), e
+           background-image/clip não é herdado — precisa repetir nos spans. */
+        .plantasia-shadow, .plantasia-shadow span, .wordmark-abbreviation {
+            background-image: var(--grain-bg);
+            background-color: #49A046;
+            background-blend-mode: multiply;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         /* Mesma família de "etiqueta" do WB, só que contida — para as palavras em
@@ -346,6 +359,33 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
         .dark #grain-overlay { opacity: .07; mix-blend-mode: screen; }
+
+        /* Mesma trama de papel do fundo, só que com opacidade já embutida no
+           SVG (em vez de um overlay por cima): dá pra recortar dentro de
+           texto (background-clip: text) ou multiplicar sobre um preenchimento
+           sólido sem precisar de uma segunda camada. */
+        :root {
+            --grain-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+        }
+        /* Títulos com a textura de papel recortada dentro das letras. */
+        .grain-title-ink, .grain-title-accent {
+            background-image: var(--grain-bg);
+            background-blend-mode: multiply;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .grain-title-ink { background-color: var(--ink); }
+        .grain-title-accent { background-color: var(--accent-text); }
+        [data-i18n="marquee"] {
+            background-image: var(--grain-bg);
+            background-color: var(--accent-text);
+            background-blend-mode: multiply;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
         @media (prefers-reduced-motion: no-preference) {
             html.grid-motion-ready body { background-image: none; }
         }
@@ -708,11 +748,17 @@
         }
         html.dark .paper-btn { background: #201d16; }
         .paper-btn.paper-btn-primary {
-            background: #49A046;
+            background-color: #49A046;
+            background-image: var(--grain-bg);
+            background-blend-mode: multiply;
+            background-attachment: fixed;
             border-color: #3a8038 !important;
         }
         html.dark .paper-btn.paper-btn-primary {
-            background: #3f8a3c;
+            background-color: #3f8a3c;
+            background-image: var(--grain-bg);
+            background-blend-mode: multiply;
+            background-attachment: fixed;
             border-color: #2e6c2c !important;
         }
         .paper-btn:hover, .paper-btn:focus-visible {
@@ -1121,7 +1167,7 @@
             <!-- Projetos -->
             <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32">
                 <div class="mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6 reveal">
-                    <h2 data-i18n="work-title" class="text-5xl md:text-6xl font-normal font-display text-balance">
+                    <h2 data-i18n="work-title" class="grain-title-ink text-5xl md:text-6xl font-normal font-display text-balance">
                         Meus projetos
                     </h2>
                 </div>
@@ -1143,7 +1189,7 @@
                 <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-16 items-start">
 
                     <div class="md:col-span-4 sticky top-32 reveal">
-                        <h2 class="font-display text-3xl md:text-4xl font-bold text-accent mb-8">
+                        <h2 class="grain-title-accent font-display text-3xl md:text-4xl font-bold text-accent mb-8">
                             <span data-i18n="about-label">Sobre mim</span>
                         </h2>
 
@@ -1265,7 +1311,7 @@
             <section id="contact" class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-32">
                 <div class="max-w-7xl mx-auto px-6 md:px-12">
                     <div class="max-w-2xl reveal">
-                        <h2 class="font-display text-3xl md:text-4xl font-bold text-accent mb-8">
+                        <h2 class="grain-title-accent font-display text-3xl md:text-4xl font-bold text-accent mb-8">
                             <span data-i18n="contact-label">Contato</span>
                         </h2>
 
