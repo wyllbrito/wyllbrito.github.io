@@ -20,33 +20,42 @@
   const comDestaque = (ini, dest, fim) =>
     esc(ini) + ' ' + destaqueParcial(dest) + (fim ? ' ' + esc(fim) : '');
 
-  // Negrito seletivo nos parágrafos do "Sobre mim": uma frase-âncora por
-  // parágrafo (nunca o parágrafo inteiro), pra dar pontos de leitura rápida
-  // sem pesar o texto todo. O p5 (hobbies) fica sem negrito de propósito —
-  // é uma lista solta, destacar um item pareceria arbitrário.
+  // Negrito seletivo nos parágrafos do "Sobre mim": as frases que o próprio
+  // texto marcou (um ou mais trechos por parágrafo), pra dar pontos de
+  // leitura rápida sem pesar o texto todo.
   const negritoParagrafos = {
     pt: [
-      'Fazer design é cuidar do outro.',
-      'bom design é tão ordinário quanto uma boa maçaneta',
-      'troquei o balcão pela tela',
-      'intersecção das necessidades do negócio e do usuário',
-      null
+      [],
+      [],
+      ['ser humano', 'olhar treinado para identificar fricções'],
+      ['e além'],
+      ['humano']
     ],
     en: [
-      'Designing is caring for others.',
-      'good design is as ordinary as a good doorknob',
-      'traded the counter for the screen',
-      'the intersection of business and user needs',
-      null
+      [],
+      [],
+      ['human being', 'trained eye for spotting operational friction'],
+      ['and beyond'],
+      ['human']
     ]
   };
-  const destaqueFrase = (texto, trecho) => {
-    if (!trecho) return esc(texto);
-    const i = texto.indexOf(trecho);
-    if (i === -1) return esc(texto);
-    return esc(texto.slice(0, i)) +
-      '<strong class="font-semibold text-neutral-900 dark:text-white">' + esc(trecho) + '</strong>' +
-      esc(texto.slice(i + trecho.length));
+  // Aplica cada trecho marcado (em ordem de aparição no texto) como negrito,
+  // sem embaralhar o resto do parágrafo.
+  const destaqueFrases = (texto, trechos) => {
+    const achados = (trechos || [])
+      .map(trecho => ({ trecho, i: texto.indexOf(trecho) }))
+      .filter(f => f.i !== -1)
+      .sort((a, b) => a.i - b.i);
+    if (!achados.length) return esc(texto);
+    let out = '', cursor = 0;
+    achados.forEach(({ trecho, i }) => {
+      if (i < cursor) return; // ignora sobreposição com um trecho já aplicado
+      out += esc(texto.slice(cursor, i));
+      out += '<strong class="font-semibold text-neutral-900 dark:text-white">' + esc(trecho) + '</strong>';
+      cursor = i + trecho.length;
+    });
+    out += esc(texto.slice(cursor));
+    return out;
   };
 
   function aplicar(d) {
@@ -70,8 +79,8 @@
       }
       for (let i = 1; i <= 5; i++) {
         const texto = g(s['paragrafo' + i]);
-        const trecho = (negritoParagrafos[l] || [])[i - 1];
-        por('about-p' + i, destaqueFrase(texto, trecho), true);
+        const trechos = (negritoParagrafos[l] || [])[i - 1];
+        por('about-p' + i, destaqueFrases(texto, trechos), true);
       }
 
       por('info-name-val', g(f.nome));
