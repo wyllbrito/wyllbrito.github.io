@@ -26,9 +26,9 @@
   // o padrão) ou { trecho, estilo: 'italico' | 'negrito-italico' }.
   const negritoParagrafos = {
     pt: [
+      ['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'],
       [],
-      [],
-      ['ser humano', 'olhar treinado para identificar fricções'],
+      ['além da teoria acadêmica', 'ser humano', 'olhar treinado para identificar fricções'],
       [
         'e além',
         { trecho: 'otimizar processos e criar soluções que resolvam problemas humanos', estilo: 'italico' },
@@ -37,9 +37,9 @@
       ['humano']
     ],
     en: [
+      ['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'],
       [],
-      [],
-      ['human being', 'trained eye for spotting operational friction'],
+      ['beyond academic theory', 'human being', 'trained eye for spotting operational friction'],
       [
         'and beyond',
         { trecho: 'optimizing processes and creating solutions that solve human problems', estilo: 'italico' },
