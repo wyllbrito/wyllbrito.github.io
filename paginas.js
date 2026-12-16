@@ -336,8 +336,8 @@
     const texto = t(b.texto);
     if (!texto) return null;
     const s = el('section', 'mb-20');
-    const card = el('div', 'paper rounded-3xl p-8 md:p-10 max-w-2xl mx-auto');
-    const topo = el('div', 'flex items-center gap-4 mb-6');
+    const card = el('div', 'paper depoimento-card rounded-3xl p-8 md:p-10 max-w-2xl mx-auto');
+    const topo = el('div', 'depoimento-topo flex items-center gap-4 mb-6');
     if (b.foto) {
       const foto = el('img', 'w-12 h-12 rounded-full object-cover shrink-0');
       foto.src = b.foto;
@@ -351,7 +351,7 @@
     nomeCx.appendChild(el('p', 'text-xs text-neutral-500 dark:text-neutral-400', T('depoimento-label')));
     topo.appendChild(nomeCx);
     card.appendChild(topo);
-    const bq = el('blockquote', 'quote-mark text-base md:text-lg leading-relaxed text-neutral-700 dark:text-neutral-300 italic font-display');
+    const bq = el('blockquote', 'depoimento-texto text-base md:text-lg leading-relaxed text-neutral-700 dark:text-neutral-300 italic font-display');
     texto.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(linha => {
       bq.appendChild(el('p', 'mb-2 last:mb-0', linha));
     });

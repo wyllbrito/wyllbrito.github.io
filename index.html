@@ -416,6 +416,32 @@
             user-select: none;
         }
         html.dark .quote-mark::before { color: rgba(133, 191, 124, .24); }
+        /* Aspas gigantes do card de depoimento (Elaine Marcante e outros):
+           marca d'água atrás do cartão inteiro — foto, nome e texto por cima —
+           em vez de presas no texto, onde colidiam com a foto de perfil. */
+        .depoimento-card {
+            position: relative;
+            overflow: hidden;
+            container-type: inline-size;
+        }
+        .depoimento-card::before {
+            content: '\201C';
+            position: absolute;
+            /* Ancorada embaixo à direita, longe da foto de perfil (que fica em
+               cima à esquerda) — fica atrás do texto, não da foto. */
+            bottom: -14cqw;
+            right: -6cqw;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-style: normal;
+            font-weight: 700;
+            font-size: 65cqw;
+            line-height: 1;
+            color: rgba(73, 160, 70, .32);
+            pointer-events: none;
+            user-select: none;
+        }
+        html.dark .depoimento-card::before { color: rgba(133, 191, 124, .26); }
+        .depoimento-topo, .depoimento-texto { position: relative; z-index: 1; }
         [data-i18n="marquee"] { text-transform: lowercase; }
         body .text-accent { color: var(--accent-text); }
         [data-i18n^="info-"][data-i18n$="-label"] { color: #666960; }
@@ -767,20 +793,18 @@
             box-shadow: 1.5px 1.5px 0 var(--paper-btn-shadow), 1px 4px 8px -3px var(--paper-btn-shadow-soft);
         }
 
-        /* Etiqueta "Destaque" do primeiro projeto: mesma forma das outras tags,
-           só que com a cartolina verde sólida do botão primário (não fica por
-           cima da capa — é só mais uma tag, a primeira da fileira). */
+        /* Etiqueta "Destaque" do primeiro projeto: exatamente a mesma forma das
+           outras tags (sem preenchimento sólido, pra não parecer um botão) —
+           só maiúscula, mais pesada e com a sombra verde da marca em vez da
+           sombra de tinta neutra das demais. */
         .tag-pill.tag-pill-destaque {
-            background-color: #49A046;
-            background-image: var(--grain-bg);
-            background-blend-mode: multiply;
-            color: #fff;
-            border: 1.5px solid #3a8038;
-            box-shadow: 1.5px 1.5px 0 var(--paper-shadow);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            border-color: rgba(47, 107, 42, .45);
+            box-shadow: 1.5px 1.5px 0 var(--paper-btn-shadow);
         }
         html.dark .tag-pill.tag-pill-destaque {
-            background-color: #3f8a3c;
-            border-color: #2e6c2c;
+            border-color: rgba(73, 160, 70, .5);
         }
 
         /* Pílulas de info do hero (Atualmente/Base/Disponibilidade): a mesma

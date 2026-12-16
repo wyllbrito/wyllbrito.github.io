@@ -32,7 +32,7 @@
             fitTitleOneLine(heading);
             description.textContent = t(p.descricao);
             tags.replaceChildren();
-            if (destaque) tags.append(el('span', 'tag-pill tag-pill-destaque px-5 py-2 rounded-full text-xs font-bold whitespace-nowrap', T.destaque));
+            if (destaque) tags.append(el('span', 'tag-pill tag-pill-destaque px-5 py-2 rounded-full border text-accent text-xs font-extrabold whitespace-nowrap', T.destaque));
             const values = Array.isArray(p.tag) ? p.tag : [p.tag];
             values.forEach(value => {
                 const text = t(value);
