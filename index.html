@@ -418,28 +418,31 @@
         }
         html.dark .quote-mark::before { color: rgba(133, 191, 124, .24); }
         /* Aspas gigantes do card de depoimento (Elaine Marcante e outros):
-           marca d'água atrás do cartão inteiro — foto, nome e texto por cima —
-           em vez de presas no texto, onde colidiam com a foto de perfil. */
+           marca d'água atrás do cartão inteiro — foto, nome e texto por cima.
+           Par de aspas (abre+fecha) centralizado, do tamanho do cartão, com
+           uma margem (inset) pra não cortar o desenho da letra nas bordas. */
         .depoimento-card {
             position: relative;
             overflow: hidden;
             container-type: inline-size;
         }
         .depoimento-card::before {
-            content: '\201C';
+            content: '\201C\201D';
             position: absolute;
-            /* Ancorada embaixo à direita, longe da foto de perfil (que fica em
-               cima à esquerda) — fica atrás do texto, não da foto. */
-            bottom: -14cqw;
-            right: -6cqw;
+            inset: 4%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-family: Georgia, 'Times New Roman', serif;
             font-style: normal;
             font-weight: 700;
-            font-size: 65cqw;
+            font-size: 64cqw;
             line-height: 1;
+            letter-spacing: -0.03em;
             color: rgba(73, 160, 70, .32);
             pointer-events: none;
             user-select: none;
+            white-space: nowrap;
         }
         html.dark .depoimento-card::before { color: rgba(133, 191, 124, .26); }
         .depoimento-topo, .depoimento-texto { position: relative; z-index: 1; }
