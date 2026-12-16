@@ -29,22 +29,18 @@
       ['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'],
       [],
       ['além da teoria acadêmica', 'ser humano', 'olhar treinado para identificar fricções'],
-      [
-        'e além',
-        { trecho: 'otimizar processos e criar soluções que resolvam problemas humanos', estilo: 'italico' },
-        { trecho: 'Design centrado em seres humanos.', estilo: 'negrito-italico' }
-      ],
+      ['e além'],
+      [{ trecho: 'otimizar processos e criar soluções que resolvam problemas humanos', estilo: 'italico' }],
+      [{ trecho: 'Design centrado em seres humanos.', estilo: 'negrito-italico' }],
       ['humano']
     ],
     en: [
       ['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'],
       [],
       ['beyond academic theory', 'human being', 'trained eye for spotting operational friction'],
-      [
-        'and beyond',
-        { trecho: 'optimizing processes and creating solutions that solve human problems', estilo: 'italico' },
-        { trecho: 'Design centered on human beings.', estilo: 'negrito-italico' }
-      ],
+      ['and beyond'],
+      [{ trecho: 'optimizing processes and creating solutions that solve human problems', estilo: 'italico' }],
+      [{ trecho: 'Design centered on human beings.', estilo: 'negrito-italico' }],
       ['human']
     ]
   };
@@ -93,7 +89,7 @@
       if (g(s.titulo_inicio) || g(s.titulo_destaque)) {
         por('about-title', comDestaque(g(s.titulo_inicio), g(s.titulo_destaque)), true);
       }
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 7; i++) {
         const texto = g(s['paragrafo' + i]);
         const trechos = (negritoParagrafos[l] || [])[i - 1];
         por('about-p' + i, destaqueFrases(texto, trechos), true);
