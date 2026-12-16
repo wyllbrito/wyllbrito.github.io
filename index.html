@@ -419,8 +419,9 @@
         html.dark .quote-mark::before { color: rgba(133, 191, 124, .24); }
         /* Aspas gigantes do card de depoimento (Elaine Marcante e outros):
            marca d'água atrás do cartão inteiro — foto, nome e texto por cima.
-           Par de aspas (abre+fecha) centralizado, do tamanho do cartão, com
-           uma margem (inset) pra não cortar o desenho da letra nas bordas. */
+           Par de aspas (abre+fecha) desalinhado e levemente girado, jogado
+           pro canto, pra funcionar como profundidade de fundo (referência:
+           slides de reviews do Echo Dot) em vez de um selo centralizado. */
         .depoimento-card {
             position: relative;
             overflow: hidden;
@@ -429,17 +430,17 @@
         .depoimento-card::before {
             content: '\201C\201D';
             position: absolute;
-            inset: 4%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            top: 4%;
+            right: 4%;
             font-family: Georgia, 'Times New Roman', serif;
             font-style: normal;
             font-weight: 700;
-            font-size: 64cqw;
+            font-size: 56cqw;
             line-height: 1;
-            letter-spacing: -0.03em;
-            color: rgba(73, 160, 70, .32);
+            letter-spacing: -0.04em;
+            transform: rotate(-4deg);
+            transform-origin: top right;
+            color: rgba(73, 160, 70, .3);
             pointer-events: none;
             user-select: none;
             white-space: nowrap;
