@@ -322,11 +322,12 @@
         }
 
         /* Ajustes visuais: famílias sem alterar pesos e itálicos existentes. */
-        :root { --paper: #f3efe6; --ink: #242622; --accent-text: #306e2d; }
+        :root { --paper: #efe9db; --ink: #242622; --accent-text: #306e2d; }
         html.dark { --paper: #000000; --ink: #f0ede5; --accent-text: #85bf7c; }
-        /* Papel quadriculado: linhas suaves, sem ruído sobre o preto. */
-        :root { --paper-grid: rgb(65 72 60 / .12); }
-        html.dark { --paper-grid: rgb(224 239 228 / .10); }
+        /* Papel quadriculado: linhas suaves, sem ruído sobre o preto.
+           Opacidade ~40% mais baixa que a original, pra sobrar mais contraste pro texto. */
+        :root { --paper-grid: rgb(65 72 60 / .072); }
+        html.dark { --paper-grid: rgb(224 239 228 / .06); }
         body {
             isolation: isolate;
             background-color: var(--paper); color: var(--ink);
@@ -1312,7 +1313,7 @@
                     <div class="md:col-span-8 reveal" style="transition-delay: 0.1s;">
                         <h3 data-i18n="about-title" class="text-4xl md:text-6xl font-normal font-display leading-tight mb-10 text-neutral-900 dark:text-white text-balance"></h3>
 
-                        <div class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-[1.8] max-w-3xl font-normal space-y-6">
+                        <div class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-[1.8] max-w-3xl font-medium space-y-6">
                             <p data-i18n="about-p1"></p>
 
                             <p data-i18n="about-p2"></p>
@@ -1354,7 +1355,7 @@
 
                         <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-8 leading-tight text-neutral-900 dark:text-white text-balance"></h3>
 
-                        <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-normal mb-10"></p>
+                        <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-medium mb-10"></p>
 
                         <a
                             href="mailto:wyllbrito@outlook.com"
@@ -2203,7 +2204,8 @@
                 const unsettled = Math.abs(nextContrast - active) > .001;
                 if (unsettled) contrast = nextContrast;
                 else contrast = active;
-                const alpha = dark ? .145 + contrast * .06 : .165 + contrast * .055;
+                // Alpha ~40% mais baixo que o original, pra sobrar mais contraste pro texto.
+                const alpha = dark ? .087 + contrast * .036 : .099 + contrast * .033;
                 ctx.strokeStyle = dark ? `rgba(224,239,228,${alpha})` : `rgba(65,72,60,${alpha})`;
                 ctx.lineWidth = 1;
                 ctx.stroke();

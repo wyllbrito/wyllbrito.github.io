@@ -20,6 +20,35 @@
   const comDestaque = (ini, dest, fim) =>
     esc(ini) + ' ' + destaqueParcial(dest) + (fim ? ' ' + esc(fim) : '');
 
+  // Negrito seletivo nos parágrafos do "Sobre mim": uma frase-âncora por
+  // parágrafo (nunca o parágrafo inteiro), pra dar pontos de leitura rápida
+  // sem pesar o texto todo. O p5 (hobbies) fica sem negrito de propósito —
+  // é uma lista solta, destacar um item pareceria arbitrário.
+  const negritoParagrafos = {
+    pt: [
+      'Fazer design é cuidar do outro.',
+      'bom design é tão ordinário quanto uma boa maçaneta',
+      'atendimento ao público',
+      'intersecção das necessidades do negócio e do usuário',
+      null
+    ],
+    en: [
+      'Designing is caring for others.',
+      'good design is as ordinary as a good doorknob',
+      'working in customer service',
+      'the intersection of business and user needs',
+      null
+    ]
+  };
+  const destaqueFrase = (texto, trecho) => {
+    if (!trecho) return esc(texto);
+    const i = texto.indexOf(trecho);
+    if (i === -1) return esc(texto);
+    return esc(texto.slice(0, i)) +
+      '<strong class="font-semibold text-neutral-900 dark:text-white">' + esc(trecho) + '</strong>' +
+      esc(texto.slice(i + trecho.length));
+  };
+
   function aplicar(d) {
     ['pt', 'en'].forEach(l => {
       const T = translations[l];
@@ -39,7 +68,11 @@
       if (g(s.titulo_inicio) || g(s.titulo_destaque)) {
         por('about-title', comDestaque(g(s.titulo_inicio), g(s.titulo_destaque)), true);
       }
-      for (let i = 1; i <= 5; i++) por('about-p' + i, g(s['paragrafo' + i]));
+      for (let i = 1; i <= 5; i++) {
+        const texto = g(s['paragrafo' + i]);
+        const trecho = (negritoParagrafos[l] || [])[i - 1];
+        por('about-p' + i, destaqueFrase(texto, trecho), true);
+      }
 
       por('info-name-val', g(f.nome));
       por('info-age-val', g(f.idade));
