@@ -25,16 +25,16 @@
   // leitura rápida sem pesar o texto todo.
   const negritoParagrafos = {
     pt: [
+      ['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'],
       [],
-      [],
-      ['ser humano', 'olhar treinado para identificar fricções'],
+      ['além da teoria acadêmica', 'ser humano', 'olhar treinado para identificar fricções'],
       ['e além'],
       ['humano']
     ],
     en: [
+      ['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'],
       [],
-      [],
-      ['human being', 'trained eye for spotting operational friction'],
+      ['beyond academic theory', 'human being', 'trained eye for spotting operational friction'],
       ['and beyond'],
       ['human']
     ]
