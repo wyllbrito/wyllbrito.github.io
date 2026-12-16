@@ -28,14 +28,14 @@
     pt: [
       'Fazer design é cuidar do outro.',
       'bom design é tão ordinário quanto uma boa maçaneta',
-      'atendimento ao público',
+      'troquei o balcão pela tela',
       'intersecção das necessidades do negócio e do usuário',
       null
     ],
     en: [
       'Designing is caring for others.',
       'good design is as ordinary as a good doorknob',
-      'working in customer service',
+      'traded the counter for the screen',
       'the intersection of business and user needs',
       null
     ]
