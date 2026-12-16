@@ -20,38 +20,54 @@
   const comDestaque = (ini, dest, fim) =>
     esc(ini) + ' ' + destaqueParcial(dest) + (fim ? ' ' + esc(fim) : '');
 
-  // Negrito seletivo nos parágrafos do "Sobre mim": as frases que o próprio
-  // texto marcou (um ou mais trechos por parágrafo), pra dar pontos de
-  // leitura rápida sem pesar o texto todo.
+  // Negrito/itálico seletivo nos parágrafos do "Sobre mim": os trechos que o
+  // próprio texto marcou (um ou mais por parágrafo), pra dar pontos de
+  // leitura rápida sem pesar o texto todo. Um item é uma string (negrito,
+  // o padrão) ou { trecho, estilo: 'italico' | 'negrito-italico' }.
   const negritoParagrafos = {
     pt: [
-      ['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'],
       [],
-      ['além da teoria acadêmica', 'ser humano', 'olhar treinado para identificar fricções'],
-      ['e além'],
+      [],
+      ['ser humano', 'olhar treinado para identificar fricções'],
+      [
+        'e além',
+        { trecho: 'otimizar processos e criar soluções que resolvam problemas humanos', estilo: 'italico' },
+        { trecho: 'Design centrado em seres humanos.', estilo: 'negrito-italico' }
+      ],
       ['humano']
     ],
     en: [
-      ['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'],
       [],
-      ['beyond academic theory', 'human being', 'trained eye for spotting operational friction'],
-      ['and beyond'],
+      [],
+      ['human being', 'trained eye for spotting operational friction'],
+      [
+        'and beyond',
+        { trecho: 'optimizing processes and creating solutions that solve human problems', estilo: 'italico' },
+        { trecho: 'Design centered on human beings.', estilo: 'negrito-italico' }
+      ],
       ['human']
     ]
   };
-  // Aplica cada trecho marcado (em ordem de aparição no texto) como negrito,
-  // sem embaralhar o resto do parágrafo.
-  const destaqueFrases = (texto, trechos) => {
-    const achados = (trechos || [])
-      .map(trecho => ({ trecho, i: texto.indexOf(trecho) }))
+  const envolver = (trecho, estilo) => {
+    const texto = esc(trecho);
+    if (estilo === 'italico') return '<em class="italic">' + texto + '</em>';
+    if (estilo === 'negrito-italico') return '<strong class="font-semibold italic text-neutral-900 dark:text-white">' + texto + '</strong>';
+    return '<strong class="font-semibold text-neutral-900 dark:text-white">' + texto + '</strong>';
+  };
+  // Aplica cada trecho marcado (em ordem de aparição no texto) como
+  // negrito/itálico, sem embaralhar o resto do parágrafo.
+  const destaqueFrases = (texto, itens) => {
+    const achados = (itens || [])
+      .map(item => typeof item === 'string' ? { trecho: item, estilo: 'negrito' } : item)
+      .map(item => ({ ...item, i: texto.indexOf(item.trecho) }))
       .filter(f => f.i !== -1)
       .sort((a, b) => a.i - b.i);
     if (!achados.length) return esc(texto);
     let out = '', cursor = 0;
-    achados.forEach(({ trecho, i }) => {
+    achados.forEach(({ trecho, estilo, i }) => {
       if (i < cursor) return; // ignora sobreposição com um trecho já aplicado
       out += esc(texto.slice(cursor, i));
-      out += '<strong class="font-semibold text-neutral-900 dark:text-white">' + esc(trecho) + '</strong>';
+      out += envolver(trecho, estilo);
       cursor = i + trecho.length;
     });
     out += esc(texto.slice(cursor));
