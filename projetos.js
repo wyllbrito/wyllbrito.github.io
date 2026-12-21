@@ -25,7 +25,7 @@
         if (status) status.textContent = T[state] || '';
         if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
         if (feedback) feedback.hidden = state === 'ready' || state === 'loading';
-        refs.forEach(({ p, image, title, description, tags, label, link, frame, heading, destaque }) => {
+        refs.forEach(({ p, image, title, description, tags, label, link, heading, destaque }) => {
             image.alt = t(p.titulo);
             image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : 'contain';
             title.textContent = t(p.titulo);
@@ -42,7 +42,6 @@
             label.textContent = (t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open)
                 .replace(/[↗→➜➝⟶➡➔]/gu, '').trim();
             link.setAttribute('aria-label', label.textContent + ' - ' + t(p.titulo));
-            frame.setAttribute('aria-label', (currentLang === 'en' ? 'Open project: ' : 'Abrir projeto: ') + t(p.titulo));
         });
     }
     function setState(next) {
@@ -81,6 +80,9 @@
         const corpo = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-8 ' + (destaque ? 'md:gap-16' : 'md:gap-12') + ' items-center');
         const frame = el('a', 'project-cover block overflow-hidden rounded-3xl');
         configureLink(frame, p, href);
+        // Capa, título e botão levam ao mesmo lugar: no teclado e no leitor de tela
+        // basta uma parada por projeto, no título. O clique continua valendo nos três.
+        frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true');
         const image = el('img', 'w-full object-cover aspect-[4/3]');
         // Capas do Imgur usam a versão de 1024 px por padrão. A recompressão do Imgur
         // borra capas com texto/telas de UI; capa_qualidade: alta mantém o arquivo original.
@@ -97,6 +99,7 @@
         const description = el('p', 'text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed');
         const link = el('a', 'project-cta inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-neutral-300 dark:border-neutral-700 px-6 py-3 font-sans text-xs font-bold tracking-widest');
         configureLink(link, p, href);
+        link.tabIndex = -1;
         const label = el('span');
         link.append(label);
         // The arrow marks links that open outside the portfolio, wherever they sit in the list.
@@ -107,7 +110,7 @@
         content.append(heading, description, link);
         corpo.append(frame, content);
         article.append(tags, corpo);
-        refs.push({ p, image, title, description, tags, label, link, frame, heading, destaque });
+        refs.push({ p, image, title, description, tags, label, link, heading, destaque });
         return article;
     }
     function fitTitleOneLine(heading) {

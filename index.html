@@ -198,8 +198,11 @@
             opacity: 1;
         }
 
+        /* Oito frases por grupo cobrem telas de até ~1890 px; em telas maiores,
+           space-around distribui a sobra e evita um vazio no fim da faixa. */
         .animate-marquee {
-            animation: marquee 25s linear infinite;
+            justify-content: space-around;
+            animation: marquee 45s linear infinite;
         }
 
         @keyframes marquee {
@@ -461,8 +464,11 @@
         .depoimento-topo, .depoimento-texto { position: relative; z-index: 1; }
         [data-i18n="marquee"] { text-transform: lowercase; }
         body .text-accent { color: var(--accent-text); }
-        [data-i18n^="info-"][data-i18n$="-label"] { color: #666960; }
-        .dark [data-i18n^="info-"][data-i18n$="-label"] { color: #b1b4ab; }
+        /* Textos de apoio: tom que mantém 4,5:1 ou mais sobre o papel e os cards. */
+        :is([data-i18n^="info-"][data-i18n$="-label"], [data-i18n^="hero-"][data-i18n$="-title"]) { color: #666960; }
+        .dark :is([data-i18n^="info-"][data-i18n$="-label"], [data-i18n^="hero-"][data-i18n$="-title"]) { color: #b1b4ab; }
+        footer.text-neutral-500, footer :is([data-i18n="footer-credit"], .footer-analytics-note) { color: #5f6259; }
+        .dark footer.text-neutral-500, .dark footer :is([data-i18n="footer-credit"], .footer-analytics-note) { color: #b1b4ab; }
         #work article > * { min-width: 0; }
         main :is(h1, h2, h3):not(#hero-title-container) {
             white-space: normal; overflow-wrap: normal; word-break: normal;
@@ -728,9 +734,9 @@
         }
         @media (max-height: 520px) { .lb-thumbs { display: none; } }
 
-        .footer-analytics-note summary { cursor: pointer; list-style: none; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: currentColor; opacity: .85; }
+        .footer-analytics-note summary { cursor: pointer; list-style: none; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: currentColor; }
         .footer-analytics-note summary::-webkit-details-marker { display: none; }
-        .footer-analytics-note summary:hover { color: var(--accent-text); opacity: 1; }
+        .footer-analytics-note summary:hover { color: var(--accent-text); }
 
         /* Sistema único de "papel": todo elemento elevado — botão, tag, card de
            info, moldura de projeto — usa a mesma lógica do logo "WB" no canto
@@ -788,14 +794,17 @@
         }
         html.dark .paper-btn { background: #201d16; }
         .paper-btn.paper-btn-primary {
-            background-color: #49A046;
+            /* Verde um passo mais escuro que o da marca: texto branco com 4,5:1 (WCAG AA). */
+            --paper-btn-shadow: #245420;
+            background-color: #3b8638;
             background-image: var(--grain-bg);
             background-blend-mode: multiply;
             background-attachment: fixed;
             border-color: #3a8038 !important;
         }
         html.dark .paper-btn.paper-btn-primary {
-            background-color: #3f8a3c;
+            --paper-btn-shadow: #1f4a1c;
+            background-color: #3b8638;
             background-image: var(--grain-bg);
             background-blend-mode: multiply;
             background-attachment: fixed;
@@ -869,6 +878,7 @@
             margin: 0 -4px -4px 0;
         }
         .tags-row::-webkit-scrollbar { display: none; }
+        @media (max-width: 359px) { .tags-row .tag-pill { padding-inline: 14px; } }
 
         /* Campos do formulário: a mesma cartolina da família, mas com o recorte
            para dentro — uma linha do caderninho onde se escreve, em vez de um
@@ -1128,6 +1138,10 @@
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                     </div>
 
                     <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
@@ -1135,6 +1149,10 @@
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                     </div>
                 </div>
 
@@ -1207,6 +1225,10 @@
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                     </div>
 
                     <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
@@ -1214,6 +1236,10 @@
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                     </div>
                 </div>
             </section>
@@ -1404,7 +1430,7 @@
                 © 2026 Wyllams Brito. Todos os direitos reservados.
             </span>
 
-            <p data-i18n="footer-credit" class="mt-3 max-w-2xl text-[10px] leading-relaxed text-neutral-500 dark:text-neutral-400 opacity-70">
+            <p data-i18n="footer-credit" class="mt-3 max-w-2xl text-[10px] leading-relaxed text-neutral-500 dark:text-neutral-400">
                 Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.
             </p>
 
@@ -1412,7 +1438,7 @@
                 <summary data-i18n="footer-analytics-summary">
                     Uso analytics para aprimorar a navegação deste portfólio. Saiba mais
                 </summary>
-                <p data-i18n="footer-analytics-detail" class="mt-2 opacity-80">
+                <p data-i18n="footer-analytics-detail" class="mt-2">
                     O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade.
                 </p>
             </details>
@@ -1877,7 +1903,7 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261215-1"></script>
+    <script src="projetos.js?v=20261221-1"></script>
     <script src="textos.js?v=20261215-1"></script>
     <script src="paginas.js?v=20261215-1"></script>
 
