@@ -477,7 +477,7 @@
             transform: none !important;
         }
         #work [data-i18n$="-tag"] { max-width: 100%; white-space: normal; }
-        :is(#main-nav-links, #mobile-nav) button[aria-current="location"] { color: var(--accent-text); text-decoration: underline; text-underline-offset: 6px; }
+        :is(#main-nav-links, #mobile-nav) a[aria-current="location"] { color: var(--accent-text); text-decoration: underline; text-underline-offset: 6px; }
         #mobile-nav { display: none; }
         @media (max-width: 767px) {
             :root {
@@ -514,7 +514,7 @@
                 box-shadow: 0 -4px 18px rgb(0 0 0 / .06);
             }
             .dark #mobile-nav { border-top-color: #41443e; }
-            #mobile-nav button { flex: 1; min-height: 44px; padding: 8px 4px; letter-spacing: .015em; }
+            #mobile-nav a { flex: 1; min-height: 44px; padding: 8px 4px; letter-spacing: .015em; display: flex; align-items: center; justify-content: center; }
             button, select { min-height: 44px; }
             #hero { min-height: calc(100svh - var(--mobile-top) - var(--mobile-bottom)); }
         }
@@ -985,32 +985,32 @@
                 </button>
 
                 <div id="main-nav-links" class="hidden md:flex items-center gap-10">
-                    <button
-                        type="button"
+                    <a
+                        href="#work"
                         data-i18n="nav-work"
-                        onclick="scrollToSection('work')"
+                        onclick="scrollToSection('work', event)"
                         class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
                         Projetos
-                    </button>
+                    </a>
 
-                    <button
-                        type="button"
+                    <a
+                        href="#about"
                         data-i18n="nav-about"
-                        onclick="scrollToSection('about')"
+                        onclick="scrollToSection('about', event)"
                         class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
                         Sobre mim
-                    </button>
+                    </a>
 
-                    <button
-                        type="button"
+                    <a
+                        href="#contact"
                         data-i18n="nav-contact"
-                        onclick="scrollToSection('contact')"
+                        onclick="scrollToSection('contact', event)"
                         class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
                         Contato
-                    </button>
+                    </a>
                 </div>
 
                 <div class="flex items-center gap-4">
@@ -1109,9 +1109,9 @@
 
     <!-- Independente dos cabeçalhos: disponível também nas páginas dos projetos. -->
     <nav id="mobile-nav" aria-label="Navegação principal" data-i18n-aria="mobile-nav-label">
-        <button type="button" onclick="scrollToSection('work')" data-i18n="nav-work" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Projetos</button>
-        <button type="button" onclick="scrollToSection('about')" data-i18n="nav-about" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Sobre mim</button>
-        <button type="button" onclick="scrollToSection('contact')" data-i18n="nav-contact" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Contato</button>
+        <a href="#work" onclick="scrollToSection('work', event)" data-i18n="nav-work" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Projetos</a>
+        <a href="#about" onclick="scrollToSection('about', event)" data-i18n="nav-about" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Sobre mim</a>
+        <a href="#contact" onclick="scrollToSection('contact', event)" data-i18n="nav-contact" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Contato</a>
     </nav>
 
     <main>
@@ -1714,7 +1714,15 @@
                 : 'smooth';
         }
 
-        function scrollToSection(id) {
+        function scrollToSection(id, event) {
+            // Os links de navegação têm href="#id" por padronização e acessibilidade
+            // (abrir em nova aba, copiar o link); num clique comum, o scroll suave
+            // e a troca de view continuam controlados por aqui em vez do salto nativo.
+            if (event && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+            } else if (event) {
+                return;
+            }
             const portfolio = document.getElementById('view-portfolio');
             if (portfolio.classList.contains('hidden')) switchView('portfolio');
             requestAnimationFrame(() => {
@@ -1808,10 +1816,10 @@
                 const navObserver = new IntersectionObserver(entries => {
                     entries.forEach(entry => {
                         if (!entry.isIntersecting) return;
-                        document.querySelectorAll('#main-nav-links button, #mobile-nav button').forEach(button => {
-                            if (button.getAttribute('onclick') === `scrollToSection('${entry.target.id}')`) {
-                                button.setAttribute('aria-current', 'location');
-                            } else button.removeAttribute('aria-current');
+                        document.querySelectorAll('#main-nav-links a, #mobile-nav a').forEach(link => {
+                            if (link.getAttribute('href') === `#${entry.target.id}`) {
+                                link.setAttribute('aria-current', 'location');
+                            } else link.removeAttribute('aria-current');
                         });
                     });
                 }, { rootMargin: '-10% 0px -55% 0px', threshold: 0 });
