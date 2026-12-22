@@ -40,9 +40,9 @@
   // ---------- Card ----------
   const TEXTO = {
     pt: { titulo: 'Dados anônimos de uso', texto: ['Analytics são ferramentas que mostram como um site é usado: quais páginas são abertas, onde as pessoas clicam e até onde rolam.', 'Uso o Google Analytics e o Microsoft Clarity só para melhorar a usabilidade do portfólio, sem fins comerciais. Não vejo seu nome, seu e-mail nem quem você é.'], ok: 'OK', nao: 'Rejeitar', foi: 'Analytics desligado', foiTexto: ['Nada mais é medido neste navegador, nem nas próximas visitas.'], fechar: 'Fechar', liga: 'Reativar',
-      aviso: { aceita: ['Escolha salva', 'Obrigado por ajudar a melhorar o portfólio.'], rejeita: ['Analytics desligado', 'Nada mais é medido neste navegador.'], liga: ['Analytics reativado', 'Obrigado por ajudar a melhorar o portfólio.'] } },
+      aviso: { aceita: ['Analytics ligado', 'Obrigado por ajudar a melhorar o portfólio.'], rejeita: ['Analytics desligado', 'Nada mais é medido neste navegador.'], liga: ['Analytics reativado', 'Obrigado por ajudar a melhorar o portfólio.'] } },
     en: { titulo: 'Anonymous usage data', texto: ['Analytics are tools that show how a website is used: which pages are opened, where people click and how far they scroll.', 'I use Google Analytics and Microsoft Clarity only to improve the usability of this portfolio, with no commercial purpose. I can’t see your name, your email or who you are.'], ok: 'OK', nao: 'Reject', foi: 'Analytics turned off', foiTexto: ['Nothing else is measured in this browser, including on your next visits.'], fechar: 'Close', liga: 'Reactivate',
-      aviso: { aceita: ['Choice saved', 'Thanks for helping improve this portfolio.'], rejeita: ['Analytics turned off', 'Nothing else is measured in this browser.'], liga: ['Analytics back on', 'Thanks for helping improve this portfolio.'] } }
+      aviso: { aceita: ['Analytics on', 'Thanks for helping improve this portfolio.'], rejeita: ['Analytics turned off', 'Nothing else is measured in this browser.'], liga: ['Analytics back on', 'Thanks for helping improve this portfolio.'] } }
   };
   const ESTILO = `
     .medicao { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 24px; max-width: 400px; margin: auto; padding: 18px 20px 20px; border: 1.5px solid #d3cec1; border-radius: 16px; background: #fbf7ee; color: #525252; box-shadow: 4px 4px 0 #2b2b28; font: 13px/1.5 Satoshi, system-ui, sans-serif; text-align: left; }
@@ -61,25 +61,27 @@
     .dark .medicao h2 { color: #f4f1ea; }
     .dark .medicao button { --sombra: #3a7a35; border-color: rgb(240 237 229 / .2); background: #201d16; color: #85bf7c; }
     .dark .medicao .principal { --sombra: #1f4a1c; border-color: #2e6c2c; background: #3b8638 var(--grain-bg, none) fixed; background-blend-mode: multiply; color: #fff; }
-    /* Bilhete que confirma a escolha: a mesma luz do "Online" da página inicial apaga, acende ou pulsa. */
-    .medicao-aviso { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 24px; width: fit-content; max-width: min(400px, calc(100vw - 32px)); box-sizing: border-box; margin: auto; padding: 12px 18px 12px 16px; display: flex; align-items: center; gap: 14px; border: 1.5px solid #d3cec1; border-radius: 14px; background: #fbf7ee; color: #525252; box-shadow: 4px 4px 0 #2f6b2a; font: 13px/1.4 Satoshi, system-ui, sans-serif; text-align: left; pointer-events: none; opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .25s ease, transform .3s cubic-bezier(.2, .8, .3, 1), visibility 0s .3s; }
+    /* Bilhete que confirma a escolha com uma chave: para a direita, verde e com o traço, ligado; para a esquerda, vazia e com o círculo, desligado. */
+    .medicao-aviso { --folha: #fbf7ee; --trilho: #d9d3c5; --marca: #5f6259; position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 24px; width: fit-content; max-width: min(400px, calc(100vw - 32px)); box-sizing: border-box; margin: auto; padding: 12px 18px 12px 14px; display: flex; align-items: center; gap: 14px; border: 1.5px solid #d3cec1; border-radius: 14px; background: var(--folha); color: #525252; box-shadow: 4px 4px 0 #2b2b28; font: 13px/1.4 Satoshi, system-ui, sans-serif; text-align: left; opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .2s ease, transform .3s cubic-bezier(.2, .8, .3, 1), visibility 0s .3s; }
     .medicao-aviso.visivel { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
     .medicao-aviso b { display: block; font-size: 14px; color: #171717; }
-    .medicao-aviso i { flex: none; box-sizing: border-box; width: 12px; height: 12px; border: 2px solid #49a046; border-radius: 50%; background: #49a046; }
-    .medicao-aviso[data-escolha=rejeita] { box-shadow: 4px 4px 0 #2b2b28; }
-    .medicao-aviso[data-escolha=rejeita] i { border-color: #8a8a80; background: transparent; }
-    .dark .medicao-aviso { border-color: #41443e; background: #18160f; color: #b9bab3; }
+    .medicao-chave { position: relative; flex: none; width: 60px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .medicao-chave:focus-visible { outline: 3px solid #49a046; outline-offset: 2px; border-radius: 12px; }
+    .medicao-chave::before { content: ''; position: absolute; inset: 6px 1px 6px 1px; box-sizing: border-box; border: 1.5px solid rgb(36 38 34 / .35); border-radius: 16px; background: var(--trilho); transition: background-color .25s ease, border-color .25s ease; }
+    .medicao-chave::after { content: ''; position: absolute; top: 10px; left: 5px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 1px rgb(0 0 0 / .2), 1px 2px 4px rgb(0 0 0 / .28); transition: transform .28s cubic-bezier(.3, 1.25, .5, 1), width .2s ease; }
+    .medicao-chave[aria-checked=true]::before { border-color: #245420; background: #3b8638; }
+    .medicao-chave[aria-checked=true]::after { transform: translateX(26px); }
+    .medicao-chave i { position: absolute; z-index: 1; top: 50%; box-sizing: border-box; translate: 0 -50%; transition: opacity .2s ease; }
+    .medicao-chave i:first-child { left: 15px; width: 2px; height: 11px; border-radius: 1px; background: #fff; opacity: 0; }
+    .medicao-chave i:last-child { right: 11px; width: 10px; height: 10px; border: 2px solid var(--marca); border-radius: 50%; }
+    .medicao-chave[aria-checked=true] i:first-child { opacity: 1; }
+    .medicao-chave[aria-checked=true] i:last-child { opacity: 0; }
+    .dark .medicao-aviso { --folha: #18160f; --trilho: #34332c; --marca: #b9bab3; border-color: #41443e; color: #b9bab3; box-shadow: 4px 4px 0 #2f6b2a; }
     .dark .medicao-aviso b { color: #f4f1ea; }
-    .dark .medicao-aviso[data-escolha=rejeita] { box-shadow: 4px 4px 0 #41443e; }
+    .dark .medicao-chave::before { border-color: rgb(240 237 229 / .3); }
+    .dark .medicao-chave[aria-checked=true]::before { border-color: #85bf7c; }
     @media (max-width: 767px) { .medicao-aviso { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); } }
-    @media (prefers-reduced-motion: no-preference) {
-      .medicao-aviso.visivel[data-escolha=rejeita] i { animation: luz-apaga .7s .25s ease both; }
-      .medicao-aviso.visivel[data-escolha=liga] i { animation: luz-acende .7s .25s ease both, luz-pulsa .9s .75s ease-out; }
-      .medicao-aviso.visivel[data-escolha=aceita] i { animation: luz-pulsa .9s .25s ease-out; }
-      @keyframes luz-apaga { from { border-color: #49a046; background: #49a046; } }
-      @keyframes luz-acende { from { border-color: #8a8a80; background: transparent; } }
-      @keyframes luz-pulsa { from { box-shadow: 0 0 0 0 rgb(73 160 70 / .6); } to { box-shadow: 0 0 0 12px rgb(73 160 70 / 0); } }
-    }
+    @media (prefers-reduced-motion: reduce) { .medicao-aviso, .medicao-aviso *, .medicao-chave::before, .medicao-chave::after { transition: none; } }
     @media (max-width: 767px) { .medicao { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); } }
     @media (prefers-reduced-motion: no-preference) { .medicao { animation: medicao .3s cubic-bezier(.2, .8, .3, 1); } @keyframes medicao { from { opacity: 0; transform: translateY(14px); } } }`;
   let card, origem, aviso, some;
@@ -101,16 +103,24 @@
     card.hidden = true;
     origem?.focus({ preventScroll: true });
   }
-  // O card fecha na hora e este bilhete, no mesmo lugar, conta o que mudou.
+  // O card fecha na hora e este bilhete, no mesmo lugar, mostra a chave indo para a posição escolhida.
+  // A chave funciona: dá para mudar de ideia ali mesmo. O tempo só corre sem o mouse ou o foco em cima.
+  function conta() { clearTimeout(some); some = setTimeout(() => aviso.classList.remove('visivel'), 2000); }
   function avisar(escolha) {
-    const [titulo, texto] = TEXTO[document.documentElement.lang === 'en' ? 'en' : 'pt'].aviso[escolha];
-    aviso.dataset.escolha = escolha;
-    aviso.innerHTML = '<i aria-hidden="true"></i><span><b></b><span></span></span>';
+    const [titulo, texto] = TEXTO[document.documentElement.lang === 'en' ? 'en' : 'pt'].aviso[escolha], chave = aviso.firstChild;
+    if (!aviso.classList.contains('visivel')) chave.setAttribute('aria-checked', escolha === 'rejeita');
     aviso.querySelector('b').textContent = titulo;
     aviso.querySelector('b + span').textContent = texto;
     aviso.classList.add('visivel');
-    clearTimeout(some);
-    some = setTimeout(() => aviso.classList.remove('visivel'), 3500);
+    void chave.offsetWidth;
+    setTimeout(() => chave.setAttribute('aria-checked', !recusado), 160);
+    conta();
+  }
+  function escolher(escolha) {
+    guardar(escolha === 'rejeita' ? 'nao' : 'sim');
+    if (escolha === 'rejeita') desligar(); else if (recusado) ligar();
+    fechar();
+    avisar(escolha);
   }
   function abrir(gatilho) {
     if (!card) {
@@ -122,14 +132,16 @@
       card.setAttribute('aria-labelledby', 'medicao-titulo');
       card.addEventListener('click', e => {
         const faz = e.target.closest('button')?.dataset.faz;
-        if (faz === 'fecha') { fechar(); if (!recusado) { guardar('sim'); avisar('aceita'); } }
-        if (faz === 'rejeita') { guardar('nao'); desligar(); fechar(); avisar('rejeita'); }
-        if (faz === 'liga') { guardar('sim'); ligar(); fechar(); avisar('liga'); }
+        if (faz === 'fecha') recusado ? fechar() : escolher('aceita');
+        else if (faz) escolher(faz);
       });
       document.head.append(estilo);
       aviso = document.createElement('div');
       aviso.className = 'medicao-aviso';
-      aviso.setAttribute('role', 'status');
+      aviso.innerHTML = '<button type="button" class="medicao-chave" role="switch" aria-label="Analytics" aria-checked="true"><i></i><i></i></button><span role="status"><b></b><span></span></span>';
+      aviso.firstChild.addEventListener('click', () => escolher(recusado ? 'liga' : 'rejeita'));
+      for (const tipo of ['pointerenter', 'focusin']) aviso.addEventListener(tipo, () => clearTimeout(some));
+      for (const tipo of ['pointerleave', 'focusout']) aviso.addEventListener(tipo, conta);
       document.body.append(card, aviso);
     }
     origem = gatilho;

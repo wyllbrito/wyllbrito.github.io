@@ -717,13 +717,16 @@
     resolver();
   });
   window.addEventListener('hashchange', resolver);
+  // O título é medido de novo quando a tela muda e quando a fonte termina de carregar.
+  const remedirTitulo = () => {
+    const h1 = view.querySelector('header h1');
+    if (h1) fitHeadingOneLine(h1, 48, 18);
+  };
   let resizeTimerTitulo;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimerTitulo);
-    resizeTimerTitulo = setTimeout(() => {
-      const h1 = view.querySelector('header h1');
-      if (h1) fitHeadingOneLine(h1, 48, 18);
-    }, 150);
+    resizeTimerTitulo = setTimeout(remedirTitulo, 150);
   });
+  document.fonts?.addEventListener('loadingdone', remedirTitulo);
   resolver();
 })();

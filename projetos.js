@@ -182,11 +182,14 @@
     }
     const previousChangeLang = changeLang;
     changeLang = function(lang) { previousChangeLang(lang); applyLanguage(); };
+    // Os títulos são medidos de novo quando a tela muda e quando a fonte termina de carregar.
+    const remedirTitulos = () => refs.forEach(({ heading }) => fitTitleOneLine(heading));
     let resizeTimer;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => refs.forEach(({ heading }) => fitTitleOneLine(heading)), 150);
+        resizeTimer = setTimeout(remedirTitulos, 150);
     });
+    document.fonts?.addEventListener('loadingdone', remedirTitulos);
     retry?.addEventListener('click', () => {
         // Keep keyboard focus stable while the retry button becomes hidden.
         if (status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }

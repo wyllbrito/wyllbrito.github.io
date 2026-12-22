@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <!-- Análise de visitas (Google Analytics e Microsoft Clarity). -->
-    <script src="medicao.js?v=20261222-7"></script>
+    <script src="medicao.js?v=20261222-8"></script>
     <!-- Quem volta pela seta de uma página própria reaparece onde estava, sem ver o topo piscar antes. -->
     <script>
         const CHEGADA = (() => { try { const c = sessionStorage.getItem('wyll-chegada'); sessionStorage.removeItem('wyll-chegada'); return c; } catch { return null; } })();
@@ -47,7 +47,7 @@
     <link rel="preconnect" href="https://api.fontshare.com">
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Fondamento:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fondamento&family=Petrona:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
 
     <style>
@@ -402,12 +402,14 @@
         }
         body { font-family: 'Satoshi', sans-serif; }
         body .font-sans, button, a, select, input, textarea { font-family: 'Satoshi', sans-serif; }
-        body :is(h1, h2, h3, h4, h5, h6), body .font-display,
-        body .wordmark-abbreviation, body [data-i18n="marquee"] {
-            font-family: 'Fondamento', serif;
+        body :is(h1, h2, h3, h4, h5, h6), body .font-display, body [data-i18n="marquee"] {
+            font-family: 'Petrona', serif;
         }
-        /* A citação preserva sua tipografia e itálico originais. */
-        #quote-banner blockquote { font-family: 'Fondamento', serif; }
+        body :is(h1, h2, h3, h4) { letter-spacing: -.02em; }
+        /* A letra desenhada é só do nome e do WB. */
+        body :is(.wordmark-abbreviation, #hero-title-container) { font-family: 'Fondamento', serif; }
+        [data-i18n="contact-title"] .accent-highlight { display: block; width: fit-content; white-space: nowrap; }
+        #quote-banner blockquote { font-family: 'Petrona', serif; }
         #quote-banner figcaption { font-family: 'Satoshi', sans-serif; }
         /* Aspa grande que abre a citação (Frank Chimero), acima da primeira palavra. */
         #quote-banner figure { position: relative; padding-block: 7rem 2.5rem; }
@@ -436,7 +438,7 @@
         #hero-title-container {
             white-space: nowrap;
             min-width: 0;
-            font-size: clamp(3rem, 8vw, 8rem);
+            font-size: clamp(3rem, 21vw, 10.5rem);
         }
         #hero-title-container > span {
             display: inline;
@@ -517,7 +519,7 @@
             border-radius: 0;
             padding: .5rem 0;
             box-shadow: none;
-            font-family: 'Fondamento', serif;
+            font-family: 'Petrona', serif;
             font-size: 1.125rem;
             font-weight: 400;
             font-style: italic;
@@ -630,7 +632,7 @@
             background: linear-gradient(#0d0f0c, rgb(13 15 12 / .85));
         }
         .lb-meta { min-width: 0; }
-        .lb-title { margin: 0; font-family: 'Fondamento', serif; font-size: 18px; line-height: 1.3;
+        .lb-title { margin: 0; font-family: 'Petrona', serif; font-size: 18px; line-height: 1.3;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .lb-count { margin: 2px 0 0; font-size: 12px; color: #a9ada2; font-variant-numeric: tabular-nums; }
         .lb-actions { display: flex; gap: 6px; flex: 0 0 auto; }
@@ -928,7 +930,7 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261222-7">
+    <link rel="stylesheet" href="site.css?v=20261222-8">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1152,7 +1154,7 @@
                     </div>
                 </div>
 
-                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-16 lg:gap-12 my-auto py-24 items-center">
+                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-10 md:gap-16 lg:gap-12 my-auto py-10 md:py-24 items-center">
                     <div class="min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
 
                         <div data-i18n="hero-tag" class="reveal font-sans text-xs tracking-widest text-accent mb-6 font-bold"></div>
@@ -1160,13 +1162,13 @@
                         <h1
                             id="hero-title-container"
                             aria-label="Wyll Brito"
-                            class="hero-title-container reveal text-[5.5rem] md:text-[8rem] font-bold mb-16 font-display plantasia-shadow leading-[1.1] tracking-tight"
+                            class="hero-title-container reveal text-[5.5rem] md:text-[8rem] font-bold mb-8 md:mb-16 font-display plantasia-shadow leading-[1.1] tracking-tight"
                         >
                             <span id="word-wyll">wyll</span>
                             <span id="word-brito">brito.</span>
                         </h1>
 
-                        <div class="flex flex-wrap items-center gap-5 mt-12 reveal">
+                        <div class="flex flex-wrap items-center gap-5 mt-8 md:mt-12 reveal">
                             <button
                                 type="button"
                                 data-i18n="hero-btn-work"
@@ -1187,7 +1189,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-row lg:flex-col flex-wrap lg:flex-nowrap justify-center mt-10 lg:mt-0 gap-2 md:gap-5 reveal">
+                    <div class="flex flex-row lg:flex-col flex-wrap lg:flex-nowrap justify-center md:mt-10 lg:mt-0 gap-2 md:gap-5 reveal">
                         <div class="paper-plate flex-1 basis-full lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Atualmente
@@ -1944,9 +1946,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261222-2"></script>
+    <script src="projetos.js?v=20261222-3"></script>
     <script src="textos.js?v=20261222-1"></script>
-    <script src="paginas.js?v=20261222-2"></script>
+    <script src="paginas.js?v=20261222-3"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
