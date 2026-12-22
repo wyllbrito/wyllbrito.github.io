@@ -54,6 +54,8 @@
             // Preserve the exact slug stored by Pages CMS, including capitals.
             const slug = p.slug || p.pagina;
             if (typeof slug !== 'string' || !slug.trim()) throw new Error('Missing project slug');
+            // Projetos com página própria (uma pasta do site) abrem direto nela.
+            if (/^[\w-]+\/$/.test(p.endereco || '')) return p.endereco;
             return '#/' + encodeURIComponent(slug);
         }
         if (typeof p.link !== 'string' || !p.link.trim()) throw new Error('Missing project link');

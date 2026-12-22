@@ -69,6 +69,9 @@ content:
           - name: slug
             label: Endereço da página (preserve maiúsculas e minúsculas; sem espaços)
             type: string
+          - name: endereco
+            label: Pasta da página própria (só para projetos feitos à parte, como a árvore da Elaine; não alterar)
+            type: string
           - name: info
             label: Papel, ano e escopo (para o tipo pagina)
             type: object

@@ -476,6 +476,8 @@
     try { slug = m ? decodeURIComponent(m[1]) : ''; } catch { slug = '�'; }
     if (!slug || slug === 'portfolio') return;
     const p = projetos.find(x => (x.tipo === 'pagina' || x.tipo === 'interno') && (x.slug === slug || x.pagina === slug));
+    // Página própria numa pasta do site: os endereços antigos (#/...) levam até ela.
+    if (p && /^[\w-]+\/$/.test(p.endereco || '')) { location.replace(p.endereco); return; }
     if (p) mostrar(p);
     else {
       atual = null;
