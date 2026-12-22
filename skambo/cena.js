@@ -1,6 +1,7 @@
 // Cena da montagem: um skate só, com dois acabamentos (gravura na marca, realista na SKAMBAL).
 // Tudo é função de est.t, a parada atual com fração: cada quadro pode ser desenhado em qualquer ordem.
 import * as T from 'three';
+import{TRAJETOS,PARA,pose,meu}from'./bonde.js?v=6';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
 const suave=x=>x*x*x*(x*(x*6-15)+10);
@@ -152,6 +153,8 @@ function skate(){const g=new T.Group();g.shape=peca(gShape,[faces[0],madeira,lat
  g.eixos=[1,-1].map(s=>{const e=eixo(s);e.position.x=s*TRUCK;g.add(e);return e});
  g.rodas=[];for(const x of[1,-1])for(const z of[1,-1]){const r=rodinha();r.casa=new T.Vector3(x*TRUCK,EY,z*RZ);g.add(r);g.rodas.push(r)}cena.add(g);return g}
 const A=skate(),B=skate();
+// uma rodinha com cor própria: é ela que conta o escambo
+const trocada=real({cor:'#e9e4d2',rug:.5,verniz:.12});{const m=A.rodas[0].children[0],p=pares.find(p=>p.m===m);p.r=m.material=trocada}
 const arte=(s,i)=>{const p=pares.find(p=>p.m===s.shape);p.r=[faces[i].r,madeira.r,lateral.r];p.x=[faces[i].x,madeira.x,lateral.x];s.arte=i};
 const soltos=[0,1].map(()=>{const m=peca(gShape,[faces[0],madeira,lateral],cena,true,1);return{shape:m,m}});
 const rolo=peca(giro(cil(1,1,2*W,40)),matRolo,A);
@@ -207,22 +210,27 @@ async function aquece(r){while(anim)await new Promise(f=>setTimeout(f,120));
  const l=[];cena.traverse(o=>{if(!o.visible){l.push(o);o.visible=true}});ceu.visible=!r;ceuReal.visible=r;acabamento(r);R.setScissorTest(true);R.setScissor(0,0,1,1);R.shadowMap.needsUpdate=r;R.render(cena,cam);for(const o of l)o.visible=false;if(antes!==undefined)acabamento(antes);if(quadros.length){monta(performance.now());desenha()}suja=9}
 
 /* ---------- o bonde do final ---------- */
-// Os outros skates da SKAMBAL: [faixa por onde chega, profundidade, faixa em que fica, segundo em que alcança, cor das rodinhas]
-const BONDE=[[7,-9,5.6,3.1,LIMA],[-8,-13,-6.4,3.8,'#c8402f'],[12,-19,11.4,4.3,'#efe6d0'],[-13,-24,-13.2,4.9,LIMA],[7,-28,3.4,5.2,'#e9a23b'],[-7,-35,-5.2,5.8,'#efe6d0'],[17,-34,17.5,6.1,'#c8402f'],[12,-43,9.6,6.6,LIMA],[-19,-41,-20,6.9,'#efe6d0'],[-9,-54,-11.5,7.4,'#e9a23b']];
+// Escambo: quase todo skate do bonde roda com alguma rodinha que veio de outro. Ordem: trás e frente, um lado e outro.
+const [CR,LM,VM,AM,AZ]=['#efe6d0','#c4ef6a','#d8402c','#f0a92c','#3f9fc4'],RODINHAS=[[LM,CR,LM,LM],[VM,AM,VM,VM],[AM,AM,AM,AM],[LM,VM,VM,LM],[CR,CR,AZ,CR],[AZ,AM,VM,LM],[VM,CR,VM,CR],[LM,AZ,LM,LM],[AZ,AZ,AM,AZ],[CR,VM,CR,VM]];
 function funde(ms){ // junta as peças de um mesmo material numa geometria só
  const P=[],Nn=[],UV=[],v=new T.Vector3(),nm=new T.Matrix3();for(const m of ms){const g=m.geometry,a=g.attributes,ix=g.index;nm.getNormalMatrix(m.matrixWorld);for(let k=0,n=ix?ix.count:a.position.count;k<n;k++){const i=ix?ix.getX(k):k;v.fromBufferAttribute(a.position,i).applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();Nn.push(v.x,v.y,v.z);UV.push(a.uv.getX(i),a.uv.getY(i))}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('uv',new T.Float32BufferAttribute(UV,2));return g}
 function bando(){const g=new T.Group(),n=TOQUE?8:10,p=B.position.clone(),r=B.quaternion.clone();repouso(B);B.position.set(0,0,0);B.quaternion.identity();B.updateMatrixWorld(true);
- const metais=[],rodas=[];for(const e of B.eixos)e.traverse(m=>{if(m.isMesh&&[G_.cano,G_.tubo,G_.base].includes(m.geometry))metais.push(m)});for(const w of B.rodas)w.traverse(m=>{if(m.isMesh&&m.geometry===G_.roda)rodas.push(m)});
+ const metais=[];for(const e of B.eixos)e.traverse(m=>{if(m.isMesh&&[G_.cano,G_.tubo,G_.base].includes(m.geometry))metais.push(m)});
  const inst=(geo,mat,k)=>{const m=new T.InstancedMesh(geo,mat,k);m.frustumCulled=false;g.add(m);return m};
- g.shapes=[0,1].map(()=>inst(gShape,[faces[0].r,madeira.r,lateral.r],n/2));g.resto=[inst(gLixa,matLixa.r,n),inst(funde(metais),metal.r,n),inst(funde(rodas),new T.MeshStandardMaterial({roughness:.5}),n)];
- g.sombra=inst(contato.geometry,contato.material,n);g.sombra.renderOrder=1;const c=new T.Color();for(let i=0;i<n;i++)g.resto[2].setColorAt(i,c.set(BONDE[i][4]));
+ g.shapes=[0,1].map(()=>inst(gShape,[faces[0].r,madeira.r,lateral.r],n/2));g.lixas=inst(gLixa,matLixa.r,n);g.metais=inst(funde(metais),metal.r,n);
+ // a cor precisa aparecer também sob a luz das lâmpadas, então a rodinha devolve um pouco da própria cor
+ const borracha=new T.MeshStandardMaterial({roughness:.45});borracha.onBeforeCompile=q=>{q.uniforms.uNoite=NOITE.uNoite;q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNoite;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.34*uNoite;')};
+ g.rodas=inst(G_.roda,borracha,n*4);const casas=B.rodas.map(w=>w.matrixWorld.clone()),c=new T.Color();for(let i=0;i<n;i++)for(let j=0;j<4;j++)g.rodas.setColorAt(i*4+j,c.set(RODINHAS[i][j]));
+ g.sombra=inst(contato.geometry,contato.material,n);g.sombra.renderOrder=1;const todos=[...g.shapes,g.lixas,g.metais,g.rodas,g.sombra];
  B.position.copy(p);B.quaternion.copy(r);g.visible=false;cena.add(g);
- const o=new T.Object3D();g.anda=(s,tempo)=>{g.visible=s>0;if(!g.visible)return;
-  g.shapes.forEach((m,j)=>m.material=[faces[(est.sel+1+j)%3].r,madeira.r,lateral.r]);
-  for(let i=0;i<n;i++){const[zi,x,z,t]=BONDE[i],k=lim((s-t+2.6)/2.6),e=1-Math.pow(1-k,2.6),b=calmo?0:tempo/1000,zz=mix(zi,z,suave(e))+Math.sin(b*.62+i*1.9)*.32,dz=Math.cos(b*.62+i*1.9)*.32*.62;
-   o.position.set(mix(46,x,e)+Math.sin(b*.41+i*2.7)*.7,APOIO,zz);o.rotation.set(0,Math.atan2(dz,21)+(1-e)*.0,0);o.scale.setScalar(k>0?1:0);o.updateMatrix();g.shapes[i%2].setMatrixAt(i>>1,o.matrix);for(const m of g.resto)m.setMatrixAt(i,o.matrix);o.position.y=0;o.updateMatrix();g.sombra.setMatrixAt(i,o.matrix)}
-  for(const m of[...g.shapes,...g.resto,g.sombra])m.instanceMatrix.needsUpdate=true};
+ const o=new T.Object3D(),tabua=new T.Object3D(),m4=new T.Matrix4();o.rotation.order=tabua.rotation.order='YZX';
+ g.anda=s=>{g.visible=s>0;if(!g.visible)return;g.shapes.forEach((m,j)=>m.material=[faces[(est.sel+1+j)%3].r,madeira.r,lateral.r]);
+  for(let i=0;i<n;i++){const q=pose(TRAJETOS[i],calmo?9:s,i);o.position.set(q.x,APOIO+q.y,q.z);o.rotation.set(q.giro,q.rumo,q.bico);o.scale.setScalar(q.entrou?1:0);o.updateMatrix();
+   // na curva só a tábua inclina, os quatro pés ficam no chão
+   tabua.position.copy(o.position);tabua.scale.copy(o.scale);tabua.rotation.set(q.giro+q.deita,q.rumo,q.bico);tabua.updateMatrix();g.shapes[i%2].setMatrixAt(i>>1,tabua.matrix);g.lixas.setMatrixAt(i,tabua.matrix);g.metais.setMatrixAt(i,o.matrix);
+   for(let j=0;j<4;j++)g.rodas.setMatrixAt(i*4+j,m4.multiplyMatrices(o.matrix,casas[j]));o.position.y=0;o.rotation.set(0,q.rumo,0);o.scale.multiplyScalar(1-Math.min(.45,q.y*.13));o.updateMatrix();g.sombra.setMatrixAt(i,o.matrix)}
+  for(const m of todos)m.instanceMatrix.needsUpdate=true};
  return g}
 
 /* ---------- poses ---------- */
@@ -305,7 +313,9 @@ function monta(tempo){
    const tac=x=>{const d=((est.km+x+25)%50+75)%50-25;return.035*est.vel*Math.exp(-d*d*7)},f=tac(-TRUCK),r=tac(TRUCK),z=calmo?0:est.vel*.004*Math.sin(est.km*5.1);A.position.y+=(f+r)/2+z;A.rotation.z+=(r-f)/(2*TRUCK)}
   // o final: o sol se põe, o bonde alcança o skate e o varal acende do fundo para perto
   const n=fase(sf,1.1,5.2);NOITE.uNoite.value=n;NOITE.uAcende.value=lim((sf-2.6)/4.6);sol.intensity=mix(6.2,.32,n);sol.color.set('#ffa55c').lerp(cn.set('#ff7a3c'),n);varal.intensity=1.7*fase(sf,4,6.6);cena.environmentIntensity=mix(.95,.13,n);cena.fog.color.set('#cf9a72').lerp(cn.set('#2a2f22'),n);rua?.noite(n);
-  if(sf>0&&!calmo)A.position.z+=Math.sin(sf*.9)*.22*lim(sf/2)*lim((26-sf)/4);bando.p?.anda(sf,tempo);
+  if(sf>0&&!calmo){const[x,z]=meu(sf);A.position.x+=x;A.position.z+=z}bando.p?.anda(sf);
+  // das peças que caem no “leve” em diante, uma rodinha é de outro skate
+  trocada.color.set(t>14&&s15>=1.12?LM:'#e9e4d2');trocada.emissive.copy(trocada.color).multiplyScalar(.3*n);
   A.rodas.forEach(r=>{if(chao||t>=16)r.rotation.z=-(est.km+A.position.x)/RD});
   contato.visible=chao>0;contato.position.x=A.position.x;contato.position.z=A.position.z;contato.material.opacity=chao*.9;
   sol.target.position.set(A.position.x,0,0);sol.position.copy(SOL).multiplyScalar(24).add(sol.target.position);rua?.anda(est.km,calmo?0:tempo,n);return}
@@ -453,7 +463,7 @@ function laco(a){requestAnimationFrame(laco);if(!quadros.length)return;const cru
  if(anim){const k=lim((a-anim.ini)/anim.dur);est.t=mix(anim.de,anim.ate,k);mexe=true;if(k>=1){est.t=anim.ate;anim=null;suja=3;if(est.t===7)gira(est.aba[7]);textos()}else{const x=MARCOS.filter(v=>est.t>v).length+'';if(x!==marco){marco=x;textos()}}}
  if(est.roda>=0&&est.rk[est.roda]<1){est.rk[est.roda]=Math.min(1,est.rk[est.roda]+dt/1200);mexe=true}
  est.vel=est.t>16?fase(est.t-16,.78,1)*(1-fase(est.t-17,.1,.95)):0;
- if(est.t>19){est.fica=est.t===N?est.fica+dt/1000:0;est.vel=fase((est.t-19)*DUR[19]/1000,.2,2.4)*(1-fase(est.fica,24,29))}else est.fica=0;
+ if(est.t>19){est.fica=est.t===N?est.fica+dt/1000:0;est.vel=fase((est.t-19)*DUR[19]/1000,.2,2.4)*(1-fase(est.fica,PARA[0]-8.2,PARA[1]-8.2))}else est.fica=0;
  if(est.vel>0&&!calmo&&est.corte===1){est.km-=dt/1000*21*est.vel;mexe=true}
  const dx=(est.ax||0)-est.px,dy=(est.ay||0)-est.py;if(Math.abs(dx)+Math.abs(dy)>.004){est.px+=dx*.08;est.py+=dy*.08;mexe=true}
  if(document.hidden||$('#album').open||!mexe&&(calmo||est.corte===1||a-idle<170)){seguido=false;return}if(seguido&&!document.hidden)mede_(cru);seguido=mexe;idle=a;monta(a);desenha()}
