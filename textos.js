@@ -101,8 +101,10 @@
       por('info-lang-val', g(f.idiomas));
       por('info-nat-val', g(f.nacionalidade));
       if (g(fo.curso)) {
+        // O que está entre parênteses (o período do curso) nunca se divide em duas linhas.
+        const inteiro = html => html.replace(/\([^)]*\)/g, '<span class="whitespace-nowrap">$&</span>');
         const linha = (texto, margem, classe) => texto
-          ? '<span class="text-[10px] ' + (classe || 'text-neutral-500 dark:text-neutral-400 font-normal') + ' block' + margem + '">' + esc(texto) + '</span>'
+          ? '<span class="text-[10px] ' + (classe || 'text-neutral-500 dark:text-neutral-400 font-normal') + ' block' + margem + '">' + inteiro(esc(texto)) + '</span>'
           : '';
         por('info-edu-val',
           esc(g(fo.curso)) +

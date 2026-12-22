@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <!-- Análise de visitas (Google Analytics e Microsoft Clarity). -->
-    <script src="medicao.js?v=20261222-5"></script>
+    <script src="medicao.js?v=20261222-7"></script>
     <!-- Quem volta pela seta de uma página própria reaparece onde estava, sem ver o topo piscar antes. -->
     <script>
         const CHEGADA = (() => { try { const c = sessionStorage.getItem('wyll-chegada'); sessionStorage.removeItem('wyll-chegada'); return c; } catch { return null; } })();
@@ -79,7 +79,7 @@
             font-family: 'Fondamento', serif;
             font-weight: 700;
             color: #49A046;
-            text-shadow: 2px 2px 0 #000000;
+            text-shadow: 2px 2px 0 var(--sombra-letra);
             cursor: pointer;
             transition:
                 transform 0.2s ease,
@@ -89,12 +89,12 @@
         .wordmark-abbreviation:hover,
         .wordmark-abbreviation:focus-visible {
             transform: translate(-1px, -1px);
-            text-shadow: 3px 3px 0 #000000;
+            text-shadow: 3px 3px 0 var(--sombra-letra);
         }
 
         .wordmark-abbreviation:active {
             transform: translate(1px, 1px);
-            text-shadow: 1px 1px 0 #000000;
+            text-shadow: 1px 1px 0 var(--sombra-letra);
         }
 
         /* Giro de moeda ao clicar no WB, uma única vez. */
@@ -111,7 +111,7 @@
            destaque de "Sobre mim" e "Contato", que antes eram só um preenchimento
            verde liso. Reaproveita a sombra sólida do sistema de papel do site. */
         .text-accent.accent-highlight {
-            text-shadow: 2px 2px 0 var(--paper-shadow, #242622);
+            text-shadow: 2px 2px 0 var(--sombra-destaque);
         }
 
         /* Traço desenhado à mão por baixo do item de navegação, só ao passar o mouse. */
@@ -139,6 +139,9 @@
         .text-balance {
             text-wrap: balance;
         }
+
+        /* O cargo fica sempre em uma linha só: a coluna dos cartões tem a largura dele. */
+        [data-i18n="hero-status-desc"] { white-space: nowrap; }
 
         /* Seta única do portfólio (a mesma da página da Elaine): voltar, topo,
            galerias e links externos. No mouse, ela anda para onde aponta. */
@@ -328,8 +331,9 @@
         }
 
         /* Ajustes visuais: famílias sem alterar pesos e itálicos existentes. */
-        :root { --paper: #efe9db; --ink: #242622; --accent-text: #306e2d; }
-        html.dark { --paper: #000000; --ink: #f0ede5; --accent-text: #85bf7c; }
+        :root { --paper: #efe9db; --ink: #242622; --accent-text: #306e2d; --sombra-letra: #000000; --sombra-destaque: #242622; }
+        /* No escuro, sombra preta some no fundo preto: as letras ganham a mesma sombra em verde. */
+        html.dark { --paper: #000000; --ink: #f0ede5; --accent-text: #85bf7c; --sombra-letra: #245420; --sombra-destaque: #2f6b2a; }
         /* Papel quadriculado: linhas suaves, sem ruído sobre o preto.
            Opacidade ~40% mais baixa que a original, pra sobrar mais contraste pro texto. */
         :root { --paper-grid: rgb(65 72 60 / .072); }
@@ -540,6 +544,17 @@
             aspect-ratio: auto;
             object-fit: contain;
             object-position: center;
+        }
+        /* No celular cada projeto é um bloco compacto: o que é do mesmo projeto fica junto e o
+           próximo já aparece na tela, para ficar claro que a lista continua. */
+        @media (max-width: 767px) {
+            #project-list > article + article { margin-top: 3.25rem; }
+            #project-list > article > * + * { margin-top: .625rem; }
+            #project-list > article > .grid { gap: .875rem; }
+            #project-list > article > .grid > div > * + * { margin-top: .25rem; }
+            #project-list h3 { line-height: 1.15; }
+            #project-list p { font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
+            #project-list .project-cta { justify-content: flex-start; padding-block: 0; margin-bottom: -.5rem; }
         }
         :is(#project-list, #view-dinamica) .project-cta:focus-visible {
             color: var(--accent-text); background: transparent;
@@ -913,7 +928,7 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261222-5">
+    <link rel="stylesheet" href="site.css?v=20261222-7">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1137,8 +1152,8 @@
                     </div>
                 </div>
 
-                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-16 my-auto py-24 items-center">
-                    <div class="md:col-span-8 flex flex-col justify-center md:border-r border-neutral-200/80 dark:border-neutral-800/80 md:pr-16">
+                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-16 lg:gap-12 my-auto py-24 items-center">
+                    <div class="min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
 
                         <div data-i18n="hero-tag" class="reveal font-sans text-xs tracking-widest text-accent mb-6 font-bold"></div>
 
@@ -1172,22 +1187,22 @@
                         </div>
                     </div>
 
-                    <div class="md:col-span-4 flex flex-row md:flex-col flex-wrap justify-center mt-10 md:mt-0 md:pl-12 gap-2 md:gap-5 reveal">
-                        <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                    <div class="flex flex-row lg:flex-col flex-wrap lg:flex-nowrap justify-center mt-10 lg:mt-0 gap-2 md:gap-5 reveal">
+                        <div class="paper-plate flex-1 basis-full lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Atualmente
                             </div>
                             <div data-i18n="hero-status-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
-                        <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                        <div class="paper-plate flex-1 basis-[30%] lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-base-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Base
                             </div>
                             <div data-i18n="hero-base-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
-                        <div class="paper-plate flex-1 basis-[30%] min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                        <div class="paper-plate flex-1 basis-[30%] lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-avail-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Disponibilidade
                             </div>
@@ -1227,7 +1242,7 @@
 
             <!-- Projetos -->
             <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32">
-                <div class="mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6 reveal">
+                <div class="mb-10 md:mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6 reveal">
                     <h2 data-i18n="work-title" class="grain-title-ink text-5xl md:text-6xl font-normal font-display text-balance">
                         Meus projetos
                     </h2>
@@ -1930,7 +1945,7 @@
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
     <script src="projetos.js?v=20261222-2"></script>
-    <script src="textos.js?v=20261215-1"></script>
+    <script src="textos.js?v=20261222-1"></script>
     <script src="paginas.js?v=20261222-2"></script>
 
     <script>

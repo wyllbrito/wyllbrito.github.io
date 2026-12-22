@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),T=LOGO.traco,C=LOGO.cantos,FIM=T.length-1,
 const CREME='#fff6df',NOME=new Path2D(LOGO.nome),ESTRELA=new Path2D(LOGO.estrela);
 const lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sua=t=>t*t*t*(t*(t*6-15)+10),mix=(a,b,t)=>a+(b-a)*t;
 const cor=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(mix(v,b[i],t)))})`;
-const calmo=matchMedia('(prefers-reduced-motion:reduce)'),suave=()=>calmo.matches?'auto':'smooth';
+const calmo=matchMedia('(prefers-reduced-motion:reduce)'),toque=matchMedia('(pointer:coarse)'),suave=()=>calmo.matches?'auto':'smooth';
 let foco=null,cena=null;let semente=11;const rnd=()=>(semente=semente*16807%2147483647)/2147483647;
 const quadro=(w,h)=>{const o=document.createElement('canvas');o.width=Math.ceil(w);o.height=Math.ceil(h);return o};
 let lingua='pt';const en=()=>lingua==='en',nomeDe=a=>en()?a.dataset.nEn:a.dataset.n;
@@ -32,14 +32,16 @@ const NUVEM=[[.1,.2,1.1],[.84,.34,.9],[.34,.5,1.2],[.95,.66,1],[.06,.82,1.1]];
 const VILA=Array.from({length:13},(_,i)=>[i/12+(rnd()-.5)*.03,30+rnd()*18,16+rnd()*18,rnd()]);
 
 // ---------- Medidas e pinturas guardadas ----------
+const IMAS=[0,1].map(()=>{const e=document.createElement('i');e.className='ima';e.ariaHidden='true';$('trilho').append(e);return e});
 const tela=$('tela'),c=tela.getContext('2d');let W,H,HC,D,largo,trilha,INI=[],TOTAL=0,FOLGA=0,arvore,ceu,aceso,peca={};
 function medir(){
   const pw=$('palco').clientWidth,ph=$('sonda').offsetHeight;if(!pw||!ph)return;W=pw;H=ph;D=Math.min(devicePixelRatio||1,2);HC=$('palco').clientHeight;tela.width=W*D;tela.height=HC*D;
   largo=W>=700;trilha=W>=1000&&H>=500;const alto=68,baixo=trilha?0:66;
   // Percurso: a primeira e a última parada são viagens maiores e ganham mais rolagem
   // Na base há uma folga: a página rola um tanto sem sair do lugar, para dar tempo de ler e escolher. No fim, outra, com a logo já acesa
-  const passo=lim(H*.92,520,860);
-  FOLGA=passo;INI=[0];for(let i=0;i<N;i++)INI.push(INI[i]+passo*(i===0?1.3:i===N-1?3.6:1)+(i?0:FOLGA));TOTAL=INI[N]+passo*.6;$('trilho').style.height=TOTAL+HC+'px';
+  // Cada gesto anda uma parada (ver "Um gesto"), então as folgas são curtas. Só quem pede menos movimento rola livre
+  const ima=toque.matches||!calmo.matches,passo=ima?lim(H*.6,300,620):lim(H*.92,520,860);
+  FOLGA=ima?passo*.45:passo;INI=[0];for(let i=0;i<N;i++)INI.push(INI[i]+passo*(ima?(i?1:.55):i===0?1.3:i===N-1?3.6:1)+(i?0:FOLGA));TOTAL=INI[N]+(ima?24:passo*.6);IMAS[1].style.top=INI[N]+8+'px';$('trilho').style.height=TOTAL+HC+'px';
   art.forEach((a,i)=>{const p=P[i];p.w=!i?Math.min(W-32,820):largo?Math.min(400,W*.42):Math.min(W-24,430);a.style.setProperty('--w',p.w+'px');const h=a.offsetHeight;
     if(!i){const chao=H-h-baixo-(largo?46:38);p.x=664;p.s=Math.min(W*.92/1210,(chao-alto-14)/(CHAO-46));p.y=CHAO;p.sx=W/2;p.sy=chao;p.cx=(W-p.w)/2;p.cy=chao+(largo?26:22)}
     else if(i===N){const t=trilha?180:0;p.x=664;p.s=Math.min((W-t)*.9/1210,(H-(largo?150:190))/(CHAO-46));p.sx=W/2+t/2;p.y=392;p.sy=H*.5+(largo?18:0)}
@@ -91,7 +93,7 @@ function fundo(p,gy,br){
 const sai=i=>i?INI[i]:FOLGA,alvoP=y=>{if(y>=INI[N])return N;let i=0;while(i<N-1&&y>=INI[i+1])i++;return i+lim((y-sai(i))/(INI[i+1]-sai(i)))};
 let pos=0,vel=0,brilho=0,espera=0,perna=0,impulso=0,rodando=0,antes=0,ultimo=-1;
 const lista=()=>corpo.classList.contains('lista'),topo=()=>$('trilho').offsetTop,rola=()=>scrollY-topo(),visivel=()=>{const y=rola();return y<TOTAL+HC&&y>-innerHeight};
-function passoAnim(t){rodando=0;if(lista())return;const alvo=alvoP(rola()),real=lim(t-antes,8,400)/1000,dt=lim(t-antes,8,50);antes=t;const s=dt/1000,w=13,x=pos-alvo,k=(vel+w*x)*s,q=Math.exp(-w*s);pos=alvo+(x+k)*q;vel=(vel-w*k)*q;if(Math.abs(alvo-pos)<.0005&&Math.abs(vel)<.01){pos=alvo;vel=0}
+function passoAnim(t){rodando=0;if(lista())return;const alvo=alvoP(rola()),real=lim(t-antes,8,400)/1000,dt=lim(t-antes,8,50);antes=t;const s=dt/1000,w=calmo.matches?13:8.5,x=pos-alvo,k=(vel+w*x)*s,q=Math.exp(-w*s);pos=lim(alvo+(x+k)*q,0,N);vel=(vel-w*k)*q;if(Math.abs(alvo-pos)<.0005&&Math.abs(vel)<.01){pos=alvo;vel=0}
   const pa=pernaDe();perna=pa+(perna-pa)*Math.exp(-w*s);if(Math.abs(pa-perna)<.002)perna=pa;
   // A luz segue a rolagem, com um limite de velocidade para ninguém perder o momento. O impulso de quem tem pressa acelera
   impulso=lim(impulso-real*.45);
@@ -143,7 +145,7 @@ tela.addEventListener('pointermove',e=>e.pointerType==='mouse'&&acende(acha(e.of
 tela.addEventListener('click',e=>{const o=acha(e.offsetX,e.offsetY,24);if(!o)return;acende(null);o.f&&o.p===aqui()?abreSlides(o.p,0):vai(o.p)});
 
 // ---------- Navegação ----------
-let dest=null,solta=0;const vai=n=>{dest=n=lim(n,0,N);clearTimeout(solta);solta=setTimeout(()=>dest=null,900);scrollTo({top:topo()+INI[n]+(n===N?8:0),behavior:suave()})};
+let dest=null,solta=0;const vai=n=>{parada=null;dest=n=lim(n,0,N);clearTimeout(solta);solta=setTimeout(()=>dest=null,900);scrollTo({top:topo()+INI[n]+(n===N?8:0),behavior:suave()})};
 const passa=d=>vai((dest??aqui())+d);$('desce').onclick=()=>passa(-1);$('sobe').onclick=()=>passa(1);
 $('trilha').onclick=e=>{const b=e.target.closest('button');b&&vai(+b.dataset.i)};$('subir').onclick=()=>vai(1);
 $('passos').innerHTML='<i></i>'.repeat(N+1);
@@ -155,8 +157,49 @@ let visto=false,fase=-1;
 // Um botão que se enche diz o que está acontecendo, quanto falta e de quem é a vez: 0 da pessoa (rolar), 1 da página (acender), 2 pronto
 const FASE=[['Role para acender a logo','Scroll to light the logo'],['Acendendo a logo','Lighting the logo'],['Ver o e-book','See the e-book']];
 function enche(){const b=$('segue'),n=visto&&brilho===1?2:luzDe(pos)===1?1:0;b.style.setProperty('--p',n===2?1:.8*brilho+.2*(visto?0:espera));if(n===fase)return;fase=n;b.dataset.t=$('acao').textContent=FASE[n][en()?1:0];b.classList.toggle('pronto',n===2);b.disabled=n<2}
+// Um gesto, uma parada. No toque: a árvore acompanha o dedo e, ao soltar, vai para a decoração vizinha ou volta para a atual.
+// Nas pontas (sair da base para cima, seguir da logo acesa para o e-book) a rolagem é a normal do navegador
+let mao=null;const solto=()=>raiz.style.scrollSnapType='';
+if(!calmo.matches){const area=$('trilho');
+  area.addEventListener('touchstart',e=>{const y=rola();mao=null;if(!toque.matches||e.touches.length>1||lista()||e.target.closest('#mapa')||(window.visualViewport?.scale||1)>1.02||y<-2||y>INI[N]+60)return;
+    const d=e.touches[0];mao={x:d.clientX,y:d.clientY,t:e.timeStamp,n:Math.round(alvoP(y)),base:y,dono:null,v:0,uy:d.clientY,ut:e.timeStamp}},{passive:true});
+  area.addEventListener('touchmove',e=>{if(!mao)return;if(e.touches.length>1){mao=null;solto();return}const d=e.touches[0],dy=mao.y-d.clientY;
+    if(mao.dono===null){if(Math.abs(dy)<2&&Math.abs(mao.x-d.clientX)<2)return;const sobe=dy>0;mao.dono=Math.abs(dy)>=Math.abs(mao.x-d.clientX)&&!(mao.n===0&&!sobe)&&!(mao.n===N&&sobe&&!corpo.classList.contains('preso'));if(mao.dono||!sobe&&!mao.n)raiz.style.scrollSnapType='none'}
+    if(!mao.dono||!e.cancelable){mao=null;return}e.preventDefault();
+    const dt=e.timeStamp-mao.ut;if(dt>0){mao.v=.6*(mao.uy-d.clientY)/dt+.4*mao.v;mao.uy=d.clientY;mao.ut=e.timeStamp}
+    scrollTo({top:topo()+lim(mao.base+dy,INI[Math.max(0,mao.n-1)],INI[Math.min(N,mao.n+1)]),behavior:'instant'});mao.dy=dy},{passive:false});
+  const larga=e=>{if(!mao?.dono){mao=null;return}const{n,dy=0,v,ut}=mao,parado=e.timeStamp-ut>120,rapido=!parado&&Math.abs(v)>.15&&Math.abs(dy)>18&&v*dy>0;mao=null;
+    const alvo=lim(n+(rapido||Math.abs(dy)>(INI[2]-INI[1])*.35?Math.sign(dy):0),0,N);scrollTo({top:topo()+INI[alvo]+(alvo===N?8:0),behavior:'instant'});requestAnimationFrame(solto)};
+  area.addEventListener('touchend',larga);area.addEventListener('touchcancel',larga);
+  // Quem sai da base para cima sai de vez; descendo de novo, a base volta a segurar. E ninguém fica parado entre duas decorações
+  let tocando=false,assenta=0,ty=0;const fim=()=>{tocando=false;espreita()},espreita=()=>{clearTimeout(assenta);assenta=setTimeout(()=>{const y=rola();if(tocando||!toque.matches||lista()||y<=2||y>=INI[N]-2)return;const n=Math.round(alvoP(y));if(Math.abs(INI[n]-y)>2)scrollTo({top:topo()+INI[n]+(n===N?8:0),behavior:'instant'})},180)};
+  addEventListener('touchstart',e=>{tocando=true;ty=e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(!mao&&rola()<-2&&e.touches[0].clientY<ty)solto()},{passive:true});
+  addEventListener('touchend',fim,{passive:true});addEventListener('touchcancel',fim,{passive:true});addEventListener('scroll',espreita,{passive:true})}
 // Insistir na rolagem com a página presa tem resposta: o botão pulsa e a luz corre mais, até soltar a página
-const forca=d=>{if(d<=0||!corpo.classList.contains('preso')||scrollY+innerHeight<raiz.scrollHeight-2)return;impulso=lim(impulso+Math.min(d,240)/1000);$('segue').classList.add('pulsa')};
+// Na roda do mouse e no trackpad: a primeira volta anda uma decoração e o resto do mesmo gesto (a inércia) é absorvido.
+// Insistir segue andando, uma por vez. Quem chega rolando para na base ou na logo, e delas sai com a rolagem normal
+let parada=null,tRoda=-1e4,tPasso=-1e4,rumo=0,forte=0,soma=0,andou=false,fora=false,folego=380,pico=0,vale=0,yRoda=0;
+const pouso=n=>INI[n]+(n===N?8:0),segura=()=>{if(Math.abs(rola()-pouso(parada))>1)scrollTo({top:topo()+pouso(parada),behavior:'instant'})},guia=()=>!lista()&&!calmo.matches;
+addEventListener('wheel',e=>{if(!guia()||e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.target.closest?.('dialog,#mapa'))return;
+  const d=e.deltaY*[1,40,innerHeight][e.deltaMode],a=Math.abs(d),s=Math.sign(d),t=e.timeStamp,y=rola(),desde=t-tPasso;
+  if(t-tRoda>400){parada=null;fora=false}
+  if(s!==rumo||t-tRoda>160&&desde>250||desde>folego&&(vale<pico*.6&&a>vale*1.5+6||a>=80&&a===forte)){andou=false;soma=pico=0}
+  if(a>=pico)pico=vale=a;else vale=Math.min(vale,a);
+  tRoda=t;rumo=s;forte=a;
+  const n=parada??(y>=-2&&y<=INI[N]+20?Math.round(alvoP(y)):null);if(n===null){fora=true;return}
+  if(fora){fora=false;if(e.cancelable)e.preventDefault();andou=true;tPasso=t;folego=800;parada=s>0?0:N;segura();return}
+  if(!andou&&(n===0&&s<0||n===N&&s>0&&!corpo.classList.contains('preso'))){parada=null;return}
+  if(e.cancelable)e.preventDefault();parada=n;
+  if(!andou&&Math.abs(soma+=d)>=30){andou=true;tPasso=t;folego=380;parada=lim(n+s,0,N)}
+  segura()},{passive:false});
+addEventListener('scroll',()=>{const y=rola(),a=yRoda,t=performance.now();yRoda=y;if(!guia()||t-tRoda>300)return;
+  if(parada===null){if(rumo>0&&a<-2&&y>0&&a<y)parada=0;else if(rumo<0&&a>pouso(N)+2&&y<pouso(N))parada=N;else return;fora=false;andou=true;tPasso=t;folego=800}
+  segura()},{passive:true});
+// No teclado, as teclas de rolar também andam uma decoração
+addEventListener('keydown',e=>{const s={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1,' ':e.shiftKey?-1:1}[e.key],y=rola();
+  if(!s||!guia()||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||y<-2||y>INI[N]+20||e.target.closest?.('dialog,#mapa,input,select,textarea'+(e.key===' '?',button,a':'')))return;
+  const n=Math.round(alvoP(y));if(n===0&&s<0||n===N&&s>0)return;e.preventDefault();if(e.timeStamp-tPasso<(e.repeat?380:120))return;tPasso=e.timeStamp;parada=lim(n+s,0,N);segura()});
+const forca=d=>{if(d<=0||!corpo.classList.contains('preso')||rola()<INI[N]-2)return;impulso=lim(impulso+Math.min(d,240)/1000);$('segue').classList.add('pulsa')};
 let dedo=0;addEventListener('wheel',e=>forca(e.deltaY*(e.deltaMode?30:1)),{passive:true});addEventListener('touchstart',e=>dedo=e.touches[0].clientY,{passive:true});addEventListener('touchmove',e=>{const y=e.touches[0].clientY;forca((dedo-y)*2.5);dedo=y},{passive:true});
 addEventListener('keydown',e=>['ArrowDown','PageDown','End',' '].includes(e.key)&&forca(240));$('segue').addEventListener('animationend',()=>$('segue').classList.remove('pulsa'));
 function libera(){visto=true;corpo.classList.remove('preso');if(cena)estado()}
@@ -224,7 +267,7 @@ function tema(d){raiz.classList.toggle('dark',d);desenha()}$('tema').onclick=()=
 // Neve: dois azulejos que o navegador desliza sozinho, sem redesenhar a árvore
 document.querySelectorAll('.neve').forEach((n,k)=>{const o=quadro(600,420),g=o.getContext('2d');g.fillStyle='#fff';for(let i=0;i<(k?13:22);i++){g.globalAlpha=.5+rnd()*.5;g.beginPath();g.arc(8+rnd()*584,8+rnd()*404,k?1.8+rnd()*1.6:.8+rnd(),0,7);g.fill()}n.style.backgroundImage=`url(${o.toDataURL()})`});
 
-let yAntes=0,tAntes=0;addEventListener('scroll',e=>{const v=(scrollY-yAntes)/Math.max(8,e.timeStamp-tAntes);yAntes=scrollY;tAntes=e.timeStamp;if(v>3)impulso=Math.max(impulso,lim((v-3)/10,0,.6));foco&&acende(null);pede();estado()},{passive:true});
+let yAntes=0,tAntes=0;addEventListener('scroll',e=>{const v=(scrollY-yAntes)/Math.max(8,e.timeStamp-tAntes);yAntes=scrollY;tAntes=e.timeStamp;if(v>3&&calmo.matches)impulso=Math.max(impulso,lim((v-3)/10,0,.6));foco&&acende(null);pede();estado()},{passive:true});
 let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{livro.refaz();if(lista())return;if(innerWidth===lw&&innerWidth<768&&Math.abs(innerHeight-lh)<130)return;const y=rola(),p=alvoP(y),dentro=y>=0&&y<=TOTAL;lw=innerWidth;lh=innerHeight;medir();if(dentro){const i=Math.min(Math.floor(p),N-1);scrollTo(0,topo()+(p>=N?Math.max(INI[N]+8,Math.min(y,TOTAL)):p?mix(sai(i),INI[i+1],p-i):Math.min(y,FOLGA)));pos=p;perna=pernaDe();brilho=luzDe(p);desenha()}});
 idioma(ler('wyll-lang')==='en'?'en':'pt');
 document.fonts?.ready.then(()=>lista()||medir());ENFEITES.pronto.then(()=>{icones();lista()||medir()});
