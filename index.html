@@ -24,27 +24,11 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <!-- Análise de visitas (Google Analytics e Microsoft Clarity). -->
+    <script src="medicao.js?v=20261222-5"></script>
+    <!-- Quem volta pela seta de uma página própria reaparece onde estava, sem ver o topo piscar antes. -->
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        // Page views are sent by the CMS navigation tracker, including each project hash.
-        // Also disable Enhanced Measurement's browser-history page views in the GA panel.
-        gtag('config', 'G-CJ2NC0T4LF', { send_page_view: false });
-        window.loadAnalytics = function () {
-            if (window.analyticsLoaded) return;
-            window.analyticsLoaded = true;
-            const ga = document.createElement('script');
-            ga.async = true;
-            ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-CJ2NC0T4LF';
-            document.head.appendChild(ga);
-            (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "yvkoj5k2bx");
-        };
-        window.loadAnalytics();
+        const CHEGADA = (() => { try { const c = sessionStorage.getItem('wyll-chegada'); sessionStorage.removeItem('wyll-chegada'); return c; } catch { return null; } })();
+        if (CHEGADA === 'lugar') document.documentElement.classList.add('voltando');
     </script>
 
     <!-- Preferência aplicada antes da primeira pintura. Sem escolha salva, abre no modo claro. -->
@@ -421,34 +405,18 @@
         /* A citação preserva sua tipografia e itálico originais. */
         #quote-banner blockquote { font-family: 'Fondamento', serif; }
         #quote-banner figcaption { font-family: 'Satoshi', sans-serif; }
-        /* Aspas gigantes atrás de toda a citação (Frank Chimero): par
-           desalinhado e girado, como profundidade de fundo, em vez de um selo
-           pequeno colado no início do texto. */
-        #quote-banner figure {
-            position: relative;
-            overflow: hidden;
-            padding-top: 2.5rem;
-            padding-bottom: 2.5rem;
-        }
-        #quote-banner figure::before {
-            content: '\201C\201D';
+        /* Aspa grande que abre a citação (Frank Chimero), acima da primeira palavra. */
+        #quote-banner figure { position: relative; padding-block: 7rem 2.5rem; }
+        #quote-banner blockquote::before {
+            content: '\201C';
             position: absolute;
-            top: .1em;
-            right: 1%;
-            font-family: Georgia, 'Times New Roman', serif;
-            font-style: normal;
-            font-weight: 700;
-            font-size: clamp(6rem, 13vw, 10rem);
-            line-height: 1;
-            letter-spacing: -0.04em;
-            transform: rotate(-4deg);
-            transform-origin: top right;
-            color: rgba(73, 160, 70, .22);
+            left: -.05em;
+            top: -.53em;
+            font: 700 11.25rem/1 Georgia, 'Times New Roman', serif;
+            color: rgba(73, 160, 70, .26);
             pointer-events: none;
-            user-select: none;
-            white-space: nowrap;
         }
-        html.dark #quote-banner figure::before { color: rgba(133, 191, 124, .2); }
+        html.dark #quote-banner blockquote::before { color: rgba(133, 191, 124, .26); }
         #quote-banner blockquote, #quote-banner figcaption { position: relative; z-index: 1; }
         [data-i18n="marquee"] { text-transform: lowercase; }
         body .text-accent { color: var(--accent-text); }
@@ -723,9 +691,9 @@
         }
         @media (max-height: 520px) { .lb-thumbs { display: none; } }
 
-        .footer-analytics-note summary { cursor: pointer; list-style: none; text-underline-offset: 3px; text-decoration: underline; text-decoration-color: currentColor; }
-        .footer-analytics-note summary::-webkit-details-marker { display: none; }
-        .footer-analytics-note summary:hover { color: var(--accent-text); }
+        .footer-analytics-note { text-underline-offset: 3px; text-decoration: underline; }
+        footer .footer-analytics-note:hover { color: var(--accent-text) !important; }
+        .voltando main { visibility: hidden; }
 
         /* Sistema único de "papel": todo elemento elevado — botão, tag, card de
            info, moldura de projeto — usa a mesma lógica do logo "WB" no canto
@@ -756,9 +724,10 @@
             box-shadow: 3px 3px 0 var(--paper-shadow);
         }
 
-        /* Fica só para leitores de tela: usado no e-mail de contato pra
-           explicar o comportamento (copia no PC, abre o app no celular)
-           sem precisar de um parágrafo visível ocupando espaço no card. */
+        /* Largura fixa: o botão não muda de tamanho entre "Copiar" e "Copiado". */
+        #contact-copy { min-width: 7.75rem; }
+        @media (pointer: coarse) { #contact-copy { display: none; } }
+        /* Só para leitores de tela. */
         .visually-hidden {
             position: absolute !important;
             width: 1px; height: 1px;
@@ -944,7 +913,7 @@
         }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261222-2">
+    <link rel="stylesheet" href="site.css?v=20261222-5">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1036,16 +1005,27 @@
         <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite/80 dark:bg-pureblack/80 backdrop-blur-xl transition-all duration-300">
             <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-20">
 
-                <button
-                    type="button"
-                    onclick="switchView('portfolio')"
-                    aria-label="Voltar ao início do portfólio de Wyll Brito"
-                    data-i18n-aria="home-label"
-                    class="flex items-center gap-2 px-2 py-2 rounded-xl text-neutral-700 dark:text-neutral-300 hover:text-accent dark:hover:text-accent transition-all group/back nav-glow"
-                >
-                    <svg aria-hidden="true" class="seta seta-esq" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></svg>
-                    <span aria-hidden="true" class="wordmark-abbreviation text-2xl tracking-tight">WB</span>
-                </button>
+                <!-- A seta volta para onde a pessoa estava; o WB vai para o início. -->
+                <div class="flex items-center -ml-3">
+                    <button
+                        type="button"
+                        onclick="voltarAoLugar()"
+                        aria-label="Voltar para onde você estava"
+                        data-i18n-aria="back-label"
+                        class="flex items-center justify-center w-11 h-11 rounded-xl text-neutral-700 dark:text-neutral-300 hover:text-accent dark:hover:text-accent transition-all nav-glow"
+                    >
+                        <svg aria-hidden="true" class="seta seta-esq" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></svg>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="switchView('portfolio')"
+                        aria-label="Voltar ao início do portfólio de Wyll Brito"
+                        data-i18n-aria="home-label"
+                        class="wordmark-abbreviation text-2xl tracking-tight px-2 py-2"
+                    >
+                        WB
+                    </button>
+                </div>
 
                 <div id="project-nav-links" class="hidden md:flex items-center gap-10">
                     <a
@@ -1404,19 +1384,26 @@
 
                         <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-medium mb-10"></p>
 
-                        <a
-                            href="mailto:wyllbrito@outlook.com"
-                            id="contact-email-link"
-                            onclick="handleContactEmailClick(event)"
-                            aria-describedby="contact-email-hint"
-                            class="paper-btn paper-btn-primary inline-flex items-center gap-3 text-white px-8 py-4 rounded-xl font-bold text-base md:text-lg"
-                        >
-                            <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-                            wyllbrito@<wbr>outlook.com
-                        </a>
-                        <span id="contact-email-hint" data-i18n="contact-email-hint" class="visually-hidden"></span>
-
-                        <p id="contact-feedback" role="status" aria-live="polite" class="mt-4 text-sm font-semibold text-accent empty:hidden"></p>
+                        <div class="flex flex-wrap items-stretch gap-4">
+                            <a
+                                href="mailto:wyllbrito@outlook.com"
+                                id="contact-email-link"
+                                class="paper-btn paper-btn-primary inline-flex items-center gap-3 text-white px-8 py-4 rounded-xl font-bold text-base md:text-lg"
+                            >
+                                <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                                wyllbrito@<wbr>outlook.com
+                            </a>
+                            <!-- Só no computador: saída para quem não tem um programa de e-mail configurado. -->
+                            <button
+                                type="button"
+                                id="contact-copy"
+                                onclick="copiarEmail(this)"
+                                aria-label="Copiar e-mail"
+                                data-i18n-aria="contact-copy-label"
+                                class="paper-btn rounded-xl px-6 text-accent text-sm font-bold"
+                            ><span data-i18n="contact-copy">Copiar</span></button>
+                        </div>
+                        <span id="contact-feedback" role="status" class="visually-hidden"></span>
                     </div>
                 </div>
             </section>
@@ -1435,14 +1422,9 @@
                 Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.
             </p>
 
-            <details class="footer-analytics-note mt-4 max-w-md text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                <summary data-i18n="footer-analytics-summary">
-                    Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais
-                </summary>
-                <p data-i18n="footer-analytics-detail" class="mt-2">
-                    O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade.
-                </p>
-            </details>
+            <button type="button" data-medicao data-i18n="footer-analytics-summary" class="footer-analytics-note mt-1 min-h-[44px] max-w-md text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais
+            </button>
         </div>
     </footer>
 
@@ -1484,8 +1466,9 @@
                 "about-label": "Sobre mim",
 
                 "contact-label": "Contato",
-                "contact-email-hint": "No computador, clique para copiar. No celular, abre direto no seu app de e-mail.",
-                "contact-copied": "Copiado! Já pode colar (Ctrl+V) onde quiser. 🙂",
+                "contact-copy": "Copiar",
+                "contact-copy-label": "Copiar e-mail",
+                "contact-copied": "Copiado",
 
 
                 "footer-rights": "© 2026 Wyllams Brito. Todos os direitos reservados.",
@@ -1514,6 +1497,7 @@
 
                 "marquee": "⛤ human-centered designer",
 
+                "back-label": "Voltar para onde você estava",
                 "home-label": "Voltar ao início do portfólio de Wyll Brito",
                 "language-label": "Selecionar idioma",
                 "theme-label": "Alternar tema",
@@ -1534,8 +1518,7 @@
                 "viewer-scroll-hint": "Arraste para visualizar",
                 "demo-label": "demonstração em vídeo",
                 "all-projects": "Todos os projetos",
-                "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais",
-                "footer-analytics-detail": "O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade."
+                "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais"
             },
 
             en: {
@@ -1563,8 +1546,9 @@
                 "about-label": "About me",
 
                 "contact-label": "Contact",
-                "contact-email-hint": "On desktop, click to copy. On mobile, it opens directly in your mail app.",
-                "contact-copied": "Copied! You can paste it (Ctrl+V) anywhere now. 🙂",
+                "contact-copy": "Copy",
+                "contact-copy-label": "Copy email",
+                "contact-copied": "Copied",
 
 
                 "footer-rights": "© 2026 Wyllams Brito. All rights reserved.",
@@ -1593,6 +1577,7 @@
 
                 "marquee": "⛤ human-centered designer",
 
+                "back-label": "Back to where you were",
                 "home-label": "Return to the beginning of Wyll Brito’s portfolio",
                 "language-label": "Select language",
                 "theme-label": "Toggle theme",
@@ -1613,8 +1598,7 @@
                 "viewer-scroll-hint": "Drag to view",
                 "demo-label": "video demo",
                 "all-projects": "All projects",
-                "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more",
-                "footer-analytics-detail": "Google Analytics and Microsoft Clarity help me understand how this portfolio is navigated, using aggregated data (no commercial use) only to identify usability improvements."
+                "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more"
             }
         };
 
@@ -1627,28 +1611,23 @@
             return 'pt';
         })();
 
-        // No celular (ponteiro "grosso" = toque), deixa o link mailto: abrir
-        // normalmente o app de e-mail. No computador (ponteiro fino = mouse),
-        // a maioria não tem um cliente de e-mail configurado, então em vez de
-        // navegar para um mailto: que não leva a nada, copia o endereço pro
-        // clipboard e avisa que já pode colar.
-        function handleContactEmailClick(event) {
-            const email = 'wyllbrito@outlook.com';
-            const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-            if (isTouch) return;
-
-            event.preventDefault();
-            const feedback = document.getElementById('contact-feedback');
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(email).then(() => {
-                    if (feedback) feedback.textContent = translations[currentLang]['contact-copied'];
-                }).catch(() => {
-                    window.location.href = `mailto:${email}`;
-                });
-            } else {
-                window.location.href = `mailto:${email}`;
+        // Copia o endereço e responde no próprio botão, por dois segundos.
+        let copiaTimer;
+        async function copiarEmail(botao) {
+            const email = 'wyllbrito@outlook.com', rotulo = botao.firstElementChild, aviso = document.getElementById('contact-feedback');
+            try {
+                await navigator.clipboard.writeText(email);
+            } catch {
+                // Sem permissão para copiar: deixa o endereço selecionado, pronto para o Ctrl+C.
+                getSelection().selectAllChildren(document.getElementById('contact-email-link'));
+                return;
             }
+            clearTimeout(copiaTimer);
+            rotulo.textContent = aviso.textContent = translations[currentLang]['contact-copied'];
+            copiaTimer = setTimeout(() => {
+                rotulo.textContent = translations[currentLang]['contact-copy'];
+                aviso.textContent = '';
+            }, 2000);
         }
 
         // Atualiza todos os textos e sincroniza os seletores de idioma.
@@ -1759,6 +1738,7 @@
             const portfolio = document.getElementById('view-portfolio');
             if (portfolio.classList.contains('hidden')) switchView('portfolio');
             requestAnimationFrame(() => {
+                pararDeFixar();
                 document.getElementById(id)?.scrollIntoView({ behavior: motionBehavior() });
             });
         }
@@ -1791,26 +1771,65 @@
             }
 
             // Lógica do cabeçalho
+            const vinhaDeProjeto = document.getElementById('main-header').classList.contains('hidden');
             const portfolioVisible = view === 'portfolio';
             document.getElementById('main-header').classList.toggle('hidden', !portfolioVisible);
             document.getElementById('project-header').classList.toggle('hidden', portfolioVisible);
 
             // IntersectionObserver reveals each block only when it reaches the viewport.
 
-            window.scrollTo({
-                top: 0,
-                behavior: motionBehavior()
-            });
+            if (vinhaDeProjeto) irPara(0);
+            else window.scrollTo({ top: 0, behavior: motionBehavior() });
+        }
+
+        // Vai direto a uma altura e fica nela por um instante: sem isso, o resto de uma rolagem
+        // ainda em curso (ou imagens que chegam depois) desloca a página. Quem rola assume o controle.
+        let pararDeFixar = () => {};
+        function irPara(altura, duracao = 600) {
+            pararDeFixar();
+            const fim = performance.now() + duracao, gestos = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+            let ativo = true;
+            const parar = pararDeFixar = () => { ativo = false; gestos.forEach(g => window.removeEventListener(g, parar)); };
+            gestos.forEach(g => window.addEventListener(g, parar, { passive: true }));
+            (function fixa() {
+                if (!ativo) return;
+                if (Math.abs(scrollY - altura) > 1) window.scrollTo({ top: altura, behavior: 'instant' });
+                performance.now() < fim ? requestAnimationFrame(fixa) : parar();
+            })();
+        }
+
+        // Guarda em que altura da página inicial a pessoa estava, para a seta dos projetos devolvê-la ali.
+        const noPortfolio = () => !document.getElementById('view-portfolio').classList.contains('hidden') && !/^#\/(?!portfolio$)./.test(location.hash);
+        const lugarSalvo = () => { try { return +sessionStorage.getItem('wyll-lugar') || 0; } catch { return 0; } };
+        window.addEventListener('scroll', () => {
+            if (!noPortfolio() || document.documentElement.classList.contains('voltando')) return;
+            try { sessionStorage.setItem('wyll-lugar', Math.round(scrollY)); } catch {}
+        }, { passive: true });
+        function voltarAoLugar() {
+            const lugar = lugarSalvo();
+            switchView('portfolio');
+            irPara(lugar);
+        }
+        if (CHEGADA === 'lugar') {
+            const lugar = lugarSalvo();
+            const mostra = () => {
+                if (!document.documentElement.classList.contains('voltando')) return;
+                irPara(lugar, 1500);
+                requestAnimationFrame(() => document.documentElement.classList.remove('voltando'));
+            };
+            document.addEventListener('projetos:prontos', () => requestAnimationFrame(mostra), { once: true });
+            setTimeout(mostra, 1500);
         }
 
         // 2. Roteador: Lê a URL (o #) e abre o projeto certo
-        function handleHashChange() {
+        function handleHashChange(evento) {
             // Project slugs and legacy URLs are resolved exclusively by paginas.js.
             const raw = window.location.hash.replace(/^#\/?/, '');
             let route;
             try { route = decodeURIComponent(raw); } catch { return; }
             if (!route) {
-                switchView('portfolio');
+                // O "voltar" do navegador faz o mesmo que a seta; ao abrir o site, começa do topo.
+                if (evento) voltarAoLugar(); else switchView('portfolio');
                 return;
             }
             if (route === 'portfolio') {
@@ -1959,21 +1978,19 @@
         })();
     </script>
     <script>
-        // Giro de moeda no WB ao clicar, suave e uma única vez por clique.
+        // O WB sempre leva ao início e sempre gira como moeda, também quando a pessoa chega de um projeto.
         (() => {
-            document.querySelectorAll('.wordmark-abbreviation').forEach(wb => {
-                wb.addEventListener('click', e => {
-                    // Dentro das páginas de projeto, o WB fica dentro do botão de
-                    // "voltar": sem isto, a navegação troca de tela na hora e
-                    // corta o giro antes de ele aparecer. Clicar no WB em si só
-                    // gira (a seta ao lado continua voltando ao portfólio).
-                    e.stopPropagation();
-                    wb.classList.remove('is-flipping');
-                    void wb.offsetWidth; // reinicia a animação mesmo em cliques seguidos
-                    wb.classList.add('is-flipping');
-                });
+            const marcas = document.querySelectorAll('.wordmark-abbreviation');
+            const girar = () => marcas.forEach(wb => {
+                wb.classList.remove('is-flipping');
+                void wb.offsetWidth; // reinicia a animação mesmo em cliques seguidos
+                wb.classList.add('is-flipping');
+            });
+            marcas.forEach(wb => {
+                wb.addEventListener('click', girar);
                 wb.addEventListener('animationend', () => wb.classList.remove('is-flipping'));
             });
+            if (CHEGADA === 'inicio') girar();
         })();
     </script>
     <script id="cms-navigation-analytics">

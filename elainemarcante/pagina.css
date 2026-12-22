@@ -19,7 +19,7 @@ button:disabled{cursor:default}
 #site,#site-baixo,#rodape{font-family:Satoshi,system-ui,sans-serif;color:var(--tinta)}
 #site{position:fixed;inset:0 0 auto;z-index:6;background:var(--barra);border-bottom:1px solid var(--fio);transition:translate .45s cubic-bezier(.4,0,.2,1),visibility .45s}
 #site>div{max-width:1280px;height:var(--alto);margin:auto;padding:0 48px;display:flex;align-items:center;justify-content:space-between}
-.wb>.ico{color:var(--volta);width:20px;height:20px}.wb{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;color:inherit;text-decoration:none}
+.marca{display:flex;margin-left:-12px}.marca a{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 8px;text-decoration:none;color:var(--volta)}.seta-volta .ico{width:20px;height:20px}
 .wb b{font:700 24px/1 Fondamento,serif;letter-spacing:-.025em;color:#49a046;text-shadow:2px 2px 0 #000;transition:rotate .2s}
 .wb.gira b{animation:moeda 1.4s cubic-bezier(.65,0,.35,1)}@keyframes moeda{from{transform:perspective(400px) rotateY(0)}to{transform:perspective(400px) rotateY(360deg)}}
 .elos a{display:grid;place-items:center;min-height:44px;padding:0 8px;color:inherit;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.1em}
@@ -29,7 +29,7 @@ button:disabled{cursor:default}
 #tema svg{transition:rotate .4s}.dark #tema svg{rotate:180deg}
 #site-baixo{display:none}
 #rodape{padding:44px var(--margem) 40px;text-align:center;font-size:12px;line-height:1.4;color:var(--nota);border-top:1px solid var(--fio)}#rodape p{max-width:672px;margin-inline:auto}
-#rodape details{max-width:448px;margin:16px auto 0;font-size:11px;line-height:1.6}#rodape summary{cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}#rodape summary::-webkit-details-marker{display:none}#rodape summary:hover{color:var(--acento)}#rodape details p{margin-top:8px}
+#rodape [data-medicao]{margin-top:4px;padding:0;border:0;border-radius:4px;font:400 11px/1.6 Satoshi,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}#rodape [data-medicao]:hover{color:var(--acento)}
 :is(#abertura,#rodape){--quadro:rgb(65 72 60/.072);background:linear-gradient(var(--quadro) 1px,transparent 1px) 0 -1px/28px 28px,linear-gradient(90deg,var(--quadro) 1px,transparent 1px) -1px 0/28px 28px,var(--folha)}.dark :is(#abertura,#rodape){--quadro:rgb(224 239 228/.06)}
 #volta{display:inline-flex;align-items:center;gap:10px;padding:0 20px 0 16px;font:700 12px/1 Satoshi,system-ui,sans-serif;letter-spacing:.08em;border:1.5px solid var(--fio);border-radius:12px;background:var(--cartolina);color:var(--acento);box-shadow:3px 3px 0 #2f6b2a;margin-bottom:28px;transition:translate .15s,box-shadow .15s}#volta:hover{translate:-1px -1px;box-shadow:4px 4px 0 #2f6b2a}#volta:active{translate:2px 2px;box-shadow:1px 1px 0 #2f6b2a}
 .credito{margin-top:10px;font-size:11px}
@@ -53,7 +53,7 @@ body:not(.dentro) #partes{translate:0 -80px;visibility:hidden}
 .dentro #site{translate:0 -101%;visibility:hidden}
 
 /* A árvore */
-#trilho{background:#1c0106}#palco{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#4a0610}#sonda{position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden}
+#trilho{background:#1c0106}#palco{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#26020a}#sonda{position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden}
 .preso :is(#ebook,#avaliacao,#rodape){display:none}
 #segue{position:absolute;left:0;right:0;bottom:22px;z-index:1;width:max-content;min-width:252px;margin:auto;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--creme);background:rgb(61 2 7/.82);border-color:var(--luz);overflow:hidden;opacity:0;visibility:hidden;translate:0 10px;transition:opacity .4s,translate .4s,visibility .4s}
 /* A luz enche o botão da esquerda para a direita; o texto troca de cor junto, para continuar legível */

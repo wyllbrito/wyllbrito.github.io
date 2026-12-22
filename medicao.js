@@ -1,0 +1,110 @@
+// Análise de visitas (Google Analytics e Microsoft Clarity) e a escolha de quem visita.
+// Usado pela página inicial e pela página da Elaine. Quem rejeita não carrega nenhum dos dois.
+(() => {
+  const GA = 'G-CJ2NC0T4LF', CLARITY = 'yvkoj5k2bx', CHAVE = 'wyll-analytics';
+  const guardar = v => { try { localStorage.setItem(CHAVE, v); } catch {} };
+  let recusado = false, carregado = false;
+  try { recusado = localStorage.getItem(CHAVE) === 'nao'; } catch {}
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { if (!recusado) window.dataLayer.push(arguments); };
+
+  function ligar() {
+    recusado = false;
+    window['ga-disable-' + GA] = false;
+    if (carregado) { window.clarity?.('start'); return; }
+    carregado = true;
+    gtag('js', new Date());
+    // As visitas são enviadas pela própria navegação do site, projeto por projeto.
+    gtag('config', GA, { send_page_view: false });
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    for (const src of ['https://www.googletagmanager.com/gtag/js?id=' + GA, 'https://www.clarity.ms/tag/' + CLARITY]) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = src;
+      document.head.appendChild(s);
+    }
+  }
+  // Para na hora, apaga os cookies que os dois criaram e não carrega mais nas próximas visitas.
+  function desligar() {
+    recusado = true;
+    window['ga-disable-' + GA] = true;
+    try { window.clarity?.('stop'); } catch {}
+    for (const c of document.cookie.split(';')) {
+      const nome = c.split('=')[0].trim();
+      if (/^(_ga|_gid|_gat|_clck|_clsk)/.test(nome)) for (const d of ['', '; domain=' + location.hostname]) document.cookie = nome + '=; max-age=0; path=/' + d;
+    }
+  }
+  if (!recusado) ligar();
+
+  // ---------- Card ----------
+  const TEXTO = {
+    pt: { titulo: 'Dados anônimos de uso', texto: ['Analytics são ferramentas que mostram como um site é usado: quais páginas são abertas, onde as pessoas clicam e até onde rolam.', 'Uso o Google Analytics e o Microsoft Clarity só para melhorar a usabilidade do portfólio, sem fins comerciais. Não vejo seu nome, seu e-mail nem quem você é.'], ok: 'OK', nao: 'Rejeitar', foi: 'Analytics desligado', foiTexto: ['Nada mais é medido neste navegador, nem nas próximas visitas.'], fechar: 'Fechar', liga: 'Reativar' },
+    en: { titulo: 'Anonymous usage data', texto: ['Analytics are tools that show how a website is used: which pages are opened, where people click and how far they scroll.', 'I use Google Analytics and Microsoft Clarity only to improve the usability of this portfolio, with no commercial purpose. I can’t see your name, your email or who you are.'], ok: 'OK', nao: 'Reject', foi: 'Analytics turned off', foiTexto: ['Nothing else is measured in this browser, including on your next visits.'], fechar: 'Close', liga: 'Reactivate' }
+  };
+  const ESTILO = `
+    .medicao { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 24px; max-width: 400px; margin: auto; padding: 18px 20px 20px; border: 1.5px solid #d3cec1; border-radius: 16px; background: #fbf7ee; color: #525252; box-shadow: 4px 4px 0 #2b2b28; font: 13px/1.5 Satoshi, system-ui, sans-serif; text-align: left; }
+    .medicao[hidden] { display: none; }
+    .medicao h2 { margin: 0 0 6px; font: 700 15px/1.3 Satoshi, system-ui, sans-serif; letter-spacing: 0; color: #171717; }
+    .medicao p { margin: 0; text-wrap: pretty; }
+    .medicao p + p { margin-top: 8px; }
+    .medicao-acoes { display: flex; gap: 12px; margin-top: 16px; }
+    /* Os mesmos botões de papel do site: verde para a ação principal, cartolina para a outra. */
+    .medicao button { --sombra: #2f6b2a; flex: 1; min-height: 44px; padding: 0 16px; border: 1.5px solid rgb(36 38 34 / .22); border-radius: 12px; background: #fbf7ee; color: #306e2d; font: 700 12px/1 Satoshi, system-ui, sans-serif; letter-spacing: .08em; box-shadow: 3px 3px 0 var(--sombra); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+    .medicao .principal { --sombra: #245420; border-color: #3a8038; background: #3b8638 var(--grain-bg, none) fixed; background-blend-mode: multiply; color: #fff; }
+    .medicao button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--sombra); }
+    .medicao button:active { transform: translate(1.5px, 1.5px); box-shadow: 1.5px 1.5px 0 var(--sombra); }
+    .medicao button:focus-visible { outline: 3px solid #49a046; outline-offset: 3px; }
+    .dark .medicao { border-color: #41443e; background: #18160f; color: #b9bab3; box-shadow: 4px 4px 0 #2f6b2a; }
+    .dark .medicao h2 { color: #f4f1ea; }
+    .dark .medicao button { --sombra: #3a7a35; border-color: rgb(240 237 229 / .2); background: #201d16; color: #85bf7c; }
+    .dark .medicao .principal { --sombra: #1f4a1c; border-color: #2e6c2c; background: #3b8638 var(--grain-bg, none) fixed; background-blend-mode: multiply; color: #fff; }
+    @media (max-width: 767px) { .medicao { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); } }
+    @media (prefers-reduced-motion: no-preference) { .medicao { animation: medicao .3s cubic-bezier(.2, .8, .3, 1); } @keyframes medicao { from { opacity: 0; transform: translateY(14px); } } }`;
+  let card, origem;
+
+  function pintar() {
+    const t = TEXTO[document.documentElement.lang === 'en' ? 'en' : 'pt'];
+    card.innerHTML = '<h2 id="medicao-titulo"></h2><div class="medicao-texto" role="status"></div><div class="medicao-acoes"><button type="button" data-faz="fecha"></button><button type="button"></button></div>';
+    const [fica, muda] = card.querySelectorAll('button');
+    card.querySelector('h2').textContent = recusado ? t.foi : t.titulo;
+    card.querySelector('.medicao-texto').append(...(recusado ? t.foiTexto : t.texto).map(x => Object.assign(document.createElement('p'), { textContent: x })));
+    (recusado ? muda : fica).className = 'principal';
+    fica.textContent = recusado ? t.fechar : t.ok;
+    muda.textContent = recusado ? t.liga : t.nao;
+    muda.dataset.faz = recusado ? 'liga' : 'rejeita';
+    fica.focus({ preventScroll: true });
+  }
+  function fechar() {
+    if (!card || card.hidden) return;
+    card.hidden = true;
+    origem?.focus({ preventScroll: true });
+  }
+  function abrir(gatilho) {
+    if (!card) {
+      const estilo = document.createElement('style');
+      estilo.textContent = ESTILO;
+      card = document.createElement('section');
+      card.className = 'medicao';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-labelledby', 'medicao-titulo');
+      card.addEventListener('click', e => {
+        const faz = e.target.closest('button')?.dataset.faz;
+        if (faz === 'fecha') { if (!recusado) guardar('sim'); fechar(); }
+        if (faz === 'rejeita') { guardar('nao'); desligar(); pintar(); }
+        if (faz === 'liga') { guardar('sim'); ligar(); pintar(); }
+      });
+      document.head.append(estilo);
+      document.body.append(card);
+    }
+    origem = gatilho;
+    card.hidden = false;
+    pintar();
+  }
+  document.addEventListener('click', e => {
+    const gatilho = e.target.closest?.('[data-medicao]');
+    if (gatilho) card && !card.hidden ? fechar() : abrir(gatilho);
+    else if (card && !card.hidden && !e.composedPath().includes(card)) fechar();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+})();

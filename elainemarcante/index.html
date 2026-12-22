@@ -18,13 +18,10 @@
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Mesma análise de visitas do restante do site -->
+<script src="../medicao.js?v=20261222-5"></script>
 <script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
-gtag('js',new Date());gtag('config','G-CJ2NC0T4LF',{send_page_view:false});
 gtag('event','page_view',{send_to:'G-CJ2NC0T4LF',page_location:location.href,page_title:document.title,page_referrer:document.referrer});
-(function(d){var g=d.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-CJ2NC0T4LF';d.head.appendChild(g)})(document);
-(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script','yvkoj5k2bx');
-clarity('set','page_type','project');clarity('set','project_slug','elainemarcante');clarity('set','project_title','Elaine Marcante');clarity('event','project_view');
+for(const c of [['set','page_type','project'],['set','project_slug','elainemarcante'],['set','project_title','Elaine Marcante'],['event','project_view']])window.clarity?.(...c);
 </script>
 <!-- Tema salvo aplicado antes da primeira pintura -->
 <script>
@@ -38,19 +35,19 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Poppins:ital,wght@0,400;0,600;1,700&display=swap">
-<link rel="stylesheet" href="pagina.css?v=20261222-3">
+<link rel="stylesheet" href="pagina.css?v=20261222-4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seta" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></symbol></svg>
 <header id="site"><div>
-  <a class="wb" href="../" aria-label="Voltar ao portfólio de Wyll Brito" data-en-label="Back to Wyll Brito's portfolio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg><b aria-hidden="true">WB</b></a>
+  <div class="marca"><a class="seta-volta" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a class="wb" href="../" data-volta="inicio" aria-label="Voltar ao início do portfólio de Wyll Brito" data-en-label="Return to the beginning of Wyll Brito’s portfolio"><b aria-hidden="true">WB</b></a></div>
   <nav class="elos" aria-label="Portfólio" data-en-label="Portfolio"><a href="../#work" data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
   <div class="ajustes"><select id="idioma" aria-label="Selecionar idioma" data-en-label="Select language"><option value="pt">PT</option><option value="en">EN</option></select>
   <button id="tema" type="button" aria-label="Alternar tema" data-en-label="Toggle theme"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></button></div>
 </div></header>
 <nav id="site-baixo" class="elos" aria-label="Navegação principal" data-en-label="Main navigation"><a href="../#work" data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
 
-<nav id="partes" aria-label="Partes do projeto" data-en-label="Project sections"><a class="sai" href="../" aria-label="Voltar ao portfólio de Wyll Brito" data-en-label="Back to Wyll Brito's portfolio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a href="#marca" data-en="Tree">Árvore</a><a href="#ebook">E-book</a><a href="#avaliacao" data-en="Review">Avaliação</a></nav>
+<nav id="partes" aria-label="Partes do projeto" data-en-label="Project sections"><a class="sai" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a href="#marca" data-en="Tree">Árvore</a><a href="#ebook">E-book</a><a href="#avaliacao" data-en="Review">Avaliação</a></nav>
 
 <main>
 <section id="abertura"><div>
@@ -140,7 +137,7 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
 <footer id="rodape"><button id="volta" type="button"><svg class="ico cima" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg><span data-en="Back to top">De volta ao topo</span></button>
 <p data-en="© 2026 Wyllams Brito. All rights reserved.">© 2026 Wyllams Brito. Todos os direitos reservados.</p>
 <p class="credito" data-en="Carefully coded together with Figma Make, carefully conceived by me.">Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.</p>
-<details><summary data-en="I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more">Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais</summary><p data-en="Google Analytics and Microsoft Clarity help me understand how this portfolio is navigated, using aggregated data (no commercial use) only to identify usability improvements.">O Google Analytics e o Microsoft Clarity me ajudam a entender como o portfólio é navegado, com dados agregados (sem fins comerciais) usados apenas para identificar melhorias de usabilidade.</p></details></footer>
+<button type="button" data-medicao data-en="I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more">Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais</button></footer>
 
 <dialog id="album" aria-labelledby="pt">
 <header><p><b id="pt"></b><span id="pn" aria-live="polite"></span></p><button id="fecha" type="button" data-en="Close">Fechar</button></header>
@@ -148,6 +145,6 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
 <div id="tira" role="group" aria-label="Todos os slides" data-en-label="All slides"></div></dialog>
 <script src="traco.js"></script>
 <script src="enfeites.js"></script>
-<script src="arvore.js?v=20261222-3"></script>
+<script src="arvore.js?v=20261222-4"></script>
 </body>
 </html>

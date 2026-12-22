@@ -17,7 +17,7 @@ const LUGAR=[,[1,1120],[1,900],[2,1138],[3,886],[4,985],[4,1146],[5,1042],[6,938
 const E=art.slice(1,N).map((a,i)=>({p:i+1,j:ponto(...LUGAR[i+1]),n:a.dataset.e,r:RAIO,larga:ENFEITES.largo(a.dataset.e)}));for(const e of E)e.f=1,e.i=e.larga?.62:1;
 const M=[[0,1010,'bolaV'],[0,1190,'bolaB'],[1,1015,'bolaF'],[1,836,'bolaB'],[1,1195,'bolaV'],[2,965,'bolaB'],[2,1050,'bolaV'],[3,1182,'bolaF'],[3,1060,'floco'],[3,985,'bolaV'],[4,935,'bolaB'],[4,1020,'bolaF'],[4,1160,'floco'],[5,1140,'bolaV'],[5,1050,'bolaB'],[6,926,'bolaF'],[6,1026,'bolaV'],[7,1056,'bolaB']].map(([s,x,n])=>({j:ponto(s,x),n,r:n==='floco'?12:10.5})).filter(m=>E.every(e=>{const r=e.r*e.i;return Math.hypot((T[m.j][0]-T[e.j][0])/(e.larga?1.7:1),T[m.j][1]+1.5*m.r-T[e.j][1]-1.5*r)>r+m.r*.8}));
 for(const m of M)m.p=E.reduce((a,e)=>Math.abs(e.j-m.j)<Math.abs(a.j-m.j)?e:a).p;
-const P=art.map((_,i)=>({u:!i?C[0]+50:i===N?FIM:E[i-1].j}));
+const P=art.map((_,i)=>({u:!i?C[1]:i===N?FIM:E[i-1].j}));
 const LUZ=Array.from({length:46},(_,i)=>Math.round(8+(FIM-16)*i/45));
 
 // Ramos: três tons pintados uma vez e carimbados
@@ -72,36 +72,40 @@ function enfeite(e,t,esc,giro){
     if(t>0){if(t<1){c.beginPath();c.rect(x,y+h*(1-t),w,h);c.clip()}c.drawImage(o,x,y,w,h)}}
   c.restore()}
 
-function casa(x,y,w,h,q,u,n){c.fillStyle=cor(q>.5?[74,10,16]:[63,7,13],[36,2,8],n);c.fillRect(x-w/2,y-h,w,h+40);c.beginPath();c.moveTo(x-w*.62,y-h);c.lineTo(x,y-h-w*.6);c.lineTo(x+w*.62,y-h);c.fill();
-  c.strokeStyle=cor([168,87,75],[104,44,42],n);c.lineWidth=3*u;c.beginPath();c.moveTo(x-w*.62,y-h);c.lineTo(x,y-h-w*.6);c.lineTo(x+w*.62,y-h);c.stroke();
+function casa(x,y,w,h,q,u,n){c.fillStyle=cor(q>.5?[40,4,9]:[34,3,8],[27,2,7],n);c.fillRect(x-w/2,y-h,w,h+40);c.beginPath();c.moveTo(x-w*.62,y-h);c.lineTo(x,y-h-w*.6);c.lineTo(x+w*.62,y-h);c.fill();
+  c.strokeStyle=cor([112,52,48],[84,36,36],n);c.lineWidth=3*u;c.beginPath();c.moveTo(x-w*.62,y-h);c.lineTo(x,y-h-w*.6);c.lineTo(x+w*.62,y-h);c.stroke();
   c.fillStyle='#f2b457';const a=w*.17;c.fillRect(x-w*.28,y-h*.72,a,a*1.2);if(q>.25)c.fillRect(x+w*.1,y-h*.72,a,a*1.2)}
 function serra(y,alt,k,n,fase){if(y-alt*1.3>HC)return;c.fillStyle=k;c.beginPath();c.moveTo(0,HC+9);c.lineTo(0,y);for(let i=0;i<=n;i++){const x=i/n*W,h=alt*(.45+.55*Math.abs(Math.sin(i*2.1+fase)));c.quadraticCurveTo(x-W/n*.5,y-h*1.25,x,y-h*.35)}c.lineTo(W,HC+9);c.fill()}
 function onda(y,k,a,b){c.fillStyle=k;c.beginPath();c.moveTo(0,HC+9);c.lineTo(0,y-a);c.quadraticCurveTo(W*.35,y-a*2.4,W*.6,y);c.quadraticCurveTo(W*.85,y+b,W,y-a*.7);c.lineTo(W,HC+9);c.fill()}
 
 function fundo(p,gy,br){
   const esc=raiz.classList.contains('dark'),a=lim((esc?.45:0)+p/N*(esc?.55:1)),n=Math.max(br,esc?.55:0),u=Math.max(.7,H/900),b=P[0].sy,cam=f=>b+(gy-b)*f;
-  const g=c.createLinearGradient(0,0,0,HC);g.addColorStop(0,cor([70,2,10],[20,1,12],a));g.addColorStop(.6,cor([128,22,24],[44,2,14],a));g.addColorStop(1,cor([196,74,50],[74,8,18],a));c.fillStyle=g;c.fillRect(0,0,W,HC);
+  const g=c.createLinearGradient(0,0,0,HC);g.addColorStop(0,cor([34,1,8],[14,1,9],a));g.addColorStop(.6,cor([74,8,16],[34,2,12],a));g.addColorStop(1,cor([112,26,26],[60,6,15],a));c.fillStyle=g;c.fillRect(0,0,W,HC);
   c.globalAlpha=lim(.1+a);c.drawImage(ceu,0,mix(-HC*.6,0,p/N));c.globalAlpha=1;
   c.fillStyle='#ffe2cf';const alt=P[1].s*560;for(const[x,h,s]of NUVEM){const yy=cam(.55)-h*alt-H*.12,w=190*u*s;if(yy<-90||yy>HC+90)continue;c.globalAlpha=.13*(1-br);c.beginPath();for(const[dx,dy,r]of[[-.5,.08,.24],[-.2,-.06,.34],[.15,0,.3],[.45,.1,.2]]){c.moveTo(x*W+dx*w+r*w,yy+dy*w);c.ellipse(x*W+dx*w,yy+dy*w,r*w,r*w*.52,0,0,7)}c.fill();c.globalAlpha=1}
-  serra(cam(.22)-24*u,150*u,cor([109,18,25],[52,5,14],n),5,1.3);serra(cam(.36)-14*u,96*u,cor([87,11,18],[42,3,11],n),8,.4);
-  const yv=cam(.56)-10*u;if(yv<HC+90*u){c.lineCap=c.lineJoin='round';for(const[x,w,h,q]of VILA)casa(x*W,yv,w*u,h*u,q,u,n);onda(yv+4*u,cor([233,201,173],[92,30,34],n),4*u,14*u)}
-  if(gy<HC+60)onda(gy,cor([251,238,214],esc&&!br?[214,186,166]:[64,8,15],Math.max(br,esc?1:0)),8,14)}
+  serra(cam(.22)-24*u,150*u,cor([66,9,17],[40,4,12],n),5,1.3);serra(cam(.36)-14*u,96*u,cor([48,5,12],[32,2,9],n),8,.4);
+  const yv=cam(.56)-10*u;if(yv<HC+90*u){c.lineCap=c.lineJoin='round';for(const[x,w,h,q]of VILA)casa(x*W,yv,w*u,h*u,q,u,n);onda(yv+4*u,cor([186,150,128],[74,22,27],n),4*u,14*u)}
+  if(gy<HC+60)onda(gy,cor([232,214,186],esc&&!br?[206,180,158]:[64,8,15],Math.max(br,esc?1:0)),8,14)}
 
 // ---------- Movimento: a árvore persegue a rolagem e desacelera, em vez de colar nela ----------
 const sai=i=>i?INI[i]:FOLGA,alvoP=y=>{if(y>=INI[N])return N;let i=0;while(i<N-1&&y>=INI[i+1])i++;return i+lim((y-sai(i))/(INI[i+1]-sai(i)))};
-let pos=0,vel=0,brilho=0,espera=0,rodando=0,antes=0,ultimo=-1;
+let pos=0,vel=0,brilho=0,espera=0,perna=0,impulso=0,rodando=0,antes=0,ultimo=-1;
 const lista=()=>corpo.classList.contains('lista'),topo=()=>$('trilho').offsetTop,rola=()=>scrollY-topo(),visivel=()=>{const y=rola();return y<TOTAL+HC&&y>-innerHeight};
 function passoAnim(t){rodando=0;if(lista())return;const alvo=alvoP(rola()),real=lim(t-antes,8,400)/1000,dt=lim(t-antes,8,50);antes=t;const s=dt/1000,w=13,x=pos-alvo,k=(vel+w*x)*s,q=Math.exp(-w*s);pos=alvo+(x+k)*q;vel=(vel-w*k)*q;if(Math.abs(alvo-pos)<.0005&&Math.abs(vel)<.01){pos=alvo;vel=0}
-  // A luz segue a rolagem, com um limite de velocidade para ninguém perder o momento
-  const luz=luzDe(pos);brilho+=lim(luz-brilho,-real/.6,real/2.3);if(visto&&brilho<.5&&rola()<INI[N])visto=false;
+  const pa=pernaDe();perna=pa+(perna-pa)*Math.exp(-w*s);if(Math.abs(pa-perna)<.002)perna=pa;
+  // A luz segue a rolagem, com um limite de velocidade para ninguém perder o momento. O impulso de quem tem pressa acelera
+  impulso=lim(impulso-real*.45);
+  const luz=luzDe(pos);brilho+=lim(luz-brilho,-real/.6,real/mix(1.9,.6,impulso));if(visto&&brilho<.5&&rola()<INI[N])visto=false;
   // Acesa, a logo ainda fica um instante na tela. O botão conta esse tempo junto: quando ele enche, a página está livre
-  if(!visto)espera=brilho===1&&luz===1?lim(espera+real/1.3):0;desenha();if(espera===1&&!visto)libera();if((pos!==alvo||brilho!==luz||brilho===1&&!visto)&&visivel())rodando=requestAnimationFrame(passoAnim)}
+  if(!visto)espera=brilho===1&&luz===1?lim(espera+real/mix(.8,.15,impulso)):0;desenha();if(espera===1&&!visto)libera();if((pos!==alvo||perna!==pa||brilho!==luz||brilho===1&&!visto)&&visivel())rodando=requestAnimationFrame(passoAnim)}
+// Na folga da base a árvore não sai do lugar, mas a primeira volta do traço vai se preenchendo com a rolagem
+const pernaDe=()=>lim(rola()/(FOLGA||1));
 const luzDe=p=>lim((p-(N-1)-.36)/.6);
 function pede(){if(!rodando&&visivel()){antes=performance.now();rodando=requestAnimationFrame(passoAnim)}}
 
 function desenha(){
   if(!arvore||lista())return;const p=pos,i=Math.min(Math.floor(p),N-1),f=p-i,ult=i===N-1,e=sua(ult?lim((f-.03)/.33):lim((f-.08)/.84)),a=P[i],b=P[i+1];
-  const s=Math.exp(mix(Math.log(a.s),Math.log(b.s),e)),u=mix(a.u,b.u,e);
+  const s=Math.exp(mix(Math.log(a.s),Math.log(b.s),e)),u=mix(i?a.u:a.u*perna,b.u,e);
   const mx=mix(a.x-(a.sx-W/2)/a.s,b.x-(b.sx-W/2)/b.s,e),my=mix(a.y-(a.sy-H/2)/a.s,b.y-(b.sy-H/2)/b.s,e),gy=(CHAO-my)*s+H/2;
   const br=ult?brilho:0,corre=(t=>t*t*(3-2*t))(lim((br-.22)/.78)),some=1-.76*corre; // br: a luz sai da estrela e percorre a logo
   c.setTransform(D,0,0,D,0,0);fundo(p,gy,corre);
@@ -151,20 +155,21 @@ let visto=false,fase=-1;
 // Um botão que se enche diz o que está acontecendo, quanto falta e de quem é a vez: 0 da pessoa (rolar), 1 da página (acender), 2 pronto
 const FASE=[['Role para acender a logo','Scroll to light the logo'],['Acendendo a logo','Lighting the logo'],['Ver o e-book','See the e-book']];
 function enche(){const b=$('segue'),n=visto&&brilho===1?2:luzDe(pos)===1?1:0;b.style.setProperty('--p',n===2?1:.8*brilho+.2*(visto?0:espera));if(n===fase)return;fase=n;b.dataset.t=$('acao').textContent=FASE[n][en()?1:0];b.classList.toggle('pronto',n===2);b.disabled=n<2}
-// Forçar a rolagem com a página presa tem resposta: o botão pulsa
-const forca=()=>{if(corpo.classList.contains('preso')&&scrollY+innerHeight>=raiz.scrollHeight-2)$('segue').classList.add('pulsa')};
-addEventListener('wheel',e=>e.deltaY>0&&forca(),{passive:true});addEventListener('touchmove',forca,{passive:true});$('segue').addEventListener('animationend',()=>$('segue').classList.remove('pulsa'));
+// Insistir na rolagem com a página presa tem resposta: o botão pulsa e a luz corre mais, até soltar a página
+const forca=d=>{if(d<=0||!corpo.classList.contains('preso')||scrollY+innerHeight<raiz.scrollHeight-2)return;impulso=lim(impulso+Math.min(d,240)/1000);$('segue').classList.add('pulsa')};
+let dedo=0;addEventListener('wheel',e=>forca(e.deltaY*(e.deltaMode?30:1)),{passive:true});addEventListener('touchstart',e=>dedo=e.touches[0].clientY,{passive:true});addEventListener('touchmove',e=>{const y=e.touches[0].clientY;forca((dedo-y)*2.5);dedo=y},{passive:true});
+addEventListener('keydown',e=>['ArrowDown','PageDown','End',' '].includes(e.key)&&forca(240));$('segue').addEventListener('animationend',()=>$('segue').classList.remove('pulsa'));
 function libera(){visto=true;corpo.classList.remove('preso');if(cena)estado()}
 addEventListener('keydown',e=>e.key==='Tab'&&libera());
 // O cabeçalho do portfólio aparece no começo e no fim; no meio, só o menu do projeto
 function estado(){const y=scrollY,t=topo();if(!visto&&!lista()&&TOTAL){if(y>t+TOTAL+innerHeight*.3&&!corpo.classList.contains('preso'))visto=true;else corpo.classList.toggle('preso',y>t+FOLGA)}
   const preso=corpo.classList.contains('preso'),meio=y+innerHeight*.45,n=preso?0:meio>$('avaliacao').offsetTop?2:meio>$('ebook').offsetTop?1:0;
-  const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;corpo.classList.toggle('subindo',dentro&&!lista()&&y<t+TOTAL+60&&y>t-90);corpo.classList.toggle('final',pos>N-1+.46&&y<t+TOTAL+120);$('subir').style.setProperty('--p',lim((y-t)/(FOLGA||1)));enche();if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
+  const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;corpo.classList.toggle('subindo',dentro&&!lista()&&y<t+TOTAL+60&&y>t-90);corpo.classList.toggle('final',pos>N-1+.46&&y<t+TOTAL+120);$('subir').style.setProperty('--p',perna);enche();if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
   corpo.classList.toggle('parado',!visivel());elos.forEach((a,i)=>{if(a.classList.contains('aqui')===(i===n))return;a.classList.toggle('aqui',i===n);i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
 $('volta').onclick=()=>scrollTo({top:0,behavior:'auto'});
-// Como nas outras páginas de projeto: o WB só gira, e a seta ao lado volta ao portfólio (no teclado, o link inteiro volta)
-document.querySelectorAll('.wb').forEach(w=>w.addEventListener('click',e=>{if(!e.detail||!e.target.closest('b'))return;e.preventDefault();w.classList.remove('gira');void w.offsetWidth;w.classList.add('gira')}));
-function modo(l,fica){corpo.classList.toggle('lista',l);corpo.classList.remove('preso');rotulos();if(!l){pos=brilho=0;ultimo=-1;medir()}if(!fica)scrollTo(0,topo());estado()}
+// O WB gira e leva ao início; as setas devolvem a pessoa ao ponto da página inicial em que ela estava
+document.querySelectorAll('[data-volta]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;try{sessionStorage.setItem('wyll-chegada',a.dataset.volta)}catch{}a.classList.toggle('gira',a.dataset.volta==='inicio')}));
+function modo(l,fica){corpo.classList.toggle('lista',l);corpo.classList.remove('preso');rotulos();if(!l){pos=brilho=perna=0;ultimo=-1;medir()}if(!fica)scrollTo(0,topo());estado()}
 $('modo').onclick=()=>modo(!lista());
 
 // ---------- E-book e apresentação ----------
@@ -219,13 +224,13 @@ function tema(d){raiz.classList.toggle('dark',d);desenha()}$('tema').onclick=()=
 // Neve: dois azulejos que o navegador desliza sozinho, sem redesenhar a árvore
 document.querySelectorAll('.neve').forEach((n,k)=>{const o=quadro(600,420),g=o.getContext('2d');g.fillStyle='#fff';for(let i=0;i<(k?13:22);i++){g.globalAlpha=.5+rnd()*.5;g.beginPath();g.arc(8+rnd()*584,8+rnd()*404,k?1.8+rnd()*1.6:.8+rnd(),0,7);g.fill()}n.style.backgroundImage=`url(${o.toDataURL()})`});
 
-addEventListener('scroll',()=>{foco&&acende(null);pede();estado()},{passive:true});
-let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{livro.refaz();if(lista())return;if(innerWidth===lw&&innerWidth<768&&Math.abs(innerHeight-lh)<130)return;const y=rola(),p=alvoP(y),dentro=y>=0&&y<=TOTAL;lw=innerWidth;lh=innerHeight;medir();if(dentro){const i=Math.min(Math.floor(p),N-1);scrollTo(0,topo()+(p>=N?Math.max(INI[N]+8,Math.min(y,TOTAL)):p?mix(sai(i),INI[i+1],p-i):Math.min(y,FOLGA)));pos=p;brilho=luzDe(p);desenha()}});
+let yAntes=0,tAntes=0;addEventListener('scroll',e=>{const v=(scrollY-yAntes)/Math.max(8,e.timeStamp-tAntes);yAntes=scrollY;tAntes=e.timeStamp;if(v>3)impulso=Math.max(impulso,lim((v-3)/10,0,.6));foco&&acende(null);pede();estado()},{passive:true});
+let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{livro.refaz();if(lista())return;if(innerWidth===lw&&innerWidth<768&&Math.abs(innerHeight-lh)<130)return;const y=rola(),p=alvoP(y),dentro=y>=0&&y<=TOTAL;lw=innerWidth;lh=innerHeight;medir();if(dentro){const i=Math.min(Math.floor(p),N-1);scrollTo(0,topo()+(p>=N?Math.max(INI[N]+8,Math.min(y,TOTAL)):p?mix(sai(i),INI[i+1],p-i):Math.min(y,FOLGA)));pos=p;perna=pernaDe();brilho=luzDe(p);desenha()}});
 idioma(ler('wyll-lang')==='en'?'en':'pt');
 document.fonts?.ready.then(()=>lista()||medir());ENFEITES.pronto.then(()=>{icones();lista()||medir()});
 if(calmo.matches)modo(true,true);
 // A luz sempre começa apagada, mesmo quando o navegador reabre a página já no fim da árvore
-pos=lista()?0:alvoP(rola());desenha();estado();pede();
+pos=lista()?0:alvoP(rola());perna=pernaDe();desenha();estado();pede();
 // Título, etiquetas, descrição e ficha vêm do Pages CMS, como no card. O que está no HTML fica valendo se a leitura falhar
 fetch('../projetos.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const p=d.projetos.find(x=>x.slug==='elainemarcante');if(!p)return;
   const ab=$('abertura'),q=s=>[...ab.querySelectorAll(s)],limpo=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/e-book/g,'e&#8209;book'),igual=(a,b)=>{const x=document.createElement('i');x.innerHTML=a;const m=x.textContent;x.innerHTML=b;return m.replace(/\u2011/g,'-')===x.textContent.replace(/\u2011/g,'-')};let mudou=false;
