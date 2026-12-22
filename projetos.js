@@ -3,8 +3,8 @@
 (() => {
     'use strict';
     const messages = {
-        pt: { loading: '', empty: 'Nenhum projeto cadastrado.', error: 'Não foi possível carregar os projetos.', retry: 'Tentar novamente', open: 'Ver projeto completo', destaque: 'Destaque' },
-        en: { loading: '', empty: 'No projects added yet.', error: 'Could not load projects.', retry: 'Try again', open: 'View full project', destaque: 'Featured' }
+        pt: { loading: '', empty: 'Nenhum projeto cadastrado.', error: 'Não foi possível carregar os projetos.', retry: 'Tentar novamente', open: 'Ver projeto completo', destaque: 'Destaque', bonus: 'Bônus' },
+        en: { loading: '', empty: 'No projects added yet.', error: 'Could not load projects.', retry: 'Try again', open: 'View full project', destaque: 'Featured', bonus: 'Bonus' }
     };
     const t = value => typeof value === 'string' ? value : (value?.[currentLang] || value?.pt || '');
     const el = (tag, classes, text) => {
@@ -25,7 +25,7 @@
         if (status) status.textContent = T[state] || '';
         if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
         if (feedback) feedback.hidden = state === 'ready' || state === 'loading';
-        refs.forEach(({ p, image, title, description, tags, label, link, heading, destaque }) => {
+        refs.forEach(({ p, image, title, description, tags, label, link, heading, destaque, chamada }) => {
             image.alt = t(p.titulo);
             image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : 'contain';
             title.textContent = t(p.titulo);
@@ -33,6 +33,10 @@
             description.textContent = t(p.descricao);
             tags.replaceChildren();
             if (destaque) tags.append(el('span', 'tag-pill tag-pill-destaque px-5 py-2 rounded-full border text-accent text-xs font-extrabold whitespace-nowrap', T.destaque));
+            if (chamada) {
+                chamada.textContent = t(p.bonus);
+                tags.append(el('span', 'tag-pill tag-pill-destaque px-5 py-2 rounded-full border text-accent text-xs font-extrabold whitespace-nowrap', T.bonus));
+            }
             const values = Array.isArray(p.tag) ? p.tag : [p.tag];
             values.forEach(value => {
                 const text = t(value);
@@ -110,8 +114,11 @@
         }
         content.append(heading, description, link);
         corpo.append(frame, content);
+        // Projeto bônus: ganha uma chamada própria acima das tags, para não ser lido como os demais.
+        const chamada = t(p.bonus) ? el('p', 'chamada-bonus font-display text-3xl md:text-4xl text-accent') : null;
+        if (chamada) article.append(chamada);
         article.append(tags, corpo);
-        refs.push({ p, image, title, description, tags, label, link, heading, destaque });
+        refs.push({ p, image, title, description, tags, label, link, heading, destaque, chamada });
         return article;
     }
     function fitTitleOneLine(heading) {

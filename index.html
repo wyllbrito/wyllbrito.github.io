@@ -57,21 +57,22 @@
         }
 
         /* Wordmark principal */
+        /* Contorno e sombra acompanham o tamanho da letra: a mesma proporção no celular e no computador. */
         .plantasia-shadow {
             color: #49A046;
             text-shadow:
-                2px 2px 0 #FAFAFA,
-                4px 4px 0 #316E2F,
-                7px 7px 0 #1A3A19;
+                .024em .024em 0 #FAFAFA,
+                .048em .048em 0 #316E2F,
+                .083em .083em 0 #1A3A19;
             position: relative;
         }
 
         .dark .plantasia-shadow {
             text-shadow:
-                2px 2px 0 #000000,
-                4px 4px 0 #224D20,
-                6px 6px 0 #112610,
-                0 0 25px rgba(73, 160, 70, 0.35);
+                .024em .024em 0 #000000,
+                .048em .048em 0 #224D20,
+                .071em .071em 0 #112610,
+                0 0 .3em rgba(73, 160, 70, 0.35);
         }
 
         /* WB com a mesma família do wordmark e sombra preta */
@@ -141,7 +142,10 @@
         }
 
         /* O cargo fica sempre em uma linha só: a coluna dos cartões tem a largura dele. */
-        [data-i18n="hero-status-desc"] { white-space: nowrap; }
+        :is([data-i18n="hero-status-desc"], [data-i18n="hero-avail-desc"]) { white-space: nowrap; }
+        /* Em telas estreitas, o cartão da disponibilidade toma a largura do próprio texto. */
+        @media (max-width: 389px) { #cartao-disponibilidade { flex: 0 0 auto; } }
+        @media (max-width: 349px) { #cartao-disponibilidade [data-i18n="hero-avail-desc"] { font-size: 9.5px; } }
 
         /* Seta única do portfólio (a mesma da página da Elaine): voltar, topo,
            galerias e links externos. No mouse, ela anda para onde aponta. */
@@ -553,6 +557,7 @@
             #project-list > article + article { margin-top: 3.25rem; }
             #project-list > article > * + * { margin-top: .625rem; }
             #project-list > article > .grid { gap: .875rem; }
+            #project-list .chamada-bonus { font-size: 1.5rem; line-height: 1.25; }
             #project-list > article > .grid > div > * + * { margin-top: .25rem; }
             #project-list h3 { line-height: 1.15; }
             #project-list p { font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
@@ -1204,7 +1209,7 @@
                             <div data-i18n="hero-base-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
                         </div>
 
-                        <div class="paper-plate flex-1 basis-[30%] lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
+                        <div id="cartao-disponibilidade" class="paper-plate flex-1 basis-[30%] lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-avail-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Disponibilidade
                             </div>
@@ -1946,7 +1951,7 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261222-3"></script>
+    <script src="projetos.js?v=20261222-4"></script>
     <script src="textos.js?v=20261222-1"></script>
     <script src="paginas.js?v=20261222-3"></script>
 

@@ -328,12 +328,16 @@
         }
       ],
       "descricao": {
-        "pt": "Projeto final de conclusão do curso de aprendizagem da ESPRO. Embora antigo, representa meu primeiro projeto completo como designer e marca o nascimento e o estabelecimento de uma estética pessoal.",
-        "en": "Final project for the ESPRO learning course. Although an early project, it represents my first complete project as a designer and marks the beginning and establishment of a personal aesthetic."
+        "pt": "Meu primeiro projeto completo como designer, de 2022. Uma apresentação em vídeo feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
+        "en": "My first complete project as a designer, from 2022. A video presentation made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
       },
       "capa": "https://i.imgur.com/yavEprd.jpg",
       "tipo": "pagina",
       "pagina": "avanca",
+      "bonus": {
+        "pt": "Onde tudo começou",
+        "en": "Where it all began"
+      },
       "slug": "avanca",
       "info": {
         "papel": {

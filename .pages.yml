@@ -33,6 +33,12 @@ content:
             fields:
               - { name: pt, label: Português, type: text }
               - { name: en, label: English, type: text }
+          - name: bonus
+            label: Chamada de projeto bônus (opcional; se preenchida, aparece acima do projeto com a etiqueta "Bônus")
+            type: object
+            fields:
+              - { name: pt, label: Português, type: string }
+              - { name: en, label: English, type: string }
           - name: botao
             label: Texto do botão (opcional; se vazio, usa "Ver projeto completo")
             type: object
