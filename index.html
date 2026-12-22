@@ -71,8 +71,7 @@
             text-shadow:
                 .024em .024em 0 #FAFAFA,
                 .048em .048em 0 #316E2F,
-                .083em .083em 0 #1A3A19,
-                0 0 .3em rgba(73, 160, 70, 0.35);
+                .083em .083em 0 #1A3A19;
         }
 
         /* WB com a mesma família do wordmark e sombra preta */
@@ -179,33 +178,11 @@
         }
 
         .nav-glow {
-            position: relative;
-            transition: all 0.3s ease;
-            z-index: 1;
+            transition: color .2s ease;
         }
 
         .nav-glow:hover {
             color: #49A046;
-            text-shadow: 0 0 12px rgba(73, 160, 70, 0.4);
-        }
-
-        .nav-glow::before {
-            content: '';
-            position: absolute;
-            inset: -6px -12px;
-            background: radial-gradient(
-                ellipse at center,
-                rgba(73, 160, 70, 0.12) 0%,
-                transparent 70%
-            );
-            border-radius: 50%;
-            z-index: -1;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .nav-glow:hover::before {
-            opacity: 1;
         }
 
         /* Oito frases por grupo cobrem telas de até ~1890 px; em telas maiores,
@@ -227,13 +204,11 @@
 
         .reveal {
             opacity: 0;
-            transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 14px), 0);
-            transition: opacity 560ms ease, transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 450ms ease;
         }
 
         .reveal.active {
             opacity: 1;
-            transform: translate3d(0, 0, 0);
         }
 
         ::-webkit-scrollbar {
@@ -684,8 +659,7 @@
         .lb-scroll-hint-dot svg { stroke-width: 3; }
         .lb-scroll-hint-label {
             font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-            color: #fff; background: rgb(13 15 12 / .6); padding: 5px 10px; border-radius: 999px;
-            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); white-space: nowrap;
+            color: #fff; background: rgb(13 15 12 / .85); padding: 5px 10px; border-radius: 999px; white-space: nowrap;
         }
         .lb-error { text-align: center; padding: 24px; }
         .lb-retry { margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 10px;
@@ -815,31 +789,48 @@
 
         /* Pílulas de info do hero (Atualmente/Base/Disponibilidade): a mesma
            cartolina, só que parada e mais discreta — não é botão. */
-        /* Convite para a versão interativa de um projeto */
-        .convite { --cor: #1c1917; position: relative; display: grid; grid-template-columns: 1fr minmax(0, 46%); align-items: center; min-height: 340px; margin-bottom: 4rem; overflow: hidden; border-radius: 1.5rem; background: var(--cor); color: #f4f1ea; box-shadow: 0 20px 25px -5px #0002, 0 8px 10px -6px #0002; }
-        .convite-texto { padding: 2.5rem; }
-        .convite h2 { font-size: 2.25rem; line-height: 1.12; font-weight: 700; text-wrap: balance; }
-        .convite p { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
-        .convite-botao { display: inline-flex; align-items: center; gap: .625rem; min-height: 48px; margin-top: 1.5rem; padding: 0 1.25rem; border-radius: .75rem; background: #f4f1ea; color: var(--cor); font-weight: 700; transition: background .25s; }
-        .convite img { align-self: stretch; width: 100%; height: calc(100% - 1.75rem); min-height: 0; margin-top: 1.75rem; padding-right: 1.25rem; object-fit: contain; object-position: bottom; transition: translate .5s cubic-bezier(.2,.8,.3,1); }
+        /* Convite para a versão interativa: a própria cena, gravada, ocupa o cartão inteiro */
+        .convite { --cor: #1c1917; --claro: #e2f7bb; position: relative; isolation: isolate; display: grid; align-items: center; min-height: 480px; margin-bottom: 4rem; overflow: hidden; border-radius: 1.5rem; background: var(--cor); color: #f4f1ea; }
+        .convite-cena { --some: linear-gradient(90deg, #0000 32%, #000 50%); position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; -webkit-mask-image: var(--some); mask-image: var(--some); object-fit: cover; object-position: right; transition: scale 1.1s cubic-bezier(.2,.8,.3,1); }
+        .convite::after { content: ''; position: absolute; z-index: 3; inset: 9px; border: 2px solid var(--claro); border-radius: 1.05rem; pointer-events: none; transition: inset .45s cubic-bezier(.2,.8,.3,1); }
+        .convite-texto { width: 44%; padding: 3rem 0 3rem 3.25rem; }
+        .convite-texto > :is(h2, p) { position: relative; z-index: 1; pointer-events: none; }
+        .convite h2 { font-size: clamp(2.25rem, 3.4vw, 2.875rem); line-height: 1.04; font-weight: 700; text-wrap: balance; }
+        .convite p { max-width: 25em; margin-top: 1rem; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+        .convite-botao { display: inline-flex; align-items: center; gap: .75rem; min-height: 56px; margin-top: 1.75rem; padding: 0 1.5rem; border-radius: .75rem; background: var(--claro); color: var(--cor); font-size: 1.125rem; font-weight: 700; transition: background .25s; }
+        .convite-botao svg { transition: translate .3s cubic-bezier(.2,.8,.3,1); }
         .convite-botao::after { content: ''; position: absolute; z-index: 1; inset: 0; }
-        .convite-nota { position: relative; z-index: 2; display: block; min-height: 44px; margin-top: 1rem; font-size: .9375rem; text-align: left; opacity: .78; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: opacity .2s, text-decoration-color .2s; }
-        .convite-nota:hover { opacity: 1; text-decoration-color: currentColor; }
-        .convite:has(.convite-botao:hover, .convite-botao:focus-visible) img { translate: 0 -14px; }
+        .convite-nota { position: relative; z-index: 2; display: block; min-height: 44px; margin-top: .75rem; font-size: .9375rem; text-align: left; text-decoration: underline 1px #f4f1ea70; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+        .convite-nota:hover { text-decoration-color: currentColor; }
+        .convite:has(.convite-botao:hover, .convite-botao:focus-visible) { .convite-cena { scale: 1.035; } &::after { inset: 15px; } .convite-botao svg { translate: 6px 0; } }
         .convite-botao:hover { background: #fff; }
         .convite :focus-visible { outline: 3px solid #f4f1ea; outline-offset: 4px; }
-        @media (max-width: 767px) {
-            .convite { grid-template-columns: 1fr; }
-            .convite img { order: -1; height: 230px; margin-top: 1.5rem; padding: 0 1rem; object-fit: cover; object-position: top; }
-            .convite-texto { padding: 1.25rem 1.5rem 1.5rem; background: var(--cor); }
-            .convite h2 { font-size: 1.75rem; }
-            .convite p { font-size: 1rem; }
-            .convite > img { align-self: auto; }
-            .convite-botao { display: flex; justify-content: center; }
+        /* Ao entrar na tela o fio se desenha e o texto chega em sequência */
+        .convite.espera::after { clip-path: inset(0 100% 0 0); }
+        .convite.chegou::after { animation: convite-fio 1s .15s cubic-bezier(.5,0,.2,1) backwards; }
+        .convite.espera .convite-texto > * { opacity: 0; }
+        .convite.chegou .convite-texto > * { animation: convite-sobe .6s cubic-bezier(.2,.8,.3,1) backwards; }
+        .convite.chegou .convite-texto > :nth-child(2) { animation-delay: .12s; }
+        .convite.chegou .convite-texto > :nth-child(3) { animation-delay: .24s; }
+        .convite.chegou .convite-texto > :nth-child(4) { animation-delay: .36s; }
+        @keyframes convite-fio { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+        @keyframes convite-sobe { from { opacity: 0; translate: 0 18px; } }
+        /* Tela média: a cena fica na metade da direita e some aos poucos na cor do cartão */
+        @media (min-width: 900px) and (max-width: 1279px) {
+            .convite-cena { left: auto; width: 56%; object-position: center; --some: linear-gradient(90deg, #0000, #000 22%); }
+        }
+        @media (max-width: 899px) {
+            .convite { display: block; min-height: 0; }
+            .convite-cena { --some: none; position: static; height: auto; aspect-ratio: 760 / 600; }
+            .convite-texto { width: auto; padding: 1rem 1.75rem 1.5rem; }
+            .convite h2 { font-size: clamp(1.375rem, 7.5vw, 2.75rem); }
+            .convite p { margin-top: .75rem; font-size: 1rem; }
+            .convite-botao { display: flex; justify-content: center; margin-top: 1.25rem; }
+            @media (min-width: 600px) { .convite-botao { display: inline-flex; } .convite-texto .convite-nota { text-align: left; } }
             .convite-nota { width: 100%; margin-top: .5rem; text-align: center; }
         }
-        @media (max-width: 359px) { .convite h2 { font-size: 1.375rem; } }
-        @media (prefers-reduced-motion: reduce) { .convite img { transition: none; } }
+        @media (max-width: 359px) { .convite-texto { padding-inline: 1.5rem; } .convite-botao { padding: 0 1rem; font-size: 1rem; } }
+        @media (prefers-reduced-motion: reduce) { .convite, .convite *, .convite::after { animation: none !important; transition: none !important; } }
         .paper-plate {
             position: relative;
             background: var(--paper-card);
@@ -946,20 +937,10 @@
         .slides-preview-thumb:hover { opacity: .85; }
         .slides-preview-thumb.is-active { opacity: 1; border-color: #49A046; }
         @media (min-width: 768px) { .slides-preview-thumb { width: 96px; height: 64px; } }
-        #project-list > article.reveal { --reveal-x: -28px; --reveal-y: 0px; }
-        #project-list > article.reveal:nth-child(even) { --reveal-x: 28px; }
-        #quote-banner.reveal { --reveal-x: -24px; --reveal-y: 0px; }
-        #hero-title-container.reveal { --reveal-y: 18px; }
-        #contact .reveal { --reveal-x: -18px; --reveal-y: 0px; }
+        .nota-rodape { max-width: 48em; font-size: .8125rem; line-height: 1.5; color: #78716c; text-wrap: balance; }
+        .dark .nota-rodape { color: #a8a29e; }
         #project-feedback[hidden],
         #project-feedback:has(+ #project-list[aria-busy="true"]) { display: none !important; }
-        @media (max-width: 767px) {
-            #project-list > article.reveal { --reveal-x: -14px; }
-            #project-list > article.reveal:nth-child(even) { --reveal-x: 14px; }
-            #quote-banner.reveal { --reveal-x: -12px; }
-            #hero-title-container.reveal { --reveal-y: 12px; }
-            #contact .reveal { --reveal-x: -12px; }
-        }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
     <link rel="stylesheet" href="site.css?v=20261222-8">
@@ -971,7 +952,7 @@
 
     <!-- Navegação principal -->
     <header id="main-header">
-        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite/80 dark:bg-pureblack/80 backdrop-blur-xl transition-all duration-300">
+        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite dark:bg-pureblack">
             <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-20">
 
                 <button
@@ -1051,7 +1032,7 @@
 
     <!-- Navegação das páginas internas -->
     <header id="project-header" class="hidden">
-        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite/80 dark:bg-pureblack/80 backdrop-blur-xl transition-all duration-300">
+        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite dark:bg-pureblack">
             <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-20">
 
                 <!-- A seta volta para onde a pessoa estava; o WB vai para o início. -->
@@ -1189,7 +1170,7 @@
                 <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-10 md:gap-16 lg:gap-12 my-auto py-10 md:py-24 items-center">
                     <div class="min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
 
-                        <div data-i18n="hero-tag" class="reveal font-sans text-xs tracking-widest text-accent mb-6 font-bold"></div>
+                        <div data-i18n="hero-tag" class="font-sans text-xs tracking-widest text-accent mb-6 font-bold"></div>
 
                         <h1
                             id="hero-title-container"
@@ -1200,7 +1181,7 @@
                             <span id="word-brito">brito.</span>
                         </h1>
 
-                        <div class="flex flex-wrap items-center gap-5 mt-8 md:mt-12 reveal">
+                        <div class="flex flex-wrap items-center gap-5 mt-8 md:mt-12">
                             <button
                                 type="button"
                                 data-i18n="hero-btn-work"
@@ -1221,7 +1202,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-row lg:flex-col flex-wrap lg:flex-nowrap justify-center md:mt-10 lg:mt-0 gap-2 md:gap-5 reveal">
+                    <div class="flex flex-row lg:flex-col flex-wrap lg:flex-nowrap justify-center md:mt-10 lg:mt-0 gap-2 md:gap-5">
                         <div class="paper-plate flex-1 basis-full lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
                             <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
                                 Atualmente
@@ -1241,7 +1222,6 @@
                                 Disponibilidade
                             </div>
                             <div class="flex items-center gap-1.5 md:gap-2.5 mt-1 md:mt-2">
-                                <span aria-hidden="true" class="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-accent shrink-0"></span>
                                 <span data-i18n="hero-avail-desc" class="text-[11px] md:text-sm font-semibold text-accent leading-snug"></span>
                             </div>
                         </div>
@@ -1276,7 +1256,7 @@
 
             <!-- Projetos -->
             <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32">
-                <div class="mb-10 md:mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6 reveal">
+                <div class="mb-10 md:mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6">
                     <h2 data-i18n="work-title" class="grain-title-ink text-5xl md:text-6xl font-normal font-display text-balance">
                         Meus projetos
                     </h2>
@@ -1298,7 +1278,7 @@
             <section id="about" class="border-t border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-100/40 dark:bg-neutral-900/10 py-32 transition-colors duration-300">
                 <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-16 items-start">
 
-                    <div class="md:col-span-4 sticky top-32 reveal">
+                    <div class="md:col-span-4 sticky top-32">
                         <h2 class="grain-title-accent font-display text-3xl md:text-4xl font-bold text-accent mb-8">
                             <span data-i18n="about-label">Sobre mim</span>
                         </h2>
@@ -1382,7 +1362,7 @@
                         </div>
                     </div>
 
-                    <div class="md:col-span-8 reveal" style="transition-delay: 0.1s;">
+                    <div class="md:col-span-8">
                         <h3 data-i18n="about-title" class="text-4xl md:text-6xl font-normal font-display leading-tight mb-10 text-neutral-900 dark:text-white text-balance"></h3>
 
                         <div class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-[1.8] max-w-3xl font-medium space-y-6">
@@ -1407,7 +1387,7 @@
                     id="quote-banner"
                     aria-label="Citação de Frank Chimero"
                     data-i18n-aria="quote-label"
-                    class="max-w-7xl mx-auto px-6 md:px-12 mt-16 reveal"
+                    class="max-w-7xl mx-auto px-6 md:px-12 mt-16"
                 >
                     <figure class="border-t border-neutral-200/80 dark:border-neutral-800/60 pt-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <blockquote data-i18n="quote-text" class="text-xs md:text-sm leading-relaxed italic max-w-4xl font-display font-normal">
@@ -1424,7 +1404,7 @@
             <!-- Contato -->
             <section id="contact" class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-32">
                 <div class="max-w-7xl mx-auto px-6 md:px-12">
-                    <div class="max-w-2xl reveal">
+                    <div class="max-w-2xl">
                         <h2 class="grain-title-accent font-display text-3xl md:text-4xl font-bold text-accent mb-8">
                             <span data-i18n="contact-label">Contato</span>
                         </h2>
@@ -1957,9 +1937,6 @@
                 : null;
 
             function registerMotion() {
-                // Dynamic project pages receive the same section-level rhythm.
-                document.querySelectorAll('#view-dinamica > header, #view-dinamica > section')
-                    .forEach(element => element.classList.add('reveal'));
                 document.querySelectorAll('.reveal').forEach(element => {
                     if (registered.has(element)) return;
                     registered.add(element);
@@ -1989,7 +1966,7 @@
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
     <script src="projetos.js?v=20261222-5"></script>
     <script src="textos.js?v=20261222-2"></script>
-    <script src="paginas.js?v=20261222-6"></script>
+    <script src="paginas.js?v=20261222-7"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

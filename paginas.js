@@ -11,11 +11,11 @@
   let imagens = [];      // todas as imagens da página atual, na ordem em que aparecem
 
   const H2 = 'text-3xl md:text-4xl font-bold font-display text-balance';
-  const MOLDURA = 'bleed overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl';
+  const MOLDURA = 'bleed overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30';
   // Mesma moldura, sem o "bleed": nos slides cada item já tem a própria
   // largura controlada (86vw no mobile, auto no desktop), e o bleed (que força
   // largura de respiro total) brigava com isso e distorcia o tamanho real.
-  const MOLDURA_SLIDE = 'overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30 shadow-xl';
+  const MOLDURA_SLIDE = 'overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30';
 
   const T = k => (translations[currentLang] || translations.pt)[k] || translations.pt[k] || '';
   const t = c => typeof c === 'string' ? c : (c ? (c[currentLang] || c.pt || '') : '');
@@ -297,6 +297,7 @@
     }
 
     s.append(palco, previa);
+    s.deslocar = deslocar;
     return s;
   }
 
@@ -305,7 +306,7 @@
     const achado = txt.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || txt.match(/^([\w-]{11})$/);
     if (!achado) return null;
     const s = secao(b);
-    const cx = el('div', 'overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-900 aspect-video border border-neutral-200/80 dark:border-neutral-800/80 shadow-lg relative');
+    const cx = el('div', 'overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-900 aspect-video border border-neutral-200/80 dark:border-neutral-800/80 relative');
     const f = el('iframe', 'w-full h-full absolute inset-0 border-0');
     f.src = 'https://www.youtube-nocookie.com/embed/' + achado[1];
     f.title = t(b.titulo) || t(atual.titulo);
@@ -323,7 +324,7 @@
     if (!paragrafos.length && !t(b.titulo)) return null;
     const s = secao(b);
     paragrafos.forEach(par => {
-      s.appendChild(el('p', 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal max-w-3xl', par));
+      s.appendChild(el('p', b.rodape ? 'nota-rodape' : 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal max-w-3xl', par));
     });
     return s;
   }
@@ -361,11 +362,45 @@
     alvo.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
   }
 
+  // A prévia do convite: vídeo mudo em duas proporções, baixado só quando o cartão se aproxima da tela.
+  // Fora da tela ele para, e quem pede menos movimento vê a imagem parada.
+  function cenaConvite(x) {
+    const estreita = matchMedia('(max-width: 1279px)');
+    const calma = matchMedia('(prefers-reduced-motion: reduce)');
+    const video = el('video', 'convite-cena');
+    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', tabIndex: -1, disablePictureInPicture: true });
+    video.setAttribute('aria-hidden', 'true');
+    let perto = false;
+    const vestir = () => {
+      const base = x.endereco + x.cena + (estreita.matches ? '-cel' : '-pc');
+      video.poster = base + '.webp';
+      if (!perto || calma.matches) { video.pause(); return; }
+      if (video.getAttribute('src') !== base + '.mp4') video.src = base + '.mp4';
+      video.play().catch(() => {});
+    };
+    estreita.addEventListener('change', vestir);
+    calma.addEventListener('change', vestir);
+    vestir();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { perto = e.isIntersecting; vestir(); }, { rootMargin: '120px' }).observe(video);
+    } else { perto = true; vestir(); }
+    return video;
+  }
+
   // Convite para a versão interativa do projeto, numa pasta própria do site. O cartão inteiro
   // abre a versão; a frase menor leva aos slides, que seguem logo abaixo.
   function blocoConvite(x) {
     if (!x || !/^[\w-]+\/$/.test(x.endereco || '')) return null;
-    const cartao = el('section', 'convite');
+    const cartao = el('section', 'convite bleed');
+    if ('IntersectionObserver' in window) {
+      cartao.classList.add('espera');
+      const chegada = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        cartao.classList.replace('espera', 'chegou');
+        chegada.disconnect();
+      }, { threshold: .25 });
+      chegada.observe(cartao);
+    }
     if (/^#[0-9a-f]{6}$/i.test(x.cor || '')) cartao.style.setProperty('--cor', x.cor);
     const texto = el('div', 'convite-texto');
     const link = el('a', 'convite-botao', t(x.botao));
@@ -383,12 +418,7 @@
       texto.appendChild(nota);
     }
     cartao.appendChild(texto);
-    if (x.imagem) {
-      const img = el('img');
-      img.src = x.imagem;
-      img.alt = '';
-      cartao.appendChild(img);
-    }
+    if (/^[\w-]+$/.test(x.cena || '')) cartao.prepend(cenaConvite(x));
     return cartao;
   }
 
@@ -453,6 +483,20 @@
 
     atualizarBotaoTopo();
   }
+
+  // Atalho para quem usa o teclado: as setas laterais passam os slides que estão à vista.
+  document.addEventListener('keydown', e => {
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!dir || !atual || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') || e.target.closest?.('input, select, textarea')) return;
+    const meio = innerHeight / 2;
+    const alvo = Array.from(view.children).filter(s => s.deslocar).find(s => {
+      const r = s.querySelector('.slides-rail').getBoundingClientRect();
+      return r.top < meio + 120 && r.bottom > meio - 120;
+    });
+    if (!alvo) return;
+    e.preventDefault();
+    alvo.deslocar(dir);
+  });
 
   function atualizarBotaoTopo() {
     const botao = document.getElementById('project-open-viewer');

@@ -198,9 +198,10 @@ addEventListener('scroll',()=>{const y=rola(),a=yRoda,t=performance.now();yRoda=
   if(fixo!==null)return segura();
   if(rumo>0&&a<-2&&y>0)prende(0,t);else if(rumo>0&&a>=0&&a<FOLGA-1&&y>FOLGA)prende(FOLGA,t);else if(rumo<0&&a>pouso(N)+2&&y<pouso(N))prende(pouso(N),t)},{passive:true});
 // No teclado, as teclas de rolar também andam uma decoração
-addEventListener('keydown',e=>{const s={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1,' ':e.shiftKey?-1:1}[e.key],y=rola(),t=e.timeStamp;
+addEventListener('keydown',e=>{const s={ArrowDown:1,PageDown:1,ArrowRight:1,ArrowUp:-1,PageUp:-1,ArrowLeft:-1,' ':e.shiftKey?-1:1}[e.key],y=rola(),t=e.timeStamp;
   if(!s||!guia()||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||y>INI[N]+20||e.target.closest?.('dialog,#mapa,input,select,textarea'+(e.key===' '?',button,a':'')))return;
-  if(y<-2||livre(y,s)){fixo=null;tRoda=t;rumo=s;return}
+  const lado=e.key.startsWith('ArrowL')||e.key.startsWith('ArrowR');if(lado&&y<-2){if(s>0){e.preventDefault();tPasso=t;prende(0,t)}return}
+  if(!lado&&(y<-2||livre(y,s))){fixo=null;tRoda=t;rumo=s;return}
   const n=Math.round(alvoP(y));if(n===N&&s>0)return;e.preventDefault();if(t-tPasso<(e.repeat?380:120))return;tPasso=t;fixo=pouso(lim(n+s,0,N));segura()});
 const forca=d=>{if(d<=0||!corpo.classList.contains('preso')||rola()<INI[N]-2)return;impulso=lim(impulso+Math.min(d,240)/1000);$('segue').classList.add('pulsa')};
 let dedo=0;addEventListener('wheel',e=>forca(e.deltaY*(e.deltaMode?30:1)),{passive:true});addEventListener('touchstart',e=>dedo=e.touches[0].clientY,{passive:true});addEventListener('touchmove',e=>{const y=e.touches[0].clientY;forca((dedo-y)*2.5);dedo=y},{passive:true});
@@ -230,6 +231,8 @@ const LIVRO=Array.from({length:38},(_,i)=>String(i).padStart(2,'0'));
 $('livro').innerHTML=LIVRO.map((n,i)=>pag(n,i,altLivro(i))).join('');
 let capAtual=-1;const livro=fita($('livro'),$('la'),$('lp'),$('ln'),i=>{const n=CAP.findLastIndex(x=>x[2]<=i);if(n===capAtual)return;capAtual=n;const cs=$('caps');[...cs.children].forEach((b,j)=>{b.classList.toggle('aqui',j===n);b.setAttribute('aria-pressed',j===n)});const b=cs.children[n];b&&cs.scrollTo({left:b.offsetLeft-cs.offsetLeft-cs.clientWidth/2+b.offsetWidth/2,behavior:suave()})});
 $('caps').onclick=e=>{const b=e.target.closest('button');b&&livro.vai(+b.dataset.i,'auto')};
+// Com o e-book à vista, as setas laterais viram as páginas mesmo sem clicar nele antes
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest?.('input,select,textarea,#caps'))return;const r=$('livro').getBoundingClientRect(),m=innerHeight/2;if(r.top<m&&r.bottom>m){e.preventDefault();livro.vai(livro.at()+d)}});
 // Janela com todos os slides à vista embaixo, para ficar claro quantos são
 let nomes=i=>'',saida=null;const marcaTira=i=>{$('pt').textContent=nomes(i);const t=$('tira');[...t.children].forEach((b,j)=>{b.classList.toggle('aqui',j===i);b.setAttribute('aria-pressed',j===i)});const b=t.children[i];b&&t.scrollTo({left:b.offsetLeft-t.clientWidth/2+b.offsetWidth/2,behavior:suave()})};
 const album=fita($('fita'),$('pa'),$('pp'),$('pn'),marcaTira);

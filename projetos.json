@@ -93,8 +93,8 @@
         }
       ],
       "descricao": {
-        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de \"Projeto Empreendedor\", na faculdade de Design.",
-        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the \"Entrepreneurial Project\" course in the Design program."
+        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de “Projeto Empreendedor”, na faculdade de Design.",
+        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the “Entrepreneurial Project” course in the Design program."
       },
       "capa": "https://i.imgur.com/IjAAVc4.jpg",
       "tipo": "pagina",
@@ -172,7 +172,7 @@
           "pt": "Com pressa? Siga nesta mesma página.",
           "en": "In a hurry? Keep going on this page."
         },
-        "imagem": "skambo/convite.webp",
+        "cena": "convite",
         "cor": "#024128"
       },
       "blocos": [
@@ -182,17 +182,6 @@
           "alt": {
             "pt": "Brandbook da marca SKAMBO",
             "en": "SKAMBO brandbook"
-          }
-        },
-        {
-          "bloco": "texto",
-          "titulo": {
-            "pt": "Observação",
-            "en": "Disclaimer"
-          },
-          "texto": {
-            "pt": "A marca foi toda feita por mim; os mockups foram feitos de forma colaborativa com IA generativa. A versão interativa tem ideia e direção criativa minhas, com código e 3D feitos com apoio de IA.",
-            "en": "The brand was entirely made by me; the mockups were made collaboratively with generative AI. The interactive version has my concept and creative direction, with code and 3D made with AI support."
           }
         },
         {
@@ -232,6 +221,14 @@
             "public/images/skambal-09-depoimento-davi.jpg",
             "public/images/skambal-10-encerramento.jpg"
           ]
+        },
+        {
+          "bloco": "texto",
+          "rodape": true,
+          "texto": {
+            "pt": "Marca feita por mim. Versão interativa com ideia e direção criativa minhas; código, 3D e mockups com apoio de IA.",
+            "en": "Brand made by me. Interactive version with my concept and creative direction; code, 3D and mockups with AI support."
+          }
         }
       ]
     },
@@ -252,7 +249,7 @@
       ],
       "descricao": {
         "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
-        "en": "Project developed as an exercise during the Apple Developer Academy selection process, completed in just one day. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the \"Double Diamond\" design process."
+        "en": "Project developed as an exercise during the Apple Developer Academy selection process, completed in just one day. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the “Double Diamond” design process."
       },
       "capa": "public/images/wyllbrito_tarefa01@2x.jpg",
       "tipo": "pagina",

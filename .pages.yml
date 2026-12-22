@@ -94,7 +94,7 @@ content:
               - { name: texto, label: Texto, component: longo }
               - { name: botao, label: Texto do botão, component: curto }
               - { name: nota, label: Frase menor abaixo do botão (leva aos slides da página), component: curto }
-              - { name: imagem, label: Imagem (fundo transparente), type: string }
+              - { name: cena, label: Nome da prévia animada na pasta (não alterar), type: string }
               - { name: cor, label: "Cor de fundo (ex.: #024128)", type: string }
           - name: blocos
             label: Blocos da página (para o tipo pagina)
