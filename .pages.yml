@@ -85,6 +85,17 @@ content:
               - { name: papel, label: Meu papel, component: curto }
               - { name: ano, label: Ano de realização, component: curto }
               - { name: escopo, label: Escopo do projeto, component: curto }
+          - name: experiencia
+            label: Convite para a versão interativa (opcional; aparece antes dos blocos)
+            type: object
+            fields:
+              - { name: endereco, label: Pasta da versão interativa (não alterar), type: string }
+              - { name: titulo, label: Título, component: curto }
+              - { name: texto, label: Texto, component: longo }
+              - { name: botao, label: Texto do botão, component: curto }
+              - { name: nota, label: Frase menor abaixo do botão (leva aos slides da página), component: curto }
+              - { name: imagem, label: Imagem (fundo transparente), type: string }
+              - { name: cor, label: "Cor de fundo (ex.: #024128)", type: string }
           - name: blocos
             label: Blocos da página (para o tipo pagina)
             type: block

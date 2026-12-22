@@ -5,6 +5,7 @@
   'use strict';
   let projetos = [];
   let atual = null;
+  let voltou = false;
   let carregado = false;
   let falhou = false;
   let imagens = [];      // todas as imagens da página atual, na ordem em que aparecem
@@ -360,6 +361,37 @@
     alvo.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
   }
 
+  // Convite para a versão interativa do projeto, numa pasta própria do site. O cartão inteiro
+  // abre a versão; a frase menor leva aos slides, que seguem logo abaixo.
+  function blocoConvite(x) {
+    if (!x || !/^[\w-]+\/$/.test(x.endereco || '')) return null;
+    const cartao = el('section', 'convite');
+    if (/^#[0-9a-f]{6}$/i.test(x.cor || '')) cartao.style.setProperty('--cor', x.cor);
+    const texto = el('div', 'convite-texto');
+    const link = el('a', 'convite-botao', t(x.botao));
+    link.href = x.endereco;
+    link.insertAdjacentHTML('beforeend', seta('dir'));
+    link.addEventListener('click', () => { try { sessionStorage.setItem('wyll-convite', Math.round(scrollY)); } catch {} });
+    texto.append(el('h2', 'font-display', t(x.titulo)), el('p', '', semPartir(t(x.texto))), link);
+    if (t(x.nota)) {
+      const nota = el('button', 'convite-nota', t(x.nota));
+      nota.type = 'button';
+      nota.addEventListener('click', () => {
+        const topo = cartao.nextElementSibling.getBoundingClientRect().top + scrollY - 100;
+        window.scrollTo({ top: topo, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      });
+      texto.appendChild(nota);
+    }
+    cartao.appendChild(texto);
+    if (x.imagem) {
+      const img = el('img');
+      img.src = x.imagem;
+      img.alt = '';
+      cartao.appendChild(img);
+    }
+    return cartao;
+  }
+
   function desenhar() {
     const p = atual;
     imagens = [];
@@ -391,6 +423,9 @@
       });
       view.appendChild(caixa);
     }
+
+    const convite = blocoConvite(p.experiencia);
+    if (convite) view.appendChild(convite);
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
@@ -436,7 +471,12 @@
     atual = p;
     mostrarVista();
     desenhar();
-    if (outro) window.scrollTo(0, 0);
+    if (!outro) return;
+    // Quem volta da versão interativa reaparece na altura em que estava.
+    let altura = 0;
+    if (CHEGADA === 'projeto' && !voltou) try { altura = +sessionStorage.getItem('wyll-convite') || 0; } catch {}
+    voltou = true;
+    window.scrollTo({ top: altura, behavior: 'instant' });
   }
 
   function resolver() {

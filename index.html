@@ -389,7 +389,7 @@
         }
         .grain-title-ink { background-color: var(--ink); }
         .grain-title-accent { background-color: var(--accent-text); }
-        [data-i18n="marquee"] {
+        [data-i18n^="marquee"] {
             background-image: var(--grain-bg);
             background-color: var(--accent-text);
             background-blend-mode: multiply;
@@ -406,7 +406,7 @@
         }
         body { font-family: 'Satoshi', sans-serif; }
         body .font-sans, button, a, select, input, textarea { font-family: 'Satoshi', sans-serif; }
-        body :is(h1, h2, h3, h4, h5, h6), body .font-display, body [data-i18n="marquee"] {
+        body :is(h1, h2, h3, h4, h5, h6), body .font-display, body [data-i18n^="marquee"] {
             font-family: 'Petrona', serif;
         }
         body :is(h1, h2, h3, h4) { letter-spacing: -.02em; }
@@ -428,7 +428,7 @@
         }
         html.dark #quote-banner blockquote::before { color: rgba(133, 191, 124, .26); }
         #quote-banner blockquote, #quote-banner figcaption { position: relative; z-index: 1; }
-        [data-i18n="marquee"] { text-transform: lowercase; }
+        [data-i18n^="marquee"] { text-transform: lowercase; }
         body .text-accent { color: var(--accent-text); }
         /* Textos de apoio: tom que mantém 4,5:1 ou mais sobre o papel e os cards. */
         :is([data-i18n^="info-"][data-i18n$="-label"], [data-i18n^="hero-"][data-i18n$="-title"]) { color: #666960; }
@@ -815,6 +815,31 @@
 
         /* Pílulas de info do hero (Atualmente/Base/Disponibilidade): a mesma
            cartolina, só que parada e mais discreta — não é botão. */
+        /* Convite para a versão interativa de um projeto */
+        .convite { --cor: #1c1917; position: relative; display: grid; grid-template-columns: 1fr minmax(0, 46%); align-items: center; min-height: 340px; margin-bottom: 4rem; overflow: hidden; border-radius: 1.5rem; background: var(--cor); color: #f4f1ea; box-shadow: 0 20px 25px -5px #0002, 0 8px 10px -6px #0002; }
+        .convite-texto { padding: 2.5rem; }
+        .convite h2 { font-size: 2.25rem; line-height: 1.12; font-weight: 700; text-wrap: balance; }
+        .convite p { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+        .convite-botao { display: inline-flex; align-items: center; gap: .625rem; min-height: 48px; margin-top: 1.5rem; padding: 0 1.25rem; border-radius: .75rem; background: #f4f1ea; color: var(--cor); font-weight: 700; transition: background .25s; }
+        .convite img { align-self: stretch; width: 100%; height: calc(100% - 1.75rem); min-height: 0; margin-top: 1.75rem; padding-right: 1.25rem; object-fit: contain; object-position: bottom; transition: translate .5s cubic-bezier(.2,.8,.3,1); }
+        .convite-botao::after { content: ''; position: absolute; z-index: 1; inset: 0; }
+        .convite-nota { position: relative; z-index: 2; display: block; min-height: 44px; margin-top: 1rem; font-size: .9375rem; text-align: left; opacity: .78; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: opacity .2s, text-decoration-color .2s; }
+        .convite-nota:hover { opacity: 1; text-decoration-color: currentColor; }
+        .convite:has(.convite-botao:hover, .convite-botao:focus-visible) img { translate: 0 -14px; }
+        .convite-botao:hover { background: #fff; }
+        .convite :focus-visible { outline: 3px solid #f4f1ea; outline-offset: 4px; }
+        @media (max-width: 767px) {
+            .convite { grid-template-columns: 1fr; }
+            .convite img { order: -1; height: 230px; margin-top: 1.5rem; padding: 0 1rem; object-fit: cover; object-position: top; }
+            .convite-texto { padding: 1.25rem 1.5rem 1.5rem; background: var(--cor); }
+            .convite h2 { font-size: 1.75rem; }
+            .convite p { font-size: 1rem; }
+            .convite > img { align-self: auto; }
+            .convite-botao { display: flex; justify-content: center; }
+            .convite-nota { width: 100%; margin-top: .5rem; text-align: center; }
+        }
+        @media (max-width: 359px) { .convite h2 { font-size: 1.375rem; } }
+        @media (prefers-reduced-motion: reduce) { .convite img { transition: none; } }
         .paper-plate {
             position: relative;
             background: var(--paper-card);
@@ -858,7 +883,9 @@
             margin: 0 -4px -4px 0;
         }
         .tags-row::-webkit-scrollbar { display: none; }
-        @media (max-width: 359px) { .tags-row .tag-pill { padding-inline: 14px; } }
+        /* No celular as etiquetas encolhem um pouco para três caberem na mesma linha. */
+        @media (max-width: 767px) { .tags-row { gap: 6px; } .tags-row .tag-pill { padding-inline: 10px; font-size: 11px; } }
+        @media (max-width: 374px) { .tags-row { gap: 4px; } .tags-row .tag-pill { padding-inline: 8px; } }
 
         /* Galeria em slides laterais: usada só onde as fotos são bem largas
            (ex.: SKAMBAL) — faz mais sentido passar o dedo pro lado, como num
@@ -1138,24 +1165,24 @@
                 <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
                     <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                     </div>
 
                     <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                     </div>
                 </div>
 
@@ -1225,24 +1252,24 @@
                 <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
                     <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                     </div>
 
                     <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                         <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
+                        <span aria-hidden="true" data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
                     </div>
                 </div>
             </section>
@@ -1518,6 +1545,7 @@
                 "preview-pages": "Pré-visualização das páginas",
 
                 "marquee": "⛤ human-centered designer",
+                "marquee-2": "⛤ curious explorer",
 
                 "back-label": "Voltar para onde você estava",
                 "home-label": "Voltar ao início do portfólio de Wyll Brito",
@@ -1600,6 +1628,7 @@
                 "preview-pages": "Page preview",
 
                 "marquee": "⛤ human-centered designer",
+                "marquee-2": "⛤ curious explorer",
 
                 "back-label": "Back to where you were",
                 "home-label": "Return to the beginning of Wyll Brito’s portfolio",
@@ -1959,8 +1988,8 @@
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
     <script src="projetos.js?v=20261222-5"></script>
-    <script src="textos.js?v=20261222-1"></script>
-    <script src="paginas.js?v=20261222-4"></script>
+    <script src="textos.js?v=20261222-2"></script>
+    <script src="paginas.js?v=20261222-6"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

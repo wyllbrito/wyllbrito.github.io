@@ -9,6 +9,10 @@
         {
           "pt": "Estudo de caso em UX",
           "en": "UX Case Study"
+        },
+        {
+          "pt": "Interativo",
+          "en": "Interactive"
         }
       ],
       "descricao": {
@@ -82,6 +86,10 @@
         {
           "pt": "Editorial",
           "en": "Editorial"
+        },
+        {
+          "pt": "Interativo",
+          "en": "Interactive"
         }
       ],
       "descricao": {
@@ -108,6 +116,124 @@
         }
       },
       "blocos": []
+    },
+    {
+      "titulo": {
+        "pt": "SKAMBO",
+        "en": "SKAMBO"
+      },
+      "tag": [
+        {
+          "pt": "Branding",
+          "en": "Branding"
+        },
+        {
+          "pt": "Interativo",
+          "en": "Interactive"
+        }
+      ],
+      "descricao": {
+        "pt": "Projeto acadêmico de Branding para a matéria homônima. Aplicação de conceitos e desenvolvimento da identidade.",
+        "en": "Branding academic project for the homonymous course. Application of concepts and identity development."
+      },
+      "capa": "images/SKAMBO BRANDBOOK@2x (1).jpg",
+      "tipo": "pagina",
+      "pagina": "SKAMBO",
+      "slug": "SKAMBO",
+      "info": {
+        "papel": {
+          "pt": "Idealizador e criador",
+          "en": "Ideation and creation"
+        },
+        "ano": {
+          "pt": "2026",
+          "en": "2026"
+        },
+        "escopo": {
+          "pt": "Branding",
+          "en": "Branding"
+        }
+      },
+      "experiencia": {
+        "endereco": "skambo/",
+        "titulo": {
+          "pt": "SKAMBO: descubra interagindo",
+          "en": "SKAMBO: discover by playing"
+        },
+        "texto": {
+          "pt": "Monte seu skate e conheça a marca ao longo do caminho. São as mesmas informações, em um formato interativo e gamificado.",
+          "en": "Build your skateboard and get to know the brand along the way. It is the same information, in an interactive, gamified format."
+        },
+        "botao": {
+          "pt": "Montar o skate",
+          "en": "Build the skateboard"
+        },
+        "nota": {
+          "pt": "Com pressa? Siga nesta mesma página.",
+          "en": "In a hurry? Keep going on this page."
+        },
+        "imagem": "skambo/convite.webp",
+        "cor": "#024128"
+      },
+      "blocos": [
+        {
+          "bloco": "imagem",
+          "imagem": "public/images/SKAMBO BRANDBOOK@2x (2).jpg",
+          "alt": {
+            "pt": "Brandbook da marca SKAMBO",
+            "en": "SKAMBO brandbook"
+          }
+        },
+        {
+          "bloco": "texto",
+          "titulo": {
+            "pt": "Observação",
+            "en": "Disclaimer"
+          },
+          "texto": {
+            "pt": "A marca foi toda feita por mim; os mockups foram feitos de forma colaborativa com IA generativa. A versão interativa tem ideia e direção criativa minhas, com código e 3D feitos com apoio de IA.",
+            "en": "The brand was entirely made by me; the mockups were made collaboratively with generative AI. The interactive version has my concept and creative direction, with code and 3D made with AI support."
+          }
+        },
+        {
+          "bloco": "sequencia",
+          "titulo": {
+            "pt": "Análise de similares",
+            "en": "Analysis of similar products"
+          },
+          "imagens": [
+            "public/images/similares-2_page-0001.jpg",
+            "public/images/similares-1_page-0001.jpg",
+            "public/images/similares_page-0001.jpg"
+          ]
+        },
+        {
+          "bloco": "texto",
+          "titulo": {
+            "pt": "SKAMBAL: Experiência de Marca",
+            "en": "SKAMBAL: Brand Experience"
+          },
+          "texto": {
+            "pt": "Desdobramento do branding em uma experiência de marca: o SKAMBAL, evento de troca de peças e primeiras remadas de skate promovido pela SKAMBO.",
+            "en": "An extension of the branding into a brand experience: SKAMBAL, a part-swap and first-ride skate event hosted by SKAMBO."
+          }
+        },
+        {
+          "bloco": "slides",
+          "imagens": [
+            "public/images/skambal-01-capa.jpg",
+            "public/images/skambal-02-conceito.jpg",
+            "public/images/skambal-03-leve-monte.jpg",
+            "public/images/skambal-04-ande.jpg",
+            "public/images/skambal-05-local.jpg",
+            "public/images/skambal-06-cronograma.jpg",
+            "public/images/skambal-07-depoimento-bia.jpg",
+            "public/images/skambal-08-depoimento-lia.jpg",
+            "public/images/skambal-09-depoimento-davi.jpg",
+            "public/images/skambal-10-encerramento.jpg"
+          ]
+        }
+      ]
     },
     {
       "titulo": {
@@ -150,99 +276,6 @@
         {
           "bloco": "imagem",
           "imagem": "public/images/wyllbrito_tarefa01@2x (1).jpg"
-        }
-      ]
-    },
-    {
-      "titulo": {
-        "pt": "SKAMBO",
-        "en": "SKAMBO"
-      },
-      "tag": [
-        {
-          "pt": "Branding",
-          "en": "Branding"
-        }
-      ],
-      "descricao": {
-        "pt": "Projeto acadêmico de Branding para a matéria homônima. Aplicação de conceitos e desenvolvimento da identidade.",
-        "en": "Branding academic project for the homonymous course. Application of concepts and identity development."
-      },
-      "capa": "images/SKAMBO BRANDBOOK@2x (1).jpg",
-      "tipo": "pagina",
-      "pagina": "SKAMBO",
-      "slug": "SKAMBO",
-      "info": {
-        "papel": {
-          "pt": "Idealizador e criador",
-          "en": "Ideation and creation"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "Branding",
-          "en": "Branding"
-        }
-      },
-      "blocos": [
-        {
-          "bloco": "imagem",
-          "imagem": "public/images/SKAMBO BRANDBOOK@2x (2).jpg",
-          "alt": {
-            "pt": "Brandbook da marca SKAMBO",
-            "en": "SKAMBO brandbook"
-          }
-        },
-        {
-          "bloco": "texto",
-          "titulo": {
-            "pt": "Observação",
-            "en": "Disclaimer"
-          },
-          "texto": {
-            "pt": "Tudo foi feito por mim; os mockups foram feitos de forma colaborativa com IA generativa.",
-            "en": "Everything made by me, mockups made collaboratively with generative AI."
-          }
-        },
-        {
-          "bloco": "sequencia",
-          "titulo": {
-            "pt": "Análise de similares",
-            "en": "Analysis of similar products"
-          },
-          "imagens": [
-            "public/images/similares-2_page-0001.jpg",
-            "public/images/similares-1_page-0001.jpg",
-            "public/images/similares_page-0001.jpg"
-          ]
-        },
-        {
-          "bloco": "texto",
-          "titulo": {
-            "pt": "SKAMBAL: Experiência de Marca",
-            "en": "SKAMBAL: Brand Experience"
-          },
-          "texto": {
-            "pt": "Desdobramento do branding em uma experiência de marca: o SKAMBAL, evento de troca de peças e primeiras remadas de skate promovido pela SKAMBO.",
-            "en": "An extension of the branding into a brand experience: SKAMBAL, a part-swap and first-ride skate event hosted by SKAMBO."
-          }
-        },
-        {
-          "bloco": "slides",
-          "imagens": [
-            "public/images/skambal-01-capa.jpg",
-            "public/images/skambal-02-conceito.jpg",
-            "public/images/skambal-03-leve-monte.jpg",
-            "public/images/skambal-04-ande.jpg",
-            "public/images/skambal-05-local.jpg",
-            "public/images/skambal-06-cronograma.jpg",
-            "public/images/skambal-07-depoimento-bia.jpg",
-            "public/images/skambal-08-depoimento-lia.jpg",
-            "public/images/skambal-09-depoimento-davi.jpg",
-            "public/images/skambal-10-encerramento.jpg"
-          ]
         }
       ]
     },

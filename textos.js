@@ -29,7 +29,7 @@
       ['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'],
       [],
       ['além da teoria acadêmica', 'ser humano', 'olhar treinado para identificar fricções'],
-      ['e além'],
+      ['e além', 'experiência inteira'],
       [{ trecho: 'otimizar processos e criar soluções que resolvam problemas humanos', estilo: 'italico' }],
       [{ trecho: 'Design centrado em seres humanos.', estilo: 'negrito-italico' }],
       ['humano']
@@ -38,7 +38,7 @@
       ['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'],
       [],
       ['beyond academic theory', 'human being', 'trained eye for spotting operational friction'],
-      ['and beyond'],
+      ['and beyond', 'whole experience'],
       [{ trecho: 'optimizing processes and creating solutions that solve human problems', estilo: 'italico' }],
       [{ trecho: 'Design centered on human beings.', estilo: 'negrito-italico' }],
       ['human']
