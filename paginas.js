@@ -47,8 +47,6 @@
   }
   const icone = d => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   const ICONES = {
-    anterior: icone('<path d="m15 18-6-6 6-6"/>'),
-    proxima: icone('<path d="m9 18 6-6-6-6"/>'),
     fechar: icone('<path d="M18 6 6 18M6 6l12 12"/>'),
     ampliar: icone('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
     zoomMais: icone('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>'),
@@ -176,7 +174,8 @@
           if (botoesDados.length) {
             const acoes = el('div', 'flex flex-wrap items-center gap-3');
             botoesDados.forEach((bt, i) => {
-              const a = el('a', 'inline-block rounded-xl px-5 py-3 text-xs font-bold transition-colors ' + (i === 0 ? btnPrimario : btnSecundario), t(bt.titulo));
+              const a = el('a', 'inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-bold transition-colors ' + (i === 0 ? btnPrimario : btnSecundario), t(bt.titulo).replace(/[↗→]/gu, '').trim());
+              a.insertAdjacentHTML('beforeend', seta('fora'));
               a.href = bt.link;
               a.target = '_blank';
               a.rel = 'noopener noreferrer';
@@ -274,12 +273,12 @@
     const deslocar = dir => trilho.scrollBy({ left: dir * trilho.clientWidth * .85, behavior: movimento() });
     const anterior = el('button', 'slides-nav slides-nav-prev paper-btn');
     anterior.type = 'button';
-    anterior.innerHTML = ICONES.anterior;
+    anterior.innerHTML = seta('esq');
     anterior.setAttribute('aria-label', T('viewer-prev'));
     anterior.addEventListener('click', () => deslocar(-1));
     const proxima = el('button', 'slides-nav slides-nav-next paper-btn');
     proxima.type = 'button';
-    proxima.innerHTML = ICONES.proxima;
+    proxima.innerHTML = seta('dir');
     proxima.setAttribute('aria-label', T('viewer-next'));
     proxima.addEventListener('click', () => deslocar(1));
     palco.append(anterior, proxima);
@@ -407,10 +406,12 @@
       }
     });
 
-    // Fim da página: mesma aparência do link "Ver projeto completo" da lista.
+    // Fim da página: o mesmo botão da página da Elaine.
     const rodape = el('div', 'mt-16 pt-10 border-t border-neutral-200/80 dark:border-neutral-800/80 text-center');
-    const topo = el('button', 'project-cta', '↑ ' + T('back-to-top'));
+    const topo = el('button', 'paper-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-xl pl-4 pr-5 text-xs font-bold tracking-widest text-accent');
     topo.type = 'button';
+    topo.innerHTML = seta('cima');
+    topo.append(el('span', '', T('back-to-top')));
     topo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: movimento() }));
     rodape.appendChild(topo);
     view.appendChild(rodape);
@@ -458,7 +459,9 @@
       const message = el('p', 'project-status', mensagens[currentLang][falhou ? 'erro' : 'ausente']);
       message.setAttribute('role', 'alert');
       view.appendChild(message);
-      const acao = el('button', 'project-retry', falhou ? mensagens[currentLang].repetir : '← ' + T('all-projects'));
+      const acao = el('button', 'project-retry');
+      if (!falhou) acao.innerHTML = seta('esq');
+      acao.append(el('span', '', falhou ? mensagens[currentLang].repetir : T('all-projects')));
       acao.type = 'button';
       acao.onclick = () => {
         if (!falhou) { switchView('portfolio'); return; }
@@ -489,11 +492,11 @@
         '<div class="lb-error" hidden><p role="alert"></p><button type="button" class="lb-retry"></button></div>' +
       '</div>' +
       '<div class="lb-scroll-hint" aria-hidden="true">' +
-        '<span class="lb-scroll-hint-dot">' + icone('<path d="M12 5v14M6 13l6 6 6-6"/>') + '</span>' +
+        '<span class="lb-scroll-hint-dot">' + seta('baixo') + '</span>' +
         '<span class="lb-scroll-hint-label"></span>' +
       '</div>' +
-      '<button type="button" class="lb-nav lb-prev">' + ICONES.anterior + '</button>' +
-      '<button type="button" class="lb-nav lb-next">' + ICONES.proxima + '</button>' +
+      '<button type="button" class="lb-nav lb-prev">' + seta('esq') + '</button>' +
+      '<button type="button" class="lb-nav lb-next">' + seta('dir') + '</button>' +
       '<div class="lb-thumbs" role="group"></div>';
     document.body.appendChild(dialog);
 

@@ -106,8 +106,7 @@
         link.append(label);
         // The arrow marks links that open outside the portfolio, wherever they sit in the list.
         if (p.tipo !== 'pagina' && p.tipo !== 'interno') {
-            const arrow = el('span', '', '↗'); arrow.setAttribute('aria-hidden', 'true');
-            link.append(arrow);
+            link.insertAdjacentHTML('beforeend', seta('fora'));
         }
         content.append(heading, description, link);
         corpo.append(frame, content);
