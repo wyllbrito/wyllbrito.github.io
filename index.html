@@ -69,9 +69,9 @@
 
         .dark .plantasia-shadow {
             text-shadow:
-                .024em .024em 0 #000000,
-                .048em .048em 0 #224D20,
-                .071em .071em 0 #112610,
+                .024em .024em 0 #FAFAFA,
+                .048em .048em 0 #316E2F,
+                .083em .083em 0 #1A3A19,
                 0 0 .3em rgba(73, 160, 70, 0.35);
         }
 
@@ -1332,7 +1332,7 @@
                             </div>
 
                             <div class="flex justify-between gap-3 pb-1">
-                                <span data-i18n="info-email-label" class="text-neutral-400">E-mail</span>
+                                <span data-i18n="info-email-label" class="text-neutral-400 whitespace-nowrap">E-mail</span>
                                 <a href="mailto:wyllbrito@outlook.com" class="text-accent hover:underline font-semibold text-right p-1 break-all">
                                     wyllbrito@outlook.com
                                 </a>
@@ -1687,6 +1687,9 @@
             ajusteHeroTimer = setTimeout(ajustarEstatisticasHero, 150);
         });
 
+        // Palavras com hífen (e-book, to-go) ficam inteiras: um caractere invisível impede a quebra no hífen.
+        const semPartir = texto => texto.replace(/([\p{L}\d]-)(?=[\p{L}\d])/gu, '$1\u2060');
+
         function changeLang(lang) {
             if (!Object.hasOwn(translations, lang)) return;
 
@@ -1951,9 +1954,9 @@
          paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
          Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261222-4"></script>
+    <script src="projetos.js?v=20261222-5"></script>
     <script src="textos.js?v=20261222-1"></script>
-    <script src="paginas.js?v=20261222-3"></script>
+    <script src="paginas.js?v=20261222-4"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

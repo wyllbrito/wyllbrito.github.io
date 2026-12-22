@@ -318,7 +318,7 @@
   }
 
   function blocoTexto(b) {
-    const paragrafos = t(b.texto).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    const paragrafos = semPartir(t(b.texto)).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
     if (!paragrafos.length && !t(b.titulo)) return null;
     const s = secao(b);
     paragrafos.forEach(par => {
@@ -374,7 +374,7 @@
     }
     const h1 = el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo));
     cab.appendChild(h1);
-    if (t(p.descricao)) cab.appendChild(el('p', 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed font-normal', t(p.descricao)));
+    if (t(p.descricao)) cab.appendChild(el('p', 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed font-normal', semPartir(t(p.descricao))));
     view.appendChild(cab);
     fitHeadingOneLine(h1, 48, 18);
 

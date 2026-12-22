@@ -30,7 +30,7 @@
             image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : 'contain';
             title.textContent = t(p.titulo);
             fitTitleOneLine(heading);
-            description.textContent = t(p.descricao);
+            description.textContent = semPartir(t(p.descricao));
             tags.replaceChildren();
             if (destaque) tags.append(el('span', 'tag-pill tag-pill-destaque px-5 py-2 rounded-full border text-accent text-xs font-extrabold whitespace-nowrap', T.destaque));
             if (chamada) {
