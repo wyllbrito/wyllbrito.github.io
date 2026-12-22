@@ -38,7 +38,7 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Poppins:ital,wght@0,400;0,600;1,700&display=swap">
-<link rel="stylesheet" href="pagina.css?v=20261222-2">
+<link rel="stylesheet" href="pagina.css?v=20261222-3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seta" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></symbol></svg>
@@ -105,7 +105,7 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
   </article>
   <article id="topo" data-n="Estrela" data-n-en="Star"></article>
   <i id="pista" aria-hidden="true"></i><span id="dica" aria-hidden="true"></span>
-  <button id="segue" type="button"><span data-en="See the e-book">Ver o e-book</span><svg class="ico baixo" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button>
+  <button id="segue" type="button" disabled><span id="acao" role="status"></span><svg class="ico baixo" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button>
   <ol id="trilha" aria-label="Paradas da árvore" data-en-label="Stops on the tree"></ol>
   <div id="guia"><button id="desce" type="button" aria-label="Etapa anterior" data-en-label="Previous stop"><svg class="ico baixo" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button><button id="onde" type="button" popovertarget="mapa"><span id="nome"></span><span id="passos" aria-hidden="true"></span></button><button id="sobe" type="button" aria-label="Próxima etapa" data-en-label="Next stop"><svg class="ico cima" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button></div>
   <div id="mapa" popover role="dialog" aria-label="Etapas da árvore" data-en-label="Stops on the tree"><ol></ol></div>
@@ -148,6 +148,6 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
 <div id="tira" role="group" aria-label="Todos os slides" data-en-label="All slides"></div></dialog>
 <script src="traco.js"></script>
 <script src="enfeites.js"></script>
-<script src="arvore.js?v=20261222-2"></script>
+<script src="arvore.js?v=20261222-3"></script>
 </body>
 </html>

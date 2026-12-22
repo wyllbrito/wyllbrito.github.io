@@ -39,7 +39,7 @@ function medir(){
   // Percurso: a primeira e a última parada são viagens maiores e ganham mais rolagem
   // Na base há uma folga: a página rola um tanto sem sair do lugar, para dar tempo de ler e escolher. No fim, outra, com a logo já acesa
   const passo=lim(H*.92,520,860);
-  FOLGA=passo;INI=[0];for(let i=0;i<N;i++)INI.push(INI[i]+passo*(i===0?1.3:i===N-1?3.6:1)+(i?0:FOLGA));TOTAL=INI[N]+passo*1.1;$('trilho').style.height=TOTAL+HC+'px';
+  FOLGA=passo;INI=[0];for(let i=0;i<N;i++)INI.push(INI[i]+passo*(i===0?1.3:i===N-1?3.6:1)+(i?0:FOLGA));TOTAL=INI[N]+passo*.6;$('trilho').style.height=TOTAL+HC+'px';
   art.forEach((a,i)=>{const p=P[i];p.w=!i?Math.min(W-32,820):largo?Math.min(400,W*.42):Math.min(W-24,430);a.style.setProperty('--w',p.w+'px');const h=a.offsetHeight;
     if(!i){const chao=H-h-baixo-(largo?46:38);p.x=664;p.s=Math.min(W*.92/1210,(chao-alto-14)/(CHAO-46));p.y=CHAO;p.sx=W/2;p.sy=chao;p.cx=(W-p.w)/2;p.cy=chao+(largo?26:22)}
     else if(i===N){const t=trilha?180:0;p.x=664;p.s=Math.min((W-t)*.9/1210,(H-(largo?150:190))/(CHAO-46));p.sx=W/2+t/2;p.y=392;p.sy=H*.5+(largo?18:0)}
@@ -89,11 +89,13 @@ function fundo(p,gy,br){
 
 // ---------- Movimento: a árvore persegue a rolagem e desacelera, em vez de colar nela ----------
 const sai=i=>i?INI[i]:FOLGA,alvoP=y=>{if(y>=INI[N])return N;let i=0;while(i<N-1&&y>=INI[i+1])i++;return i+lim((y-sai(i))/(INI[i+1]-sai(i)))};
-let pos=0,vel=0,brilho=0,rodando=0,antes=0,ultimo=-1;
+let pos=0,vel=0,brilho=0,espera=0,rodando=0,antes=0,ultimo=-1;
 const lista=()=>corpo.classList.contains('lista'),topo=()=>$('trilho').offsetTop,rola=()=>scrollY-topo(),visivel=()=>{const y=rola();return y<TOTAL+HC&&y>-innerHeight};
 function passoAnim(t){rodando=0;if(lista())return;const alvo=alvoP(rola()),real=lim(t-antes,8,400)/1000,dt=lim(t-antes,8,50);antes=t;const s=dt/1000,w=13,x=pos-alvo,k=(vel+w*x)*s,q=Math.exp(-w*s);pos=alvo+(x+k)*q;vel=(vel-w*k)*q;if(Math.abs(alvo-pos)<.0005&&Math.abs(vel)<.01){pos=alvo;vel=0}
   // A luz segue a rolagem, com um limite de velocidade para ninguém perder o momento
-  const luz=luzDe(pos);brilho+=lim(luz-brilho,-real/.6,real/2.3);desenha();if(visto&&rola()<INI[N-1]){visto=false;clearTimeout(abrindo);abrindo=0}if(brilho===1&&luz===1&&!visto&&!abrindo)abrindo=setTimeout(()=>{abrindo=0;if(brilho===1)libera()},1300);if((pos!==alvo||brilho!==luz)&&visivel())rodando=requestAnimationFrame(passoAnim)}
+  const luz=luzDe(pos);brilho+=lim(luz-brilho,-real/.6,real/2.3);if(visto&&brilho<.5&&rola()<INI[N])visto=false;
+  // Acesa, a logo ainda fica um instante na tela. O botão conta esse tempo junto: quando ele enche, a página está livre
+  if(!visto)espera=brilho===1&&luz===1?lim(espera+real/1.3):0;desenha();if(espera===1&&!visto)libera();if((pos!==alvo||brilho!==luz||brilho===1&&!visto)&&visivel())rodando=requestAnimationFrame(passoAnim)}
 const luzDe=p=>lim((p-(N-1)-.36)/.6);
 function pede(){if(!rodando&&visivel()){antes=performance.now();rodando=requestAnimationFrame(passoAnim)}}
 
@@ -101,7 +103,7 @@ function desenha(){
   if(!arvore||lista())return;const p=pos,i=Math.min(Math.floor(p),N-1),f=p-i,ult=i===N-1,e=sua(ult?lim((f-.03)/.33):lim((f-.08)/.84)),a=P[i],b=P[i+1];
   const s=Math.exp(mix(Math.log(a.s),Math.log(b.s),e)),u=mix(a.u,b.u,e);
   const mx=mix(a.x-(a.sx-W/2)/a.s,b.x-(b.sx-W/2)/b.s,e),my=mix(a.y-(a.sy-H/2)/a.s,b.y-(b.sy-H/2)/b.s,e),gy=(CHAO-my)*s+H/2;
-  const br=ult?brilho:0,corre=sua(lim((br-.22)/.78)),some=1-.76*corre; // br: a luz sai da estrela e percorre a logo
+  const br=ult?brilho:0,corre=(t=>t*t*(3-2*t))(lim((br-.22)/.78)),some=1-.76*corre; // br: a luz sai da estrela e percorre a logo
   c.setTransform(D,0,0,D,0,0);fundo(p,gy,corre);
   c.save();c.translate(W/2,H/2);c.scale(s,s);c.translate(-mx,-my);
   if(gy<HC+60&&br<1){c.fillStyle=`rgb(93 1 8/${.13*(1-br)})`;c.beginPath();c.ellipse(EIXO+20,CHAO+4,250,13,0,0,7);c.fill()}
@@ -118,8 +120,8 @@ function desenha(){
   let da=null;for(const o of E){const d=p-o.p;if(Math.abs(d)<.5){da=o;continue}enfeite(o,d>0?1:0,o.i,0)}
   if(da){const d=p-da.p,perto=sua(1-lim((Math.abs(d)-.12)/.38));enfeite(da,sua(lim((d+.42)/.36)),mix(da.i,P[da.p].f,perto),.1*Math.sin(d*11)*Math.exp(-Math.abs(d)*4))}
   c.globalAlpha=1;
-  if(br>0){const estrela=sua(lim(br/.22)),r=corre*1520;if(r>0)for(const[k,q]of[[1,.4],[.9,.55],[.8,1]]){c.save();c.beginPath();c.arc(1032,92,r*k,0,7);c.clip();c.globalAlpha=q;c.drawImage(aceso,0,0,1320,800);c.restore()}
-    const R=60+190*estrela+90*corre+70*Math.sin(Math.PI*lim(br/.34)),h=c.createRadialGradient(1032,92,4,1032,92,R);h.addColorStop(0,`rgb(255 224 150/${.85*estrela})`);h.addColorStop(.25,`rgb(255 180 80/${.36*estrela})`);h.addColorStop(1,'rgb(255 170 70/0)');c.fillStyle=h;c.fillRect(1032-R,92-R,2*R,2*R);c.save();estrelaEm(c);c.fillStyle='#fffaf0';c.fill(ESTRELA);c.restore()}
+  if(br>0){const estrela=sua(lim(br/.22)),r=corre*1410;if(r>0)for(const[k,q]of[[1,.4],[.9,.55],[.8,1]]){c.save();c.beginPath();c.arc(1032,92,r*k,0,7);c.clip();c.globalAlpha=q;c.drawImage(aceso,0,0,1320,800);c.restore()}
+    const R=60+190*estrela+90*corre+70*Math.sin(Math.PI*lim(br/.34))+(visto?0:60*Math.sin(Math.PI*espera)),h=c.createRadialGradient(1032,92,4,1032,92,R);h.addColorStop(0,`rgb(255 224 150/${.85*estrela})`);h.addColorStop(.25,`rgb(255 180 80/${.36*estrela})`);h.addColorStop(1,'rgb(255 170 70/0)');c.fillStyle=h;c.fillRect(1032-R,92-R,2*R,2*R);c.save();estrelaEm(c);c.fillStyle='#fffaf0';c.fill(ESTRELA);c.restore()}
   c.restore();cena={s,mx,my,p};guiar();
   art.forEach((el,j)=>{if(j===N)return;const q=P[j],d=p-j,v=sua(1-lim((Math.abs(d)-(j?.2:.1))/.27));el.style.visibility=v>.01?'visible':'hidden';if(v<=.01)return;el.style.opacity=v;el.style.transform=`translate3d(${q.cx}px,${q.cy+(j?d*70:gy-q.sy)}px,0)`});
   const n=Math.round(p);if(n!==ultimo){ultimo=n;$('nome').textContent=nomeDe(art[n]);$('desce').disabled=!n;$('sobe').disabled=n===N;[...$('mapa').firstChild.children].forEach((l,j)=>{const b=l.firstChild;b.className=j===n?'aqui':'';j===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});[...$('passos').children].forEach((l,j)=>l.className=j<=n?'foi':'');
@@ -144,14 +146,20 @@ $('passos').innerHTML='<i></i>'.repeat(N+1);
 const elos=[...document.querySelectorAll('#partes a:not(.sai)')],PARTE=['trilho','ebook','avaliacao'];
 elos.forEach((a,i)=>a.onclick=e=>{e.preventDefault();if(i){libera();$(PARTE[i]).scrollIntoView({behavior:'auto'})}else scrollTo({top:topo(),behavior:'auto'})});
 $('segue').onclick=()=>{libera();$('ebook').scrollIntoView({behavior:suave()})};
-// Quem entra na árvore só passa dela depois de ver a logo acesa. O menu e a tecla Tab liberam na hora
-let visto=false,abrindo=0;
+// Quem sobe a árvore só passa dela depois de ver a logo acesa, em toda subida. O menu e a tecla Tab liberam na hora
+let visto=false,fase=-1;
+// Um botão que se enche diz o que está acontecendo, quanto falta e de quem é a vez: 0 da pessoa (rolar), 1 da página (acender), 2 pronto
+const FASE=[['Role para acender a logo','Scroll to light the logo'],['Acendendo a logo','Lighting the logo'],['Ver o e-book','See the e-book']];
+function enche(){const b=$('segue'),n=visto&&brilho===1?2:luzDe(pos)===1?1:0;b.style.setProperty('--p',n===2?1:.8*brilho+.2*(visto?0:espera));if(n===fase)return;fase=n;b.dataset.t=$('acao').textContent=FASE[n][en()?1:0];b.classList.toggle('pronto',n===2);b.disabled=n<2}
+// Forçar a rolagem com a página presa tem resposta: o botão pulsa
+const forca=()=>{if(corpo.classList.contains('preso')&&scrollY+innerHeight>=raiz.scrollHeight-2)$('segue').classList.add('pulsa')};
+addEventListener('wheel',e=>e.deltaY>0&&forca(),{passive:true});addEventListener('touchmove',forca,{passive:true});$('segue').addEventListener('animationend',()=>$('segue').classList.remove('pulsa'));
 function libera(){visto=true;corpo.classList.remove('preso');if(cena)estado()}
 addEventListener('keydown',e=>e.key==='Tab'&&libera());
 // O cabeçalho do portfólio aparece no começo e no fim; no meio, só o menu do projeto
 function estado(){const y=scrollY,t=topo();if(!visto&&!lista()&&TOTAL){if(y>t+TOTAL+innerHeight*.3&&!corpo.classList.contains('preso'))visto=true;else corpo.classList.toggle('preso',y>t+FOLGA)}
   const preso=corpo.classList.contains('preso'),meio=y+innerHeight*.45,n=preso?0:meio>$('avaliacao').offsetTop?2:meio>$('ebook').offsetTop?1:0;
-  const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;corpo.classList.toggle('subindo',dentro&&!lista()&&y<t+TOTAL+60&&y>t-90);corpo.classList.toggle('aceso',brilho===1&&y<t+TOTAL+120);if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
+  const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;corpo.classList.toggle('subindo',dentro&&!lista()&&y<t+TOTAL+60&&y>t-90);corpo.classList.toggle('final',pos>N-1+.46&&y<t+TOTAL+120);$('subir').style.setProperty('--p',lim((y-t)/(FOLGA||1)));enche();if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
   corpo.classList.toggle('parado',!visivel());elos.forEach((a,i)=>{if(a.classList.contains('aqui')===(i===n))return;a.classList.toggle('aqui',i===n);i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
 $('volta').onclick=()=>scrollTo({top:0,behavior:'auto'});
 // Como nas outras páginas de projeto: o WB só gira, e a seta ao lado volta ao portfólio (no teclado, o link inteiro volta)
@@ -202,7 +210,7 @@ $('mapa').onclick=e=>{const b=e.target.closest('button');if(b){fechaMapa();vai(+
 $('mapa').addEventListener('toggle',e=>{if(e.newState==='open')$('mapa').querySelector('.aqui')?.focus({preventScroll:true}),$('mapa').querySelector('.aqui')?.scrollIntoView({block:'nearest'})});
 function rotulos(){$('modo').textContent=lista()?(en()?'See the tree':'Ver a árvore'):(en()?'View everything':'Ver completo');document.querySelectorAll('.ver').forEach(b=>{const n=+b.dataset.n;b.textContent=n<2?(en()?'See the slide':'Ver o slide'):en()?`See all ${n} slides`:`Ver os ${n} slides`});document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-label',(en()?'Enlarge: ':'Ampliar: ')+SLIDE[b.dataset.s][en()?1:0]));
   monta();$('trilha').innerHTML=art.map((a,i)=>`<li><button type="button" data-i="${i}">${nomeDe(a)}</button></li>`).join('');
-  $('livro').querySelectorAll('img').forEach((e,i)=>e.alt=altLivro(i));
+  fase=-1;$('livro').querySelectorAll('img').forEach((e,i)=>e.alt=altLivro(i));
   $('caps').innerHTML=CAP.map(([a,b,i])=>`<button type="button" data-i="${i}">${en()?b:a}</button>`).join('');capAtual=-1;livro.conta();ultimo=-1}
 function idioma(l){lingua=l;raiz.lang=en()?'en':'pt-BR';$('idioma').value=l;for(const[e,t]of TXT)e.innerHTML=en()?e.dataset.en:t;for(const[e,t]of ROT)e.setAttribute('aria-label',en()?e.dataset.enLabel:t);rotulos();lista()||medir()}
 $('idioma').onchange=e=>{idioma(e.target.value);guardar('wyll-lang',e.target.value)};
@@ -216,7 +224,8 @@ let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{livro.refaz();if
 idioma(ler('wyll-lang')==='en'?'en':'pt');
 document.fonts?.ready.then(()=>lista()||medir());ENFEITES.pronto.then(()=>{icones();lista()||medir()});
 if(calmo.matches)modo(true,true);
-pos=lista()?0:alvoP(rola());brilho=luzDe(pos);desenha();estado();
+// A luz sempre começa apagada, mesmo quando o navegador reabre a página já no fim da árvore
+pos=lista()?0:alvoP(rola());desenha();estado();pede();
 // Título, etiquetas, descrição e ficha vêm do Pages CMS, como no card. O que está no HTML fica valendo se a leitura falhar
 fetch('../projetos.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const p=d.projetos.find(x=>x.slug==='elainemarcante');if(!p)return;
   const ab=$('abertura'),q=s=>[...ab.querySelectorAll(s)],limpo=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/e-book/g,'e&#8209;book'),igual=(a,b)=>{const x=document.createElement('i');x.innerHTML=a;const m=x.textContent;x.innerHTML=b;return m.replace(/\u2011/g,'-')===x.textContent.replace(/\u2011/g,'-')};let mudou=false;

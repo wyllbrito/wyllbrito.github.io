@@ -71,6 +71,46 @@
     },
     {
       "titulo": {
+        "pt": "Elaine Marcante",
+        "en": "Elaine Marcante"
+      },
+      "tag": [
+        {
+          "pt": "Identidade Visual",
+          "en": "Visual Identity"
+        },
+        {
+          "pt": "Editorial",
+          "en": "Editorial"
+        }
+      ],
+      "descricao": {
+        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de \"Projeto Empreendedor\", na faculdade de Design.",
+        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the \"Entrepreneurial Project\" course in the Design program."
+      },
+      "capa": "https://i.imgur.com/IjAAVc4.jpg",
+      "tipo": "pagina",
+      "pagina": "elaine",
+      "slug": "elainemarcante",
+      "endereco": "elainemarcante/",
+      "info": {
+        "papel": {
+          "pt": "Confecção do e-book junto à cliente e ideação da logomarca",
+          "en": "E-book production and logomark ideation"
+        },
+        "ano": {
+          "pt": "2026",
+          "en": "2026"
+        },
+        "escopo": {
+          "pt": "Identidade visual e e-book editorial",
+          "en": "Visual identity and editorial e-book"
+        }
+      },
+      "blocos": []
+    },
+    {
+      "titulo": {
         "pt": "TudoGostoso (Sprint)",
         "en": "TudoGostoso (Sprint)"
       },
@@ -205,46 +245,6 @@
           ]
         }
       ]
-    },
-    {
-      "titulo": {
-        "pt": "Elaine Marcante",
-        "en": "Elaine Marcante"
-      },
-      "tag": [
-        {
-          "pt": "Identidade Visual",
-          "en": "Visual Identity"
-        },
-        {
-          "pt": "Editorial",
-          "en": "Editorial"
-        }
-      ],
-      "descricao": {
-        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de \"Projeto Empreendedor\", na faculdade de Design.",
-        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the \"Entrepreneurial Project\" course in the Design program."
-      },
-      "capa": "https://i.imgur.com/IjAAVc4.jpg",
-      "tipo": "pagina",
-      "pagina": "elaine",
-      "slug": "elainemarcante",
-      "endereco": "elainemarcante/",
-      "info": {
-        "papel": {
-          "pt": "Confecção do e-book junto à cliente e ideação da logomarca",
-          "en": "E-book production and logomark ideation"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "Identidade visual e e-book editorial",
-          "en": "Visual identity and editorial e-book"
-        }
-      },
-      "blocos": []
     },
     {
       "titulo": {
