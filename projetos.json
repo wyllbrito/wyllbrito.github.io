@@ -244,72 +244,7 @@
           "en": "Visual identity and editorial e-book"
         }
       },
-      "blocos": [
-        {
-          "bloco": "slides",
-          "titulo": {
-            "pt": "E-book (Elaine Marcante)",
-            "en": "E-book (Elaine Marcante)"
-          },
-          "imagens": [
-            "https://i.imgur.com/IjAAVc4.jpg",
-            "https://i.imgur.com/iuO6sZO.jpg",
-            "https://i.imgur.com/wh7qu0r.jpg",
-            "https://i.imgur.com/alQXJez.jpg",
-            "https://i.imgur.com/jArC4VP.jpg",
-            "https://i.imgur.com/0Wikesi.jpg",
-            "https://i.imgur.com/DZBD6ru.jpg",
-            "https://i.imgur.com/yrMyyet.jpg",
-            "https://i.imgur.com/FftFmJJ.jpg",
-            "https://i.imgur.com/qYaCVno.jpg",
-            "https://i.imgur.com/kXx9E6P.jpg",
-            "https://i.imgur.com/yLAPbJ3.jpg",
-            "https://i.imgur.com/gH7bB4Z.jpg",
-            "https://i.imgur.com/7S2RK4D.jpg",
-            "https://i.imgur.com/WAsdcqO.jpg",
-            "https://i.imgur.com/9ZuBil4.jpg",
-            "https://i.imgur.com/IRF1n50.jpg",
-            "https://i.imgur.com/yPohOdY.jpg",
-            "https://i.imgur.com/Hvq7gVv.jpg",
-            "https://i.imgur.com/jnvNpy5.jpg",
-            "https://i.imgur.com/ADQDlxb.jpg",
-            "https://i.imgur.com/TCBuvB4.jpg",
-            "https://i.imgur.com/hApOFXa.jpg",
-            "https://i.imgur.com/adsX1j5.jpg",
-            "https://i.imgur.com/omVAsqx.jpg",
-            "https://i.imgur.com/Gve66bg.jpg",
-            "https://i.imgur.com/dbORsOR.jpg",
-            "https://i.imgur.com/EsiLo3q.jpg",
-            "https://i.imgur.com/s6BikmN.jpg",
-            "https://i.imgur.com/qFA8MjR.jpg",
-            "https://i.imgur.com/j3MD096.jpg",
-            "https://i.imgur.com/tc5ymTq.jpg",
-            "https://i.imgur.com/E6NpXqI.jpg",
-            "https://i.imgur.com/PJNVlx1.jpg",
-            "https://i.imgur.com/arwVZZI.jpg",
-            "https://i.imgur.com/uPviNmz.jpg",
-            "https://i.imgur.com/j3dlB8k.jpg",
-            "https://i.imgur.com/o9xfz47.jpg"
-          ]
-        },
-        {
-          "bloco": "depoimento",
-          "nome": "Elaine",
-          "foto": "public/images/elaine-depoimento.jpg",
-          "texto": {
-            "pt": "Olá Will tudo bem?\nSó queria dizer que eu amei o e-book que você criou! Eu estava lendo agora com mais calma e você pegou exatamente a ideia de emoção que eu eu gostaria de transmitir.\nAté me emocionei 🥹\nMuito obrigada mesmo de coração! 🙏🏻\nQue Deus abençoe muito sua trajetória e tenho certeza que será um grande profissional!",
-            "en": "Hi Will, how are you?\nI just wanted to say I loved the e-book you made! I was reading it again, slower this time, and you captured exactly the feeling I wanted to convey.\nI even got emotional 🥹\nThank you so much, from the bottom of my heart! 🙏🏻\nMay God bless your journey, I'm sure you'll be a great professional!"
-          }
-        },
-        {
-          "bloco": "imagem",
-          "titulo": {
-            "pt": "Apresentação da logomarca",
-            "en": "Logo presentation"
-          },
-          "imagem": "https://i.imgur.com/g6vCW5w.jpg"
-        }
-      ]
+      "blocos": []
     },
     {
       "titulo": {

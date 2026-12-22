@@ -402,10 +402,9 @@
         /* A citação preserva sua tipografia e itálico originais. */
         #quote-banner blockquote { font-family: 'Fondamento', serif; }
         #quote-banner figcaption { font-family: 'Satoshi', sans-serif; }
-        /* Aspas gigantes atrás de toda a citação (Frank Chimero): mesmo
-           tratamento do card de depoimento da Elaine — par desalinhado e
-           girado, como profundidade de fundo, em vez de um selo pequeno
-           colado no início do texto. */
+        /* Aspas gigantes atrás de toda a citação (Frank Chimero): par
+           desalinhado e girado, como profundidade de fundo, em vez de um selo
+           pequeno colado no início do texto. */
         #quote-banner figure {
             position: relative;
             overflow: hidden;
@@ -432,36 +431,6 @@
         }
         html.dark #quote-banner figure::before { color: rgba(133, 191, 124, .2); }
         #quote-banner blockquote, #quote-banner figcaption { position: relative; z-index: 1; }
-        /* Aspas gigantes do card de depoimento (Elaine Marcante e outros):
-           marca d'água atrás do cartão inteiro — foto, nome e texto por cima.
-           Par de aspas (abre+fecha) desalinhado e levemente girado, jogado
-           pro canto, pra funcionar como profundidade de fundo (referência:
-           slides de reviews do Echo Dot) em vez de um selo centralizado. */
-        .depoimento-card {
-            position: relative;
-            overflow: hidden;
-            container-type: inline-size;
-        }
-        .depoimento-card::before {
-            content: '\201C\201D';
-            position: absolute;
-            top: 4%;
-            right: 4%;
-            font-family: Georgia, 'Times New Roman', serif;
-            font-style: normal;
-            font-weight: 700;
-            font-size: 56cqw;
-            line-height: 1;
-            letter-spacing: -0.04em;
-            transform: rotate(-4deg);
-            transform-origin: top right;
-            color: rgba(73, 160, 70, .3);
-            pointer-events: none;
-            user-select: none;
-            white-space: nowrap;
-        }
-        html.dark .depoimento-card::before { color: rgba(133, 191, 124, .26); }
-        .depoimento-topo, .depoimento-texto { position: relative; z-index: 1; }
         [data-i18n="marquee"] { text-transform: lowercase; }
         body .text-accent { color: var(--accent-text); }
         /* Textos de apoio: tom que mantém 4,5:1 ou mais sobre o papel e os cards. */
@@ -879,23 +848,6 @@
         }
         .tags-row::-webkit-scrollbar { display: none; }
         @media (max-width: 359px) { .tags-row .tag-pill { padding-inline: 14px; } }
-
-        /* Campos do formulário: a mesma cartolina da família, mas com o recorte
-           para dentro — uma linha do caderninho onde se escreve, em vez de um
-           botão que se aperta pra fora. */
-        .paper-field {
-            background: var(--paper-card);
-            border: 1.5px solid var(--paper-border) !important;
-            box-shadow: inset 2px 2px 0 var(--paper-border);
-            transition: border-color .15s ease, box-shadow .15s ease;
-        }
-        .paper-field::placeholder { color: rgba(36,38,34,.42); }
-        html.dark .paper-field::placeholder { color: rgba(240,237,229,.38); }
-        .paper-field:focus, .paper-field:focus-visible {
-            outline: none;
-            border-color: var(--accent-text) !important;
-            box-shadow: inset 2px 2px 0 rgba(73,160,70,.4);
-        }
 
         /* Galeria em slides laterais: usada só onde as fotos são bem largas
            (ex.: SKAMBAL) — faz mais sentido passar o dedo pro lado, como num
@@ -1513,7 +1465,6 @@
                 "slide-label": "Imagem",
                 "viewer-label": "Tela cheia",
                 "back-to-top": "De volta ao topo",
-                "depoimento-label": "Cliente",
                 "viewer-open": "Abrir imagens em tela cheia",
                 "viewer-enlarge": "Ampliar imagem",
                 "viewer-close": "Fechar (Esc)",
@@ -1593,7 +1544,6 @@
                 "slide-label": "Image",
                 "viewer-label": "Full screen",
                 "back-to-top": "Back to top",
-                "depoimento-label": "Client",
                 "viewer-open": "Open images in full screen",
                 "viewer-enlarge": "Enlarge image",
                 "viewer-close": "Close (Esc)",

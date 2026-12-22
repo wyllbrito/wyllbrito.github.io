@@ -58,4 +58,4 @@ const pronto=Promise.all(['camisa-frente','camisa-costas','enfeite-claro','enfei
 // Entrega cada enfeite já pintado no tamanho pedido (raio em pixels da tela) e com a sua moldura: largura, altura e centro
 const DISCO=[2.48,2.72,1.24,1.56],LARGO=[3.7,2.9,1.85,1.6],medida=n=>n==='camisas'||n==='enfeites'||n==='papelaria'?LARGO:DISCO;
 const pinta=(n,r)=>{const m=medida(n),o=document.createElement('canvas');o.width=Math.ceil(m[0]*r);o.height=Math.ceil(m[1]*r);const c=o.getContext('2d');c.scale(r/100,r/100);c.translate(m[2]*100,m[3]*100);D[n](c);o.m=m;return o};
-return{nomes:Object.keys(D),pinta,pronto,largo:n=>medida(n)===LARGO}})();
+return{pinta,pronto,largo:n=>medida(n)===LARGO}})();

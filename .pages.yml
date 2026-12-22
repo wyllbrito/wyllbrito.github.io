@@ -90,10 +90,10 @@ content:
                   - { name: titulo, label: Título da seção, component: curto }
                   - { name: imagem, label: Imagem, type: image }
                   - { name: alt, label: Descrição da imagem, component: curto }
-              - name: galeria
+              - name: slides
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }
-                  - { name: imagens, label: Imagens da galeria, type: image, list: true }
+                  - { name: imagens, label: Imagens dos slides (a ordem daqui é a ordem no site), type: image, list: true }
               - name: video
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }

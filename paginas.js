@@ -328,38 +328,6 @@
     return s;
   }
 
-  // Depoimento de cliente: um divisor em destaque entre blocos, reaproveitando
-  // a mesma aspa gigante e cartão "paper" da citação da home — aqui faz
-  // sentido (ao contrário do vídeo da cafeteria) porque não está encaixado
-  // dentro de uma sequência de telas no estilo do mockup; é uma pausa isolada.
-  function blocoDepoimento(b) {
-    const texto = t(b.texto);
-    if (!texto) return null;
-    const s = el('section', 'mb-20');
-    const card = el('div', 'paper depoimento-card rounded-3xl p-8 md:p-10 max-w-2xl mx-auto');
-    const topo = el('div', 'depoimento-topo flex items-center gap-4 mb-6');
-    if (b.foto) {
-      const foto = el('img', 'w-12 h-12 rounded-full object-cover shrink-0');
-      foto.src = b.foto;
-      foto.alt = '';
-      foto.loading = 'lazy';
-      foto.decoding = 'async';
-      topo.appendChild(foto);
-    }
-    const nomeCx = el('div');
-    if (t(b.nome)) nomeCx.appendChild(el('p', 'font-bold text-neutral-900 dark:text-white leading-tight', t(b.nome)));
-    nomeCx.appendChild(el('p', 'text-xs text-neutral-500 dark:text-neutral-400', T('depoimento-label')));
-    topo.appendChild(nomeCx);
-    card.appendChild(topo);
-    const bq = el('blockquote', 'depoimento-texto text-base md:text-lg leading-relaxed text-neutral-700 dark:text-neutral-300 italic font-display');
-    texto.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(linha => {
-      bq.appendChild(el('p', 'mb-2 last:mb-0', linha));
-    });
-    card.appendChild(bq);
-    s.appendChild(card);
-    return s;
-  }
-
   // Gesto horizontal: chama mover(-1 | 1) e evita que o toque vire clique.
   // Em telas de toque, um toque (sem arrastar) perto da borda esquerda/direita também navega,
   // como em visualizadores de stories, mas só quando o alvo tem mais de uma imagem
@@ -427,7 +395,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, texto: blocoTexto, depoimento: blocoDepoimento }[b.bloco];
+      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);

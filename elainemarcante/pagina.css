@@ -71,7 +71,6 @@ article.et::before{content:"";position:absolute;top:16px;left:50%;width:14px;hei
 #pista{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s}#pista.on{opacity:1}#pista::before{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--luz);animation:pista 1.9s ease-out infinite}@keyframes pista{0%{transform:scale(.8);opacity:0}35%{opacity:1}100%{transform:scale(1.35);opacity:0}}
 .lista :is(.ver,.previas.um,#segue){display:none}
 dt{font-weight:600;color:var(--verde)}dd{margin:0 0 8px}dd:last-child{margin:0}
-.pontos{list-style:none;display:grid;gap:7px}.pontos li{padding-left:22px;position:relative}.pontos li::before{content:"";position:absolute;left:2px;top:.52em;width:9px;height:9px;border-radius:50%;background:var(--verde)}
 .cores{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;list-style:none;font-weight:600;font-size:15px}.cores li{display:flex;align-items:center;gap:8px}.cores i{width:26px;height:26px;border-radius:50%}
 article .pagina{display:none}
 #inicio{text-align:center;color:#3d0207}

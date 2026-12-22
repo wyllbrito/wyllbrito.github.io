@@ -33,7 +33,6 @@ clarity('set','page_type','project');clarity('set','project_slug','elainemarcant
             try { saved = localStorage.getItem('wyll-theme'); } catch {}
             const dark = saved === 'dark';
             document.documentElement.classList.toggle('dark', dark);
-            document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
         })();
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -37,7 +37,8 @@ function medir(){
   const pw=$('palco').clientWidth,ph=$('sonda').offsetHeight;if(!pw||!ph)return;W=pw;H=ph;D=Math.min(devicePixelRatio||1,2);HC=$('palco').clientHeight;tela.width=W*D;tela.height=HC*D;
   largo=W>=700;trilha=W>=1000&&H>=500;const alto=68,baixo=trilha?0:66;
   // Percurso: a primeira e a última parada são viagens maiores e ganham mais rolagem
-  const passo=lim(H*.92,520,860);// Na base há uma folga: a página rola um tanto sem sair do lugar, para dar tempo de ler e escolher. No fim, outra, com a logo já acesa
+  // Na base há uma folga: a página rola um tanto sem sair do lugar, para dar tempo de ler e escolher. No fim, outra, com a logo já acesa
+  const passo=lim(H*.92,520,860);
   FOLGA=passo;INI=[0];for(let i=0;i<N;i++)INI.push(INI[i]+passo*(i===0?1.3:i===N-1?3.6:1)+(i?0:FOLGA));TOTAL=INI[N]+passo*1.1;$('trilho').style.height=TOTAL+HC+'px';
   art.forEach((a,i)=>{const p=P[i];p.w=!i?Math.min(W-32,820):largo?Math.min(400,W*.42):Math.min(W-24,430);a.style.setProperty('--w',p.w+'px');const h=a.offsetHeight;
     if(!i){const chao=H-h-baixo-(largo?46:38);p.x=664;p.s=Math.min(W*.92/1210,(chao-alto-14)/(CHAO-46));p.y=CHAO;p.sx=W/2;p.sy=chao;p.cx=(W-p.w)/2;p.cy=chao+(largo?26:22)}
@@ -55,7 +56,7 @@ function medir(){
   // Céu estrelado
   ceu=quadro(W,HC*1.6);const s=ceu.getContext('2d');s.fillStyle='#fff3d6';for(let i=0;i<150;i++){s.globalAlpha=.25+.75*rnd();s.beginPath();s.arc(rnd()*W,rnd()*HC*1.6,.6+rnd()*1.4,0,7);s.fill()}
   // A logo acesa: brilho pintado uma vez
-  const q=Math.min(P[N].s*D,2),al=quadro(1320*q,800*q),l=al.getContext('2d');l.scale(q,q);l.translate(0,0);
+  const q=Math.min(P[N].s*D,2),al=quadro(1320*q,800*q),l=al.getContext('2d');l.scale(q,q);
   const logo=k=>{l.fillStyle=l.strokeStyle=k;tracado(l,0,FIM);l.fill(NOME);l.save();estrelaEm(l);l.fill(ESTRELA);l.restore()};
   l.shadowColor='rgb(255 176 70/.9)';l.shadowBlur=62*q;logo('#ffd98a');l.shadowBlur=22*q;logo('#ffe7b0');l.shadowBlur=0;logo('#fffaf0');aceso=al;
   desenha()}
@@ -143,11 +144,11 @@ $('passos').innerHTML='<i></i>'.repeat(N+1);
 const elos=[...document.querySelectorAll('#partes a:not(.sai)')],PARTE=['trilho','ebook','avaliacao'];
 elos.forEach((a,i)=>a.onclick=e=>{e.preventDefault();if(i){libera();$(PARTE[i]).scrollIntoView({behavior:'auto'})}else scrollTo({top:topo(),behavior:'auto'})});
 $('segue').onclick=()=>{libera();$('ebook').scrollIntoView({behavior:suave()})};
-// O cabeçalho do portfólio aparece no começo e no fim; no meio, só o menu do projeto
 // Quem entra na árvore só passa dela depois de ver a logo acesa. O menu e a tecla Tab liberam na hora
 let visto=false,abrindo=0;
 function libera(){visto=true;corpo.classList.remove('preso');if(cena)estado()}
 addEventListener('keydown',e=>e.key==='Tab'&&libera());
+// O cabeçalho do portfólio aparece no começo e no fim; no meio, só o menu do projeto
 function estado(){const y=scrollY,t=topo();if(!visto&&!lista()&&TOTAL){if(y>t+TOTAL+innerHeight*.3&&!corpo.classList.contains('preso'))visto=true;else corpo.classList.toggle('preso',y>t+FOLGA)}
   const preso=corpo.classList.contains('preso'),meio=y+innerHeight*.45,n=preso?0:meio>$('avaliacao').offsetTop?2:meio>$('ebook').offsetTop?1:0;
   const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;corpo.classList.toggle('subindo',dentro&&!lista()&&y<t+TOTAL+60&&y>t-90);corpo.classList.toggle('aceso',brilho===1&&y<t+TOTAL+120);if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
@@ -159,21 +160,21 @@ function modo(l,fica){corpo.classList.toggle('lista',l);corpo.classList.remove('
 $('modo').onclick=()=>modo(!lista());
 
 // ---------- E-book e apresentação ----------
-const pag=(n,i,t)=>`<div><img src="e/${n}.jpg" ${i>1?'loading="lazy"':''} width="1280" height="720" alt="${t} ${i+1}" data-i="${i}"></div>`;
-const de=()=>en()?'of':'de',palavra=()=>en()?'page':'página';
+const pag=(n,i,t)=>`<div><img src="e/${n}.jpg" ${i>1?'loading="lazy"':''} width="1280" height="720" alt="${t}" data-i="${i}"></div>`;
+const de=()=>en()?'of':'de',altLivro=i=>`E-book, ${en()?'page':'página'} ${i+1}`;
 function fita(el,ant,prox,num,aoMudar){const at=()=>Math.round(el.scrollLeft/el.clientWidth)||0,vaiP=(n,b=suave())=>el.scrollTo({left:n*el.clientWidth,behavior:b});let guard=0;
   const conta=()=>{if(!el.clientWidth)return;const n=el.children.length,i=guard=at();num.textContent=`${i+1} ${de()} ${n}`;if(num.id==='ln')$('ln2').textContent=num.textContent;ant.disabled=i<1;prox.disabled=i>=n-1;aoMudar?.(i)};
   el.addEventListener('scroll',conta,{passive:true});ant.onclick=()=>vaiP(at()-1);prox.onclick=()=>vaiP(at()+1);
   el.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();vaiP(at()+d)}});return{conta,vai:vaiP,at,ultima:()=>guard,refaz:()=>{const g=guard;vaiP(g,'auto');conta()}}}
 const CAP=[['Capa','Cover',0],['Introdução','Introduction',2],['Símbolos','Symbols',3],['Estilos','Styles',8],['Trilha sonora','Soundtrack',14],['Cinema','Movies',16],['Sabores','Flavors',22],['Família','Family',28],['Advento','Advent',31],['Oração','Prayer',34],['Despedida','Farewell',36]];
 const LIVRO=Array.from({length:38},(_,i)=>String(i).padStart(2,'0'));
-$('livro').innerHTML=LIVRO.map((n,i)=>pag(n,i,'E-book, página')).join('');
+$('livro').innerHTML=LIVRO.map((n,i)=>pag(n,i,altLivro(i))).join('');
 let capAtual=-1;const livro=fita($('livro'),$('la'),$('lp'),$('ln'),i=>{const n=CAP.findLastIndex(x=>x[2]<=i);if(n===capAtual)return;capAtual=n;const cs=$('caps');[...cs.children].forEach((b,j)=>{b.classList.toggle('aqui',j===n);b.setAttribute('aria-pressed',j===n)});const b=cs.children[n];b&&cs.scrollTo({left:b.offsetLeft-cs.offsetLeft-cs.clientWidth/2+b.offsetWidth/2,behavior:suave()})});
 $('caps').onclick=e=>{const b=e.target.closest('button');b&&livro.vai(+b.dataset.i,'auto')};
 // Janela com todos os slides à vista embaixo, para ficar claro quantos são
 let nomes=i=>'',saida=null;const marcaTira=i=>{$('pt').textContent=nomes(i);const t=$('tira');[...t.children].forEach((b,j)=>{b.classList.toggle('aqui',j===i);b.setAttribute('aria-pressed',j===i)});const b=t.children[i];b&&t.scrollTo({left:b.offsetLeft-t.clientWidth/2+b.offsetWidth/2,behavior:suave()})};
 const album=fita($('fita'),$('pa'),$('pp'),$('pn'),marcaTira);
-function abre(g,i,rotulo,fim){nomes=rotulo;$('fita').innerHTML=g.map((n,k)=>pag(n,Math.abs(k-i)>1?9:0,'').replace('alt=" 10"',`alt="${rotulo(k)}"`).replace('alt=" 1"',`alt="${rotulo(k)}"`)).join('');
+function abre(g,i,rotulo,fim){nomes=rotulo;$('fita').innerHTML=g.map((n,k)=>pag(n,Math.abs(k-i)>1?9:0,rotulo(k))).join('');
   $('tira').innerHTML=g.map((n,k)=>`<button type="button" data-i="${k}" aria-label="${rotulo(k)}"><img src="e/${n}.jpg" alt="" loading="lazy" width="1280" height="720"></button>`).join('');$('album').classList.toggle('um',g.length<2);
   saida=fim;$('album').showModal();raiz.style.overflow='hidden';album.vai(i,'auto');$('fita').focus();album.conta()}
 $('tira').onclick=e=>{const b=e.target.closest('button');b&&album.vai(+b.dataset.i)};
@@ -201,6 +202,7 @@ $('mapa').onclick=e=>{const b=e.target.closest('button');if(b){fechaMapa();vai(+
 $('mapa').addEventListener('toggle',e=>{if(e.newState==='open')$('mapa').querySelector('.aqui')?.focus({preventScroll:true}),$('mapa').querySelector('.aqui')?.scrollIntoView({block:'nearest'})});
 function rotulos(){$('modo').textContent=lista()?(en()?'See the tree':'Ver a árvore'):(en()?'View everything':'Ver completo');document.querySelectorAll('.ver').forEach(b=>{const n=+b.dataset.n;b.textContent=n<2?(en()?'See the slide':'Ver o slide'):en()?`See all ${n} slides`:`Ver os ${n} slides`});document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-label',(en()?'Enlarge: ':'Ampliar: ')+SLIDE[b.dataset.s][en()?1:0]));
   monta();$('trilha').innerHTML=art.map((a,i)=>`<li><button type="button" data-i="${i}">${nomeDe(a)}</button></li>`).join('');
+  $('livro').querySelectorAll('img').forEach((e,i)=>e.alt=altLivro(i));
   $('caps').innerHTML=CAP.map(([a,b,i])=>`<button type="button" data-i="${i}">${en()?b:a}</button>`).join('');capAtual=-1;livro.conta();ultimo=-1}
 function idioma(l){lingua=l;raiz.lang=en()?'en':'pt-BR';$('idioma').value=l;for(const[e,t]of TXT)e.innerHTML=en()?e.dataset.en:t;for(const[e,t]of ROT)e.setAttribute('aria-label',en()?e.dataset.enLabel:t);rotulos();lista()||medir()}
 $('idioma').onchange=e=>{idioma(e.target.value);guardar('wyll-lang',e.target.value)};
@@ -211,7 +213,7 @@ document.querySelectorAll('.neve').forEach((n,k)=>{const o=quadro(600,420),g=o.g
 
 addEventListener('scroll',()=>{foco&&acende(null);pede();estado()},{passive:true});
 let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{livro.refaz();if(lista())return;if(innerWidth===lw&&innerWidth<768&&Math.abs(innerHeight-lh)<130)return;const y=rola(),p=alvoP(y),dentro=y>=0&&y<=TOTAL;lw=innerWidth;lh=innerHeight;medir();if(dentro){const i=Math.min(Math.floor(p),N-1);scrollTo(0,topo()+(p>=N?Math.max(INI[N]+8,Math.min(y,TOTAL)):p?mix(sai(i),INI[i+1],p-i):Math.min(y,FOLGA)));pos=p;brilho=luzDe(p);desenha()}});
-if(ler('wyll-theme')==='dark')raiz.classList.add('dark');idioma(ler('wyll-lang')==='en'?'en':'pt');
+idioma(ler('wyll-lang')==='en'?'en':'pt');
 document.fonts?.ready.then(()=>lista()||medir());ENFEITES.pronto.then(()=>{icones();lista()||medir()});
 if(calmo.matches)modo(true,true);
 pos=lista()?0:alvoP(rola());brilho=luzDe(pos);desenha();estado();
