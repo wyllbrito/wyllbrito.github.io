@@ -5,7 +5,6 @@
   'use strict';
   let projetos = [];
   let atual = null;
-  let voltou = false;
   let carregado = false;
   let falhou = false;
   let imagens = [];      // todas as imagens da página atual, na ordem em que aparecem
@@ -20,8 +19,8 @@
   const T = k => (translations[currentLang] || translations.pt)[k] || translations.pt[k] || '';
   const t = c => typeof c === 'string' ? c : (c ? (c[currentLang] || c.pt || '') : '');
   const mensagens = {
-    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.', youtube: 'Ver no YouTube', novaAba: ' (abre em nova aba)', de: ' de ', capitulos: 'Capítulos' },
-    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.', youtube: 'Watch on YouTube', novaAba: ' (opens in a new tab)', de: ' of ', capitulos: 'Chapters' }
+    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.', youtube: 'Ver no YouTube', novaAba: ' (abre em nova aba)', de: ' de ', },
+    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.', youtube: 'Watch on YouTube', novaAba: ' (opens in a new tab)', de: ' of ', }
   };
   const el = (tag, cls, txt) => {
     const e = document.createElement(tag);
@@ -301,109 +300,6 @@
     return s;
   }
 
-  // Leitor: os slides de um documento, um por vez, com atalhos para cada capítulo (como o e-book da Elaine).
-  function blocoLivro(b) {
-    const caps = (Array.isArray(b.capitulos) ? b.capitulos : [])
-      .map(c => ({ nome: t(c && c.nome), imagens: [].concat((c && c.imagens) || []).filter(u => typeof u === 'string' && u) }))
-      .filter(c => c.nome && c.imagens.length);
-    if (!caps.length) return null;
-    const titulo = t(b.titulo) || t(atual.titulo);
-    const s = el('section', 'livro mb-20');
-    s.setAttribute('aria-label', titulo);
-    const paginas = caps.flatMap((c, k) => c.imagens.map((url, j) => ({ url, k, nome: c.nome + (c.imagens.length > 1 ? ' ' + (j + 1) : '') })));
-    const total = paginas.length;
-
-    const cabeca = el('div', 'livro-cabeca');
-    const conta = el('span', 'livro-conta');
-    conta.setAttribute('aria-live', 'polite');
-    const lupa = el('button', 'paper-btn livro-lupa text-accent');
-    lupa.type = 'button';
-    lupa.innerHTML = ICONES.zoomMais;
-    lupa.setAttribute('aria-label', T('viewer-enlarge'));
-    const lado = el('div', 'livro-lado');
-    lado.append(conta, lupa);
-    cabeca.append(el('h2', H2, titulo), lado);
-
-    const faixa = el('div', 'livro-caps');
-    faixa.setAttribute('role', 'group');
-    faixa.setAttribute('aria-label', mensagens[currentLang].capitulos);
-    const primeira = caps.map((c, k) => paginas.findIndex(x => x.k === k));
-    faixa.append(...caps.map((c, k) => {
-      const chip = el('button', 'livro-cap', c.nome);
-      chip.type = 'button';
-      chip.addEventListener('click', () => ir(primeira[k], 'auto'));
-      return chip;
-    }));
-
-    const quadro = el('div', 'slides-rail livro-quadro');
-    const fita = el('div', 'livro-fita');
-    fita.tabIndex = 0;
-    fita.setAttribute('role', 'group');
-    fita.setAttribute('aria-label', titulo);
-    const indices = [];
-    paginas.forEach((x, n) => {
-      const alt = titulo + ': ' + x.nome;
-      indices.push(registrar(x.url, alt, titulo + ' · ' + caps[x.k].nome, n + 1, total));
-      imagens[indices[n]].segue = () => ir(n, 'auto');
-      const folha = el('div', 'zoomable');
-      const img = el('img');
-      img.src = x.url;
-      img.alt = alt;
-      img.width = 1390;
-      img.height = 782;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.addEventListener('click', () => visualizador.abrir(indices[n], lupa));
-      folha.appendChild(img);
-      fita.appendChild(folha);
-    });
-
-    const onde = () => Math.max(0, Math.min(total - 1, Math.round(fita.scrollLeft / (fita.clientWidth || 1))));
-    const ir = (n, modo = movimento()) => fita.scrollTo({ left: Math.max(0, Math.min(total - 1, n)) * fita.clientWidth, behavior: modo === 'auto' ? 'instant' : modo });
-    const botao = (lado, dir, rotulo) => {
-      const x = el('button', 'livro-seta livro-seta-' + lado + ' paper-btn text-accent');
-      x.type = 'button';
-      x.innerHTML = seta(lado);
-      x.setAttribute('aria-label', T(rotulo));
-      x.addEventListener('click', () => ir(onde() + dir));
-      return x;
-    };
-    const ant = botao('esq', -1, 'viewer-prev'), prox = botao('dir', 1, 'viewer-next');
-    let n = -1;
-    const marcar = () => {
-      if (!fita.clientWidth || onde() === n) return;
-      n = onde();
-      conta.textContent = (n + 1) + mensagens[currentLang].de + total;
-      ant.disabled = n === 0;
-      prox.disabled = n === total - 1;
-      [...faixa.children].forEach((c, k) => {
-        const ativo = k === paginas[n].k;
-        if (ativo && !c.classList.contains('is-active')) faixa.scrollTo({ left: c.offsetLeft - (faixa.clientWidth - c.offsetWidth) / 2, behavior: movimento() });
-        c.classList.toggle('is-active', ativo);
-        c.setAttribute('aria-pressed', String(ativo));
-      });
-    };
-    fita.addEventListener('scroll', marcar, { passive: true });
-    // Girar o celular muda a largura de cada slide: o leitor continua no mesmo.
-    let largura = 0;
-    new ResizeObserver(() => {
-      if (fita.clientWidth === largura) return;
-      const mesmo = Math.max(0, n);
-      largura = fita.clientWidth;
-      ir(mesmo, 'auto');
-      n = -1;
-      marcar();
-    }).observe(fita);
-    lupa.addEventListener('click', () => visualizador.abrir(indices[Math.max(0, n)], lupa));
-
-    quadro.append(fita, ant, prox);
-    s.append(cabeca);
-    if (t(b.texto)) s.append(el('p', 'livro-linha text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed', semPartir(t(b.texto))));
-    s.append(faixa, quadro);
-    s.deslocar = dir => ir(onde() + dir);
-    return s;
-  }
-
   const codigoYoutube = v => (String(v || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})|^([\w-]{11})$/) || []).slice(1).find(Boolean);
 
   function blocoVideo(b) {
@@ -506,66 +402,6 @@
     alvo.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
   }
 
-  // A prévia do convite: vídeo mudo em duas proporções, baixado só quando o cartão se aproxima da tela.
-  // Fora da tela ele para, e quem pede menos movimento vê a imagem parada.
-  function cenaConvite(x) {
-    const estreita = matchMedia('(max-width: 1279px)');
-    const calma = matchMedia('(prefers-reduced-motion: reduce)');
-    const video = el('video', 'convite-cena');
-    Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'none', tabIndex: -1, disablePictureInPicture: true });
-    video.setAttribute('aria-hidden', 'true');
-    let perto = false;
-    const vestir = () => {
-      const base = x.endereco + x.cena + (estreita.matches ? '-cel' : '-pc');
-      video.poster = base + '.webp';
-      if (!perto || calma.matches) { video.pause(); return; }
-      if (video.getAttribute('src') !== base + '.mp4') video.src = base + '.mp4';
-      video.play().catch(() => {});
-    };
-    estreita.addEventListener('change', vestir);
-    calma.addEventListener('change', vestir);
-    vestir();
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => { perto = e.isIntersecting; vestir(); }, { rootMargin: '120px' }).observe(video);
-    } else { perto = true; vestir(); }
-    return video;
-  }
-
-  // Convite para a versão interativa do projeto, numa pasta própria do site. O cartão inteiro
-  // abre a versão; a frase menor leva aos slides, que seguem logo abaixo.
-  function blocoConvite(x) {
-    if (!x || !/^[\w-]+\/$/.test(x.endereco || '')) return null;
-    const cartao = el('section', 'convite bleed');
-    if ('IntersectionObserver' in window) {
-      cartao.classList.add('espera');
-      const chegada = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
-        cartao.classList.replace('espera', 'chegou');
-        chegada.disconnect();
-      }, { threshold: .25 });
-      chegada.observe(cartao);
-    }
-    if (/^#[0-9a-f]{6}$/i.test(x.cor || '')) cartao.style.setProperty('--cor', x.cor);
-    const texto = el('div', 'convite-texto');
-    const link = el('a', 'convite-botao', t(x.botao));
-    link.href = x.endereco;
-    link.insertAdjacentHTML('beforeend', seta('dir'));
-    link.addEventListener('click', () => { try { sessionStorage.setItem('wyll-convite', Math.round(scrollY)); } catch {} });
-    texto.append(el('h2', 'font-display', t(x.titulo)), el('p', '', semPartir(t(x.texto))), link);
-    if (t(x.nota)) {
-      const nota = el('button', 'convite-nota', t(x.nota));
-      nota.type = 'button';
-      nota.addEventListener('click', () => {
-        const topo = cartao.nextElementSibling.getBoundingClientRect().top + scrollY - 100;
-        window.scrollTo({ top: topo, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-      });
-      texto.appendChild(nota);
-    }
-    cartao.appendChild(texto);
-    if (/^[\w-]+$/.test(x.cena || '')) cartao.prepend(cenaConvite(x));
-    return cartao;
-  }
-
   function desenhar() {
     const p = atual;
     imagens = [];
@@ -598,12 +434,10 @@
       view.appendChild(caixa);
     }
 
-    const convite = blocoConvite(p.experiencia);
-    if (convite) view.appendChild(convite);
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, livro: blocoLivro, video: blocoVideo, tela: blocoTela, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, tela: blocoTela, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);
@@ -660,11 +494,7 @@
     mostrarVista();
     desenhar();
     if (!outro) return;
-    // Quem volta da versão interativa reaparece na altura em que estava.
-    let altura = 0;
-    if (CHEGADA === 'projeto' && !voltou) try { altura = +sessionStorage.getItem('wyll-convite') || 0; } catch {}
-    voltou = true;
-    window.scrollTo({ top: altura, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function resolver() {
@@ -851,7 +681,6 @@
       dica.classList.remove('is-visible');
       img.removeAttribute('src');
       pedido++;
-      lista[i]?.segue?.();
       origem?.focus?.({ preventScroll: true });
       origem = null;
     });

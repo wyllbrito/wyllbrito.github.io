@@ -1,10 +1,10 @@
-// O que a montagem e a versão completa têm em comum: idioma, tema, volta ao portfólio, slides em tela cheia e os laços a lápis.
+// O que a montagem e a página têm em comum: idioma, tema, volta ao portfólio, slides em tela cheia e os laços a lápis.
 export const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 export const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mix=(a,b,k)=>a+(b-a)*k;
 export const raiz=document.documentElement,corpo=document.body;let lingua='pt';
 export const en=()=>lingua==='en',L_=v=>v[en()?1:0],TXT=[...$$('[data-en]')].map(e=>[e,e.innerHTML]),ROT=[...$$('[data-en-label]')].map(e=>[e,e.getAttribute('aria-label')]);
-export const trocas=[],lista=()=>raiz.classList.contains('lista'); // trocas: o que redesenhar quando o idioma muda
+export const trocas=[],lista=()=>!raiz.classList.contains('montagem'); // trocas: o que redesenhar quando o idioma muda; lista: na página, fora da montagem
 export const conta_=n=>n<1000?n:(n/1000).toFixed(1).replace('.',en()?'.':',')+(en()?'K':' mil');
 export function rabisca(){for(const b of $$('.abas button,.chips button,#mapa button,#partes [data-cap]')){const w=b.offsetWidth,h=b.offsetHeight,tm=w+'x'+h;if(!w||b.dataset.tm===tm)continue;b.dataset.tm=tm;
  let n=2166136261;for(const c of b.textContent)n=Math.imul(n^c.charCodeAt(0),16777619);const al=(a,z)=>{n=Math.imul(n^n>>>15,2246822507)+1;return a+(z-a)*((n>>>0)%9973/9973)};
@@ -17,7 +17,7 @@ export function rabisca(){for(const b of $$('.abas button,.chips button,#mapa bu
  v.setAttribute('width',w);v.setAttribute('height',h);v.children[0].setAttribute('d',d);v.children[1].setAttribute('d',risco)}}
 
 /* ---------- slides originais ---------- */
-export const arq=n=>SLIDES[n][2]?`../public/images/${SLIDES[n][2]}.jpg`:`b/${n}.jpg`;let grupo=[];
+export const arq=n=>`b/${n}.webp`;let grupo=[];
 const fita=$('#fita'),em=()=>Math.round(fita.scrollLeft/fita.clientWidth)||0,ate=(n,s)=>fita.scrollTo({left:n*fita.clientWidth,behavior:s&&!calmo?'smooth':'instant'});
 function conta(){if(!fita.clientWidth)return;const i=em();$('#pt').textContent=L_(SLIDES[grupo[i]]);$('#pn').textContent=`${i+1} ${en()?'of':'de'} ${grupo.length}`;$('#pa').disabled=i<1;$('#pp').disabled=i>=grupo.length-1;[...$('#tira').children].forEach((b,j)=>{b.classList.toggle('aqui',j===i);j===i&&$('#tira').scrollTo({left:b.offsetLeft-$('#tira').clientWidth/2+b.offsetWidth/2})})}
 export function abre(g,i){grupo=g;fita.innerHTML=g.map(n=>`<div><img src="${arq(n)}" alt="${L_(SLIDES[n])}" width="1390" height="782" loading="lazy"></div>`).join('');$('#tira').innerHTML=g.map((n,j)=>`<button type="button" data-j="${j}" aria-label="${L_(SLIDES[n])}"><img src="m/${n}.jpg" alt=""></button>`).join('');$('#album').classList.toggle('um',g.length<2);$('#album').showModal();ate(i);fita.focus();conta()}

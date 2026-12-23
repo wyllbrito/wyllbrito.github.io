@@ -14,43 +14,6 @@
 .contato-texto { max-width: 42rem; }
 @media (min-width: 768px) { .titulo-projetos { margin-bottom: 4rem; padding-bottom: 1rem; } }
 
-/* Leitor de slides com capítulos. Cresce em telas altas e largas, sempre cabendo inteiro abaixo do cabeçalho. */
-.livro { --largo: max(100%, min((100svh - 17rem) * 1.7775, 74rem, 100cqw - 6rem)); width: var(--largo); margin-left: calc((100% - var(--largo)) / 2); scroll-margin-top: 6rem; }
-.livro-cabeca { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
-.livro-lado { display: flex; align-items: center; gap: 1rem; font-size: .9375rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.livro-lupa { display: grid; place-items: center; width: 3.75rem; height: 2.75rem; border-radius: .75rem; }
-.livro-linha { margin-top: .5rem; max-width: 46rem; text-wrap: pretty; }
-.livro-caps { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; margin: 1.1rem 0 1rem; position: relative; }
-.livro-cap { flex: 1 0 auto; min-height: 44px; padding: 0 .55rem; border: 1px solid rgb(36 38 34 / .22); border-radius: 9999px; font-size: .8125rem; font-weight: 500; white-space: nowrap; transition: background .15s, color .15s; }
-.dark .livro-cap { border-color: rgb(240 237 229 / .24); }
-.livro-cap:hover { border-color: var(--accent-text); color: var(--accent-text); }
-.livro-cap.is-active { background: var(--accent-text); border-color: var(--accent-text); color: var(--paper); font-weight: 700; }
-.livro { container-type: inline-size; }
-@container (min-width: 1080px) { .livro-cap { font-size: .9375rem; } }
-.livro-quadro { position: relative; }
-.livro-fita { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 1rem; background: #14110d; box-shadow: 0 20px 44px -12px rgb(0 0 0 / .32); }
-.livro-fita::-webkit-scrollbar, .livro-caps::-webkit-scrollbar { display: none; }
-.livro-fita > * { flex: 0 0 100%; aspect-ratio: 16 / 9; scroll-snap-align: center; scroll-snap-stop: always; }
-.livro-fita img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.livro-seta { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 9999px; }
-.livro-seta-esq { left: -1.625rem; }
-.livro-seta-dir { right: -1.625rem; }
-.livro-seta:disabled { visibility: hidden; }
-@media (max-width: 1100px) {
-    .livro-caps { gap: .5rem; margin-inline: -1.5rem; padding: 3px 1.5rem; }
-    .livro-cap { flex: none; padding: 0 1.1rem; font-size: .875rem; }
-}
-@media (min-width: 768px) and (max-width: 1100px) { .livro-seta-esq { left: -1rem; } .livro-seta-dir { right: -1rem; } }
-@media (max-width: 767px) {
-    .livro { width: auto; margin-left: 0; padding-bottom: 4.5rem; position: relative; }
-    .livro-quadro { position: static; margin-inline: -1rem; }
-    .livro-conta { position: absolute; left: 0; right: 0; bottom: .85rem; text-align: center; }
-    .livro-seta { top: auto; bottom: 0; translate: none; width: 2.9rem; height: 2.9rem; }
-    .livro-seta:disabled { visibility: visible; opacity: .4; }
-    .livro-seta-esq { left: 0; }
-    .livro-seta-dir { right: 0; }
-}
-
 /* Projetos no computador: cada projeto é um bloco só (tags, capa e texto encostados) e o seguinte já aparece embaixo. */
 @media (min-width: 768px) {
     .projetos-juntos { padding-top: 4rem; padding-bottom: 6rem; }

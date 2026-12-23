@@ -85,17 +85,6 @@ content:
               - { name: papel, label: Meu papel, component: curto }
               - { name: ano, label: Ano de realização, component: curto }
               - { name: escopo, label: Escopo do projeto, component: curto }
-          - name: experiencia
-            label: Convite para a versão interativa (opcional; aparece antes dos blocos)
-            type: object
-            fields:
-              - { name: endereco, label: Pasta da versão interativa (não alterar), type: string }
-              - { name: titulo, label: Título, component: curto }
-              - { name: texto, label: Texto, component: longo }
-              - { name: botao, label: Texto do botão, component: curto }
-              - { name: nota, label: Frase menor abaixo do botão (leva aos slides da página), component: curto }
-              - { name: cena, label: Nome da prévia animada na pasta (não alterar), type: string }
-              - { name: cor, label: "Cor de fundo (ex.: #024128)", type: string }
           - name: blocos
             label: Blocos da página (para o tipo pagina)
             type: block
@@ -111,17 +100,6 @@ content:
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }
                   - { name: imagens, label: Imagens dos slides (a ordem daqui é a ordem no site), type: image, list: true }
-              - name: livro
-                fields:
-                  - { name: titulo, label: Título da seção, component: curto }
-                  - { name: texto, label: Frase abaixo do título, component: longo }
-                  - name: capitulos
-                    label: Capítulos (cada um vira um atalho)
-                    type: object
-                    list: true
-                    fields:
-                      - { name: nome, label: Nome do capítulo, component: curto }
-                      - { name: imagens, label: Slides do capítulo, type: image, list: true }
               - name: video
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }

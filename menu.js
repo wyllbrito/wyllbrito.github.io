@@ -39,7 +39,6 @@
     .then(j => { projetos = (Array.isArray(j) ? j : j.projetos).filter(p => p && t(p.titulo)); })
     .catch(() => { pedido = null; });
   const aqui = p => {
-    if (p.experiencia && p.experiencia.endereco && location.href.startsWith(RAIZ + p.experiencia.endereco)) return true;
     const a = new URL(endereco(p), RAIZ);
     return a.hash ? a.pathname === location.pathname && a.hash === location.hash : a.pathname === location.pathname;
   };

@@ -2,7 +2,7 @@
 // Tudo é função de est.t, a parada atual com fração: cada quadro pode ser desenhado em qualquer ordem.
 import * as T from 'three';
 import{TRAJETOS,PARA,pose,meu}from'./bonde.js?v=6';
-import{$,$$,calmo,raiz,corpo,en,L_,trocas,lista,conta_,rabisca,abre}from'./comum.js?v=1';
+import{$,$$,calmo,raiz,corpo,en,L_,trocas,lista,conta_,rabisca,abre}from'./comum.js?v=2';
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
 const suave=x=>x*x*x*(x*(x*6-15)+10);
 const fase=(p,a,b)=>suave(lim((p-a)/(b-a)));
@@ -359,11 +359,11 @@ function desenha(){const px=Math.round(est.corte*W0);R.setScissorTest(true);
 /* ---------- textos, menus e mapa ---------- */
 const CAPS=['Skate','Logo','SKAMBAL'],FOTOS=[['shape2','shape3'],['ades1','ades2'],['vest2','vest1']],PROP=[[1.096,1.25],[.487,.606],[1.081,1.356]];
 function folhas(){
- const acoes={shapes:()=>`<div class="acoes">${[['Sol','Sun'],['Serpentes','Snakes'],['Ave','Bird']].map((n,i)=>`<button type="button" class="cheio" data-s="${i}">${L_(n)}</button>`).join('')}<span class="outros"><button type="button" class="fio" data-completo>${en()?'View everything':'Ver completo'}</button><a class="fio" href="../#/SKAMBO" data-volta="projeto">${en()?'See the slides':'Ver os slides'}</a></span></div>`,
+ const acoes={shapes:()=>`<div class="acoes">${[['Sol','Sun'],['Serpentes','Snakes'],['Ave','Bird']].map((n,i)=>`<button type="button" class="cheio" data-s="${i}">${L_(n)}</button>`).join('')}<button type="button" data-completo>${en()?'View everything':'Ver completo'}</button></div>`,
   erros:()=>`<div class="chips">${ERROS.map(e=>`<button type="button" data-erro="${e[0]}">${en()?e[2]:e[1]}</button>`).join('')}</div>`,
   fim:()=>`<div class="acoes"><button type="button" class="cheio" data-novo>${en()?'Build another':'Montar outro'}</button><a class="fio" href="../#work" data-volta="lugar">${en()?'All projects':'Todos os projetos'}</a></div>`};
- $('main').innerHTML=PARADAS.map((s,i)=>{const h=i?'h2':'h1',ab=est.aba[i];return`<section class="folha ${s.classe||''}" id="f-${s.id}" data-i="${i}" aria-label="${L_(s.nome)}">${s.topo||''}<${h}>${L_(s.titulo)}</${h}><div class="corpo">${s.sub?`<p class="sub">${L_(s.sub)}</p>`:''}${s.texto?L_(s.texto):''}${s.abas?`<div class="abas" role="group" aria-label="${L_(s.nome)}">${s.abas.map((a,j)=>`<button type="button" data-aba="${j}" class="${j===ab?'aqui':''}" aria-pressed="${j===ab}">${L_(a[0])}</button>`).join('')}</div><div class="pilha">${s.abas.map((a,j)=>`<div class="aba${j===ab?' aba-on':''}">${L_(a[1])}</div>`).join('')}</div>`:''}${s.acoes?acoes[s.acoes]():''}${s.nota?`<p class="nota">${L_(s.nota)}</p>`:''}</div>${s.slides?.length?`<div class="previas">${s.slides.map((n,j)=>`<button type="button" data-slide="${j}" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(SLIDES[n])}" title="${L_(SLIDES[n])}"><img src="m/${n}.jpg" alt="" loading="lazy" width="240" height="135"></button>`).join('')}</div>`:''}</section>`}).join('');
- $('#p-aplicacoes').innerHTML=FOTOS.map((f,j)=>`<div class="${j===est.aba[13]?'aba-on':''}">${f.map((n,k)=>`<button type="button" data-foto="${j}" style="aspect-ratio:${PROP[j][k]};--g:${(k?1.6:-2)*(j%2?-1:1)}deg" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(PARADAS[13].abas[j][0])}"><img src="b/${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
+ $('#folhas').innerHTML=PARADAS.map((s,i)=>{const h=i?'h2':'h1',ab=est.aba[i];return`<section class="folha ${s.classe||''}" id="f-${s.id}" data-i="${i}" aria-label="${L_(s.nome)}">${s.topo||''}<${h}>${L_(s.titulo)}</${h}><div class="corpo">${s.sub?`<p class="sub">${L_(s.sub)}</p>`:''}${s.texto?L_(s.texto):''}${s.abas?`<div class="abas" role="group" aria-label="${L_(s.nome)}">${s.abas.map((a,j)=>`<button type="button" data-aba="${j}" class="${j===ab?'aqui':''}" aria-pressed="${j===ab}">${L_(a[0])}</button>`).join('')}</div><div class="pilha">${s.abas.map((a,j)=>`<div class="aba${j===ab?' aba-on':''}">${L_(a[1])}</div>`).join('')}</div>`:''}${s.acoes?acoes[s.acoes]():''}${s.nota?`<p class="nota">${L_(s.nota)}</p>`:''}</div>${s.slides?.length?`<div class="previas">${s.slides.map((n,j)=>`<button type="button" data-slide="${j}" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(SLIDES[n])}" title="${L_(SLIDES[n])}"><img src="m/${n}.jpg" alt="" loading="lazy" width="240" height="135"></button>`).join('')}</div>`:''}</section>`}).join('');
+ $('#p-aplicacoes').innerHTML=FOTOS.map((f,j)=>`<div class="${j===est.aba[13]?'aba-on':''}">${f.map((n,k)=>`<button type="button" data-foto="${j}" style="aspect-ratio:${PROP[j][k]};--g:${(k?1.6:-2)*(j%2?-1:1)}deg" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(PARADAS[13].abas[j][0])}"><img src="b/${n}.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
  $('#mapa').innerHTML=CAPS.map((c,k)=>`<h3>${c}</h3><div>${PARADAS.map((s,i)=>s.cap===k&&i?`<button type="button" data-ir="${i}">${L_(s.nome)}</button>`:'').join('')}${k===2?`<button type="button" class="tudo-junto" data-completo>${en()?'View everything':'Ver completo'}</button>`:''}</div>`).join('');
  marcaErro('');textos();requestAnimationFrame(()=>{if(lista())return;mede();rabisca()})}
 function textos(){if(lista())return;const n=est.alvo,s=PARADAS[n];$$('.folha').forEach((f,i)=>f.classList.toggle('on',i===n&&(i!==N||est.t>N-.42)));
@@ -408,10 +408,10 @@ for(const[id,s]of[['#sobe',1],['#desce',-1]]){const b=$(id);let t=0;b.addEventLi
 $('#partes').onclick=e=>{if(lista())return;const b=e.target.closest('[data-cap]');if(b)irA([1,9,14][b.dataset.cap])};
 $('#mapa').onclick=e=>{const b=e.target.closest('[data-ir]');if(b){$('#mapa').hidePopover();irA(+b.dataset.ir)}};
 $('#mapa').addEventListener('toggle',e=>{if(e.newState==='open'){rabisca();$('#mapa .aqui')?.focus()}});
-$('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,i=+b.closest('.folha').dataset.i;
+$('#folhas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,i=+b.closest('.folha').dataset.i;
  if(d.s)escolhe(+d.s);else if(d.reage){const l=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',l);b.lastChild.textContent=conta_(+d.n+l)}else if('novo'in d){est.aba.fill(0);est.visto.clear();folhas();vai(0)}else if(d.erro)marcaErro(d.erro);else if(d.slide)abre(PARADAS[i].slides,+d.slide);
  else if(d.aba)poeAba(i,+d.aba)});
-$('main').addEventListener('pointerover',e=>{const b=e.target.closest('[data-s]');if(b&&e.pointerType==='mouse'){est.sobre=+b.dataset.s;suja=9}});$('main').addEventListener('pointerout',e=>{if(e.target.closest('[data-s]')){est.sobre=-1;suja=9}});
+$('#folhas').addEventListener('pointerover',e=>{const b=e.target.closest('[data-s]');if(b&&e.pointerType==='mouse'){est.sobre=+b.dataset.s;suja=9}});$('#folhas').addEventListener('pointerout',e=>{if(e.target.closest('[data-s]')){est.sobre=-1;suja=9}});
 $('#p-aplicacoes').onclick=e=>{const b=e.target.closest('button');if(b)abre(PARADAS[13].slides,[1,3,4][b.dataset.foto])};
 
 /* ---------- gestos: um gesto, uma etapa ---------- */
@@ -463,10 +463,8 @@ function laco(a){requestAnimationFrame(laco);if(!quadros.length)return;const cru
  const dx=(est.ax||0)-est.px,dy=(est.ay||0)-est.py;if(Math.abs(dx)+Math.abs(dy)>.004){est.px+=dx*.08;est.py+=dy*.08;mexe=true}
  if(document.hidden||lista()||$('#album').open||!mexe&&(calmo||est.corte===1||a-idle<170)){seguido=false;return}if(seguido&&!document.hidden)mede_(cru);seguido=mexe;idle=a;monta(a);desenha()}
 arte(A,1);arte(B,2);
-{const i=PARADAS.findIndex(s=>'#'+s.id===location.hash);if(i>0){est.t=est.alvo=i;if(i>=12)realista()}}
 trocas.push(folhas);folhas();
-// Na versão completa a cena fica parada; quem volta encontra a etapa em que estava
+// Na página a cena fica parada; quem volta encontra a etapa em que estava
 const refaz=()=>{if(lista())return;mede();rabisca();suja=9};export const retoma=()=>{folhas();refaz()};addEventListener('resize',refaz);document.fonts?.ready.then(refaz);document.fonts?.addEventListener?.('loadingdone',refaz);
-const primeira=[...espera];if(est.t>=14)primeira.push(realista());
-Promise.all(primeira).then(async()=>{refaz();if(est.t<14)await aquece(false);$('#aviso').remove();requestAnimationFrame(laco);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(realista,{timeout:6000})});
+Promise.all(espera).then(async()=>{refaz();await aquece(false);$('#aviso').remove();requestAnimationFrame(laco);(window.requestIdleCallback||(f=>setTimeout(f,1500)))(realista,{timeout:6000})});
 window.__sk={est,vai,poe(t,a=0){est.t=t;est.alvo=Math.round(t);anim=null;textos();monta(a);desenha()},quadros:()=>quadros,pronto:()=>pronto};
