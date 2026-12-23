@@ -83,15 +83,15 @@ const PARADAS=[
  texto:['<p><b>SKAMBAL</b>, grafia propositalmente incorreta de “escambau”, carrega a informalidade da palavra de origem: é como um “etc”, só que mais brasileiro.</p><p>É um evento que reúne <b>quem nunca subiu num skate</b> e <b>quem anda há anos</b>, num ambiente de <b>troca e aprendizado</b>. Acontece em três atos.</p>','<p><b>SKAMBAL</b>, a deliberate misspelling of “escambau”, carries the informality of the original word: it’s like an “etc.”, only more Brazilian.</p><p>It’s an event that brings together <b>people who have never stepped on a board</b> and <b>people who have skated for years</b>, to <b>trade and learn</b>. It happens in three acts.</p>'],
  slides:['k01','k02']},
 
-{id:'leve',cap:2,nome:['1. Leve','1. Bring'],titulo:['1 leve','1 bring'],
+{id:'leve',cap:2,nome:['1. Leve','1. Bring'],titulo:['<i class="n">1</i> leve','<i class="n">1</i> bring'],
  texto:['<p>O que está <b>parado em casa</b>: peça, ferramenta, capacete, skate extra.</p><p>Sem nada? Leve um amigo. <b>O que vale é o contato.</b></p>','<p>Whatever is <b>sitting at home</b>: parts, tools, a helmet, a spare board.</p><p>Got nothing? Bring a friend. <b>What counts is the connection.</b></p>'],
  slides:['k03']},
 
-{id:'monte',cap:2,nome:['2. Monte','2. Build'],titulo:['2 monte','2 build'],
+{id:'monte',cap:2,nome:['2. Monte','2. Build'],titulo:['<i class="n">2</i> monte','<i class="n">2</i> build'],
  texto:['<p>Tenha <b>contato real com as peças</b>, conheça o esqueleto, crie intimidade e <b>perca o medo</b>.</p><p>Afinal, <b>só temos medo do que não conhecemos</b>.</p>','<p>Get your <b>hands on the parts</b>, learn the skeleton, get familiar and <b>lose the fear</b>.</p><p>After all, <b>we only fear what we don’t know</b>.</p>'],
  slides:['k03']},
 
-{id:'ande',cap:2,nome:['3. Ande!','3. Ride!'],titulo:['3 ande!','3 ride!'],
+{id:'ande',cap:2,nome:['3. Ande!','3. Ride!'],titulo:['<i class="n">3</i> ande!','<i class="n">3</i> ride!'],
  texto:['<p>Sem skate? A SKAMBO se compromete a <b>fornecer skates para todos os iniciantes</b> darem o primeiro passo, ou melhor, <b>remada</b>, na parte final do evento.</p><p>Se sentir que tá na hora de remar, <b>não vai faltar apoio do seu lado</b>.</p>','<p>No board? SKAMBO commits to <b>providing boards so every beginner</b> can take their first step, or rather, <b>push</b>, in the final part of the event.</p><p>If you feel it’s time to push, <b>there will be support by your side</b>.</p>'],
  slides:['k04']},
 
@@ -106,7 +106,7 @@ const PARADAS=[
  [['Davi','Davi'],relato(post('davi','DAVI ROCK','@davi_amo_rock',['19:09 · 19 nov. 2026','7:09 PM · Nov 19, 2026'],[94,475,2900],['13 anos de skate e eu ja tava saturado de marca gringa tudo igual. colei nesse evento SKAMBAL e fiquei de cara, doei meu shape pra um piazinho que nunca tinha subido num skate e ele quase pipocou de alegria. sai de la com 3 amigos e a obrigação moral de ir na próxima incentivar a piazada e apoiar a cena brasileira. muito ROCK \\o/','13 years skating and i was fed up with foreign brands all looking the same. pulled up to this SKAMBAL event and was blown away, gave my deck to a kid who had never been on a board and he nearly burst with joy. left with 3 friends and the moral duty to come to the next one, cheer the kids on and support the brazilian scene. so ROCK \\o/']),['<p>O <b>desamor</b> virando <b>pertencimento</b>: ajudando os novatos, encontrou um grupo que se apoia.</p>','<p><b>Disaffection</b> turning into <b>belonging</b>: helping newcomers, he found a group that has each other’s back.</p>'])]],
  slides:['k07','k08','k09','k10']},
 
-{id:'fim',cap:2,nome:['Fim','End'],topo:'<img class="letreiro" src="t/skambal.svg" alt="SKAMBAL" width="1400" height="420">',titulo:["quem não&nbsp;tem, <span>faz <img class='letras' src='t/letras.svg' alt='SKAMBO' width='511' height='397'></span>","those&nbsp;who&nbsp;don’t&nbsp;have, <img class='letras' src='t/letras.svg' alt='SKAMBO' width='511' height='397'>"],
+{id:'fim',cap:2,nome:['Fim','End'],topo:'<img class="letreiro" src="t/skambal.svg" alt="SKAMBAL" width="1400" height="420">',titulo:["quem não&nbsp;tem, <span>faz <img class='letras' src='t/palavra.svg' alt='SKAMBO' width='719' height='132'></span>","those&nbsp;who&nbsp;don’t&nbsp;have, <img class='letras' src='t/palavra.svg' alt='SKAMBO' width='719' height='132'>"],
  acoes:'fim',slides:[],nota:['Código, 3D e mockups com apoio de&nbsp;IA. Relatos imaginados, com personagens de Jet&nbsp;Set&nbsp;Radio. Mapa ©&nbsp;OpenStreetMap.','Code, 3D and mockups made with the support of&nbsp;AI. Imagined stories, with characters from Jet&nbsp;Set&nbsp;Radio. Map ©&nbsp;OpenStreetMap.']}
 ];
 const ERROS=[['desloca','Deslocar','Shift'],['degrade','Degradê','Gradient'],['transp','Transparência','Transparency'],['reduz','Reduzir o símbolo','Shrink'],['corsimb','Trocar as cores','Recolor'],['contorno','Contornar','Outline'],['posicao','Mudar a posição','Rearrange'],['vazado','Só o contorno','Hollow'],['cortexto','Cor no texto','Tint the text'],['d3','Fazer em 3D','3D'],['amassa','Amassar','Squash'],['contraste','Pouco contraste','Low contrast']];

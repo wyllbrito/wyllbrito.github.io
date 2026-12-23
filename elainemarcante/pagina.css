@@ -3,10 +3,12 @@
 html.dark{--secao:#260105;--texto:#fff0d6;--linha:#c99b8f}
 body{color:var(--texto);font:16px/1.55 Poppins,system-ui,sans-serif}
 figure,blockquote{margin:0;padding:0}
-button,select{font:600 15px/1.1 Poppins,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button,select{font:600 15px/1.1 Poppins,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:transparent;color:inherit;cursor:pointer}
 button:disabled{cursor:default}
 :is(button,select,a,.fita):focus-visible{outline:3px solid var(--luz);outline-offset:2px}
-.cheio{background:var(--vinho);color:var(--creme);border-color:var(--vinho)}.cheio:hover{background:#7c1019}
+/* Botão secundário: um tom da mesma tinta, sem contorno */
+:is(#modo,#amplia,#fecha),#caps button{background:color-mix(in srgb,currentColor 15%,#0000);transition:background .2s,color .2s}:is(#modo,#fecha):hover,#caps button:hover{background:color-mix(in srgb,currentColor 26%,#0000)}
+.cheio{background:var(--vinho);color:var(--creme)}.cheio:hover{background:#7c1019}
 
 /* Menu do projeto: entra quando o cabeçalho do site sai */
 #partes{position:fixed;top:12px;left:0;right:0;z-index:5;width:max-content;margin:auto;display:flex;gap:2px;padding:4px;border-radius:26px;background:var(--fundo);color:var(--creme);transition:translate .45s cubic-bezier(.4,0,.2,1),visibility .45s}
@@ -19,12 +21,18 @@ body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -80px;visibility:hidden}
 /* No toque, quem chega rolando para na base (vindo de cima) ou na logo (vindo de baixo) */
 .ima{display:none}@media(pointer:coarse) and (prefers-reduced-motion:no-preference){html{scroll-snap-type:y proximity}#trilho{position:relative}body:not(.lista) .ima{display:block;position:absolute;left:0;top:0;width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always}}
 .preso :is(#ebook,#avaliacao,#rodape){display:none}
-#segue{position:absolute;left:0;right:0;bottom:22px;z-index:1;width:max-content;min-width:252px;margin:auto;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--creme);background:rgb(61 2 7/.82);border-color:var(--luz);overflow:hidden;opacity:0;visibility:hidden;translate:0 10px;transition:opacity .4s,translate .4s,visibility .4s}
-/* A luz enche o botão da esquerda para a direita; o texto troca de cor junto, para continuar legível */
-#segue::after{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;background:var(--luz);color:var(--vinho);clip-path:inset(0 calc(100% - var(--p,0)*100%) 0 0)}
-#segue .ico{display:none}#segue.pronto{background:var(--luz);color:var(--vinho);box-shadow:0 0 26px rgb(255 190 90/.5)}#segue.pronto::after{display:none}#segue.pronto .ico{display:block}#segue.pronto:hover{background:var(--creme)}
+/* A luz da logo: enquanto acende, uma linha fina que se enche, como nos stories. Só vira botão quando há o que fazer: abrir o e-book */
+#segue{position:absolute;left:0;right:0;bottom:22px;z-index:1;width:min(200px,50vw);margin:auto;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--creme);background:none;border:0;border-radius:22px;font-size:14px;font-weight:500;opacity:0;visibility:hidden;translate:0 10px;transition:opacity .4s,translate .4s,visibility .4s}
+#segue::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:linear-gradient(var(--luz),var(--luz)) 0 0/calc(var(--p,0)*100%) 100% no-repeat rgb(255 246 223/.24)}
+#segue .ico{display:none}#segue.pronto{width:max-content;padding:0 22px;background:var(--creme);color:var(--vinho);font-size:15px;font-weight:600;animation:surge .5s cubic-bezier(.2,.8,.3,1)}#segue.pronto::after{display:none}#segue.pronto .ico{display:block}#segue.pronto:hover{background:var(--luz)}
+@keyframes surge{from{opacity:0;translate:0 8px}}
 .final #segue{opacity:1;visibility:visible;translate:none}
-#segue.pulsa{animation:pulsa .5s}@keyframes pulsa{35%{scale:1.07;box-shadow:0 0 0 6px rgb(255 207 107/.3)}}
+[data-luz="0"] #segue{color:var(--vinho)}[data-luz="0"] #segue::after{background:linear-gradient(var(--vinho),var(--vinho)) 0 0/calc(var(--p,0)*100%) 100% no-repeat rgb(93 1 8/.22)}
+#segue.pulsa::after{animation:pulsa .5s}@keyframes pulsa{35%{height:7px;bottom:-2px}}
+/* Enquanto a logo acende, a navegação sai de cena; depois volta apagada, e por inteiro para quem aponta ou chega nela */
+.subindo :is(#partes,#trilha,#guia){transition:opacity .6s,visibility .6s,translate .45s}
+.subindo[data-luz="1"] :is(#partes,#trilha,#guia){opacity:0;visibility:hidden}
+.subindo[data-luz="2"] :is(#partes,#trilha,#guia):not(:hover,:focus-within){opacity:.42}
 /* Na base, o mesmo sinal: rolar enche o botão, e quando ele completa a subida começa */
 #subir{background:linear-gradient(#a3121d,#a3121d) 0 0/calc(var(--p,0)*100%) 100% no-repeat var(--vinho)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -37,7 +45,7 @@ article.et::before{content:"";position:absolute;top:16px;left:50%;width:14px;hei
 .et h2{font-size:clamp(22px,2vw,27px);line-height:1.14;font-style:italic;font-weight:700;text-wrap:balance;margin-bottom:10px;color:var(--vinho)}
 .previas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
 .mini,.pagina,#tira button{padding:0;min-height:0;border:0;border-radius:8px;overflow:hidden;background:var(--vinho);cursor:zoom-in}.mini img,.pagina img,#tira img{display:block;width:100%;height:100%;object-fit:cover}
-.previas span{display:flex;gap:8px;max-width:100%}.mini{flex:0 1 80px;height:46px;box-shadow:0 0 0 1.5px #b98275;transition:translate .2s,box-shadow .2s}.mini:hover{translate:0 -3px;box-shadow:0 0 0 2px var(--vinho),0 6px 12px rgb(60 0 6/.3)}
+.previas span{display:flex;gap:8px;max-width:100%}.mini{flex:0 1 80px;height:46px;transition:translate .2s,box-shadow .2s}.mini:hover{translate:0 -3px;box-shadow:0 6px 12px rgb(60 0 6/.3)}
 .pagina{position:relative;transition:box-shadow .2s}.pagina:hover{box-shadow:0 0 0 3px var(--vinho)}
 .pagina::after{content:"";position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:var(--fundo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%23fff6df' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6.5'/%3E%3Cpath d='m14 14 6 6M9 6v6M6 9h6'/%3E%3C/svg%3E") no-repeat center}
 #dica{position:absolute;left:0;top:0;z-index:1;padding:7px 14px;border-radius:16px;background:var(--fundo);color:var(--creme);font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}#dica.on{opacity:1}
@@ -54,9 +62,9 @@ article .pagina{display:none}
 #trilha::before{content:"";position:absolute;left:23px;top:26px;bottom:26px;width:2px;background:#7a3a38}
 #trilha button{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:clamp(36px,calc((100svh - 130px)/10),44px);padding:0 18px 0 12px;border:0;font-weight:400;font-size:14px}
 #trilha button:not(.aqui):hover{background:#6d1a1f}
-#trilha button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--fundo);border:2px solid #b98275;transition:background .3s,box-shadow .3s}
-#trilha .foi::before{background:var(--luz);border-color:var(--luz);box-shadow:0 0 9px rgb(255 190 80/.8)}
-#trilha .aqui{font-weight:600;background:var(--creme);color:var(--vinho)}#trilha .aqui::before{background:var(--vinho);border-color:var(--vinho)}
+#trilha button::before{content:"";width:12px;height:12px;border-radius:50%;background:#a06a62;transition:background .3s,box-shadow .3s}
+#trilha .foi::before{background:var(--luz);box-shadow:0 0 9px rgb(255 190 80/.8)}
+#trilha .aqui{font-weight:600;background:var(--creme);color:var(--vinho)}#trilha .aqui::before{background:var(--vinho)}
 #guia{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:2;max-width:430px;margin:auto;display:grid;grid-template-columns:48px 1fr 48px;gap:4px;padding:4px;border-radius:28px;background:var(--fundo);color:var(--creme);transition:opacity .35s,visibility .35s}
 #guia button{height:48px;padding:0;border:0;border-radius:24px;display:grid;place-items:center}#guia button:active{background:#6d1a1f}
 #sobe{background:var(--creme);color:var(--vinho)}#guia #sobe:active{background:#ecd9b4}#guia button:disabled{opacity:.35}
@@ -86,10 +94,10 @@ section h2{font-size:clamp(32px,4.2vw,54px);line-height:1.05;font-style:italic;f
 #ebook{background:var(--secao)}#ebook .linha{font-size:18px;margin:6px 0 16px}
 .cabeca{display:flex;justify-content:space-between;align-items:end;gap:16px}.conta{display:flex;align-items:center;gap:16px;font-weight:600;white-space:nowrap}
 #ebook button:not(.seta){border-color:var(--linha)}#ebook button:not(.seta,.aqui):hover{background:rgb(140 40 40/.14)}
-#caps{display:flex;gap:8px;margin-bottom:18px}#caps button{flex:1 1 auto;padding:0 10px;font-size:14px}#caps .aqui{background:var(--vinho);color:var(--creme);border-color:var(--vinho)!important}.dark #caps .aqui{background:var(--creme);color:var(--vinho);border-color:var(--creme)!important}
+#caps{display:flex;gap:8px;margin-bottom:18px}#caps button{flex:1 1 auto;padding:0 10px;font-size:14px}#caps .aqui{background:var(--vinho);color:var(--creme)}.dark #caps .aqui{background:var(--creme);color:var(--vinho)}
 .fita{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.fita::-webkit-scrollbar,#caps::-webkit-scrollbar{display:none}
 .fita>*{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center}
-#amplia{display:grid;place-items:center;width:64px;height:44px;padding:0;flex:none}#amplia svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#amplia:hover{background:var(--vinho);color:var(--creme);border-color:var(--vinho)}.dark #amplia:hover{background:var(--creme);color:var(--vinho);border-color:var(--creme)}
+#amplia{display:grid;place-items:center;width:64px;height:44px;padding:0;flex:none}#amplia svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#amplia:hover{background:var(--vinho);color:var(--creme)}.dark #amplia:hover{background:var(--creme);color:var(--vinho)}
 .quadro{position:relative}#livro{border-radius:14px;background:var(--vinho);box-shadow:0 20px 44px rgb(60 0 6/.26)}#livro img{width:100%;height:auto;display:block;cursor:zoom-in}
 .seta{position:absolute;top:50%;translate:0 -50%;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;border:0;background:var(--vinho);color:var(--creme);box-shadow:0 4px 14px rgb(40 0 4/.35);transition:opacity .2s,background .2s}.seta:hover{background:#7c1019}.seta:disabled{opacity:0;visibility:hidden}
 #la{left:-26px}#lp{right:-26px}
@@ -108,6 +116,12 @@ blockquote p:first-of-type{border-top-left-radius:20px}blockquote p:last-of-type
 blockquote .forte{max-width:100%;padding:14px 18px 17px;white-space:nowrap;font-size:clamp(20px,6vw,46px);line-height:1.1;font-weight:700;font-style:italic;color:var(--vinho);letter-spacing:-.01em}
 .espera p{opacity:0;transform:translateY(14px) scale(.96);transform-origin:0 100%}.chega p{opacity:1;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.2,1.3,.4,1);transition-delay:calc(var(--i)*.24s + .1s)}
 
+
+/* Os créditos fecham o projeto, na voz dele: os nomes primeiro, a nota técnica menor */
+.equipe{max-width:1180px;margin:clamp(72px,8vw,120px) auto 0;padding-top:30px;border-top:1.5px solid rgb(255 246 223/.28)}
+.equipe h3{font-size:16px;font-weight:600;color:var(--luz)}
+.equipe ul{display:flex;flex-wrap:wrap;gap:4px clamp(18px,2.6vw,38px);margin:10px 0 22px;padding:0;list-style:none;font-size:clamp(19px,1.9vw,26px);font-style:italic;font-weight:700;line-height:1.35}
+.equipe p{font-size:13px;color:#e8cdb8;opacity:.8;text-wrap:balance}
 
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#240004;color:var(--creme);overscroll-behavior:contain}
 dialog[open]{display:flex;flex-direction:column}dialog .fita{flex:1}dialog .fita>*{padding:12px}

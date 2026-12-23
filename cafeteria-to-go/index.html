@@ -37,14 +37,14 @@ for(const c of [['set','page_type','project'],['set','project_slug','cafeteria-t
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Fondamento&family=Inter:wght@600;700&family=Oranienbaum&family=Petrona:wght@700&family=Roboto:ital,wght@1,300&display=swap">
-<link rel="stylesheet" href="../projeto.css?v=3">
-<link rel="stylesheet" href="../paginas.css?v=1">
-<link rel="stylesheet" href="pagina.css?v=1">
+<link rel="stylesheet" href="../projeto.css?v=4">
+<link rel="stylesheet" href="../paginas.css?v=2">
+<link rel="stylesheet" href="pagina.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seta" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></symbol></svg>
 <header id="site"><div>
-  <div class="marca"><a class="seta-volta" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a class="wb" href="../" data-volta="inicio" aria-label="Voltar ao início do portfólio de Wyll Brito" data-en-label="Return to the beginning of Wyll Brito’s portfolio"><b aria-hidden="true">WB</b></a></div>
+  <div class="marca"><a class="seta-volta" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a class="wb" href="../" data-volta="inicio" aria-label="WB: voltar ao início do portfólio de Wyll Brito" data-en-label="WB: return to the beginning of Wyll Brito’s portfolio"><b aria-hidden="true">WB</b></a></div>
   <nav class="elos" aria-label="Portfólio" data-en-label="Portfolio"><a href="../#work" data-menu-projetos data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
   <div class="ajustes"><select id="idioma" aria-label="Selecionar idioma" data-en-label="Select language"><option value="pt">PT</option><option value="en">EN</option></select>
   <button id="tema" type="button" aria-label="Alternar tema" data-en-label="Toggle theme"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></button></div>
@@ -68,7 +68,13 @@ for(const c of [['set','page_type','project'],['set','project_slug','cafeteria-t
     <p data-en="From the first tap to the final screen in about 20 seconds. The prototype works: place an order on it or read the full study.">Do primeiro toque à tela final em cerca de 20 segundos. O protótipo funciona: faça um pedido nele ou leia o estudo completo.</p>
     <div class="botoes"><a class="botao cheio so-pc" href="https://thecoffeeapp.netlify.app" target="_blank" rel="noopener noreferrer"><span data-en="Try the prototype">Testar o protótipo</span><span class="so-leitor" data-en=" (opens in a new tab)"> (abre em nova aba)</span><svg class="fora" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a class="botao cheio so-cel" href="https://thecoffeemobileapp.netlify.app" target="_blank" rel="noopener noreferrer"><span data-en="Try the prototype">Testar o protótipo</span><span class="so-leitor" data-en=" (opens in a new tab)"> (abre em nova aba)</span><svg class="fora" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a class="botao" href="#contexto" data-en="View full case">Ver completo</a></div>
   </div>
-</div><img class="tablet" src="t/tablet.webp" width="1120" height="921" alt="Totem de autoatendimento com a tela inicial do protótipo" data-en-alt="Self-service kiosk showing the home screen of the prototype"></section>
+  <!-- O vídeo mostra só a tela do protótipo e é encaixado na perspectiva do tablet. data-lado e data-frente são os cantos da tela em cada foto, em %. -->
+  <figure class="tablet" data-lado="16.0658 7.4795 89.3882 7.7534 85.5218 67.5381 9.8495 63.3279" data-frente="10.6797 6.9581 89.4083 6.9581 91.1817 65.5194 8.9062 65.5194">
+    <div class="tablet-foto"><picture><source media="(max-width: 767px)" srcset="t/tablet-frente.webp" width="1200" height="1193"><img src="t/tablet-lado.webp" width="1600" height="1554" alt="Tablet de autoatendimento em um suporte de alumínio, com o protótipo na tela" data-en-alt="Self-service tablet on an aluminium stand, showing the prototype"></picture>
+    <video data-toca src="fluxo.mp4" width="1280" height="960" muted loop playsinline preload="auto" aria-label="Pedido de um True White feito no protótipo, do primeiro toque à confirmação" data-en-label="A True White being ordered on the prototype, from the first tap to the confirmation"></video><i class="brilho" aria-hidden="true"></i></div>
+    <figcaption><b data-en="/see the flow in action">/veja a fluidez em ação</b> <span data-en="ordering a True White, with milk type and sugar level customized.">pedido de um True White, com o tipo de leite e o nível de açúcar personalizados.</span></figcaption>
+  </figure>
+</div></section>
 
 <section id="contexto" class="parte">
   <h2 data-en="/context">/contexto</h2>
@@ -107,9 +113,8 @@ for(const c of [['set','page_type','project'],['set','project_slug','cafeteria-t
   </div>
   <h3 data-en="/the 6 screens">/as 6 telas</h3>
   <ol class="telas seis" tabindex="0" aria-label="As 6 telas do fluxo proposto" data-en-label="The 6 screens of the proposed flow"><li><figure><button type="button" data-amplia="depois"><img src="t/depois-1.webp" width="1103" height="702" alt="Tela inicial com a marca, o botão iniciar, formas de pagamento e idioma" data-en-alt="Home screen with the brand, the start button, payment methods and language" loading="lazy" decoding="async"></button><figcaption data-en="Home screen">Tela inicial</figcaption></figure></li><li><figure><button type="button" data-amplia="depois"><img src="t/depois-2.webp" width="1103" height="702" alt="Cardápio com os produtos à vista, categorias no topo e filtro de quentes e geladas" data-en-alt="Menu with products in sight, categories on top and a hot and iced filter" loading="lazy" decoding="async"></button><figcaption data-en="Menu with favorites and filters">Cardápio com favoritos e filtros</figcaption></figure></li><li><figure><button type="button" data-amplia="depois"><img src="t/depois-3.webp" width="1103" height="702" alt="Pop-up de personalização do item sobre o cardápio desfocado" data-en-alt="Item customization pop-up over the blurred menu" loading="lazy" decoding="async"></button><figcaption data-en="Customization in a pop-up">Personalização em pop-up</figcaption></figure></li><li><figure><button type="button" data-amplia="depois"><img src="t/depois-4.webp" width="1103" height="702" alt="Cardápio com uma barra fixa mostrando o pedido, o valor e o botão checkout" data-en-alt="Menu with a fixed bar showing the order, the total and the checkout button" loading="lazy" decoding="async"></button><figcaption data-en="Order always in sight">Pedido sempre à vista</figcaption></figure></li><li><figure><button type="button" data-amplia="depois"><img src="t/depois-5.webp" width="1103" height="702" alt="Resumo do pedido, nome, gorjeta e pagamento na mesma tela" data-en-alt="Order summary, name, tip and payment on the same screen" loading="lazy" decoding="async"></button><figcaption data-en="One-screen checkout">Checkout em uma tela</figcaption></figure></li><li><figure><button type="button" data-amplia="depois"><img src="t/depois-6.webp" width="1103" height="702" alt="Aviso para inserir ou aproximar o cartão na maquininha" data-en-alt="Prompt to insert or tap the card on the card reader" loading="lazy" decoding="async"></button><figcaption data-en="Payment">Pagamento</figcaption></figure></li></ol>
-  <div class="demo"><video data-toca src="demo.mp4" width="1280" height="800" muted loop playsinline preload="metadata" aria-label="Demonstração em vídeo do protótipo" data-en-label="Video demo of the prototype"></video>
-    <div><h3 data-en="/see the flow in action">/veja a fluidez em ação</h3><p data-en="How the app behaves when ordering a True White, customizing the milk type and sugar level. Want to try your own customization?">Como o app se comporta ao pedir um True White, personalizando o tipo de leite e o nível de açúcar. Quer tentar com suas próprias personalizações?</p>
-    <div class="botoes"><a class="botao cheio" href="https://thecoffeeapp.netlify.app" target="_blank" rel="noopener noreferrer"><span data-en="Try the kiosk version">Testar no totem</span><span class="so-leitor" data-en=" (opens in a new tab)"> (abre em nova aba)</span><svg class="fora" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a class="botao" href="https://thecoffeemobileapp.netlify.app" target="_blank" rel="noopener noreferrer"><span data-en="Mobile version">Versão mobile</span><span class="so-leitor" data-en=" (opens in a new tab)"> (abre em nova aba)</span><svg class="fora" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a></div></div></div>
+  <div class="testa"><h3 data-en="want to try your own customization?">quer tentar com suas próprias personalizações?</h3>
+    <div class="botoes"><a class="botao cheio" href="https://thecoffeeapp.netlify.app" target="_blank" rel="noopener noreferrer"><span data-en="Try the kiosk version">Testar no totem</span><span class="so-leitor" data-en=" (opens in a new tab)"> (abre em nova aba)</span><svg class="fora" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a class="botao" href="https://thecoffeemobileapp.netlify.app" target="_blank" rel="noopener noreferrer"><span data-en="Mobile version">Versão mobile</span><span class="so-leitor" data-en=" (opens in a new tab)"> (abre em nova aba)</span><svg class="fora" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a></div></div>
 </section>
 
 <section id="impacto" class="parte">
@@ -132,9 +137,9 @@ for(const c of [['set','page_type','project'],['set','project_slug','cafeteria-t
 
 <footer id="rodape"><button id="volta" type="button"><svg class="ico cima" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg><span data-en="Back to top">De volta ao topo</span></button>
 <p data-en="© 2027 Wyllams Brito. All rights reserved.">© 2027 Wyllams Brito. Todos os direitos reservados.</p>
-<p class="credito" data-en="Page code made with AI&nbsp;support.">Código da página com apoio de&nbsp;IA.</p>
 <button type="button" data-medicao data-en="I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more">Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais</button></footer>
-<script src="../paginas.js?v=1"></script>
+<script src="../paginas.js?v=2"></script>
+<script src="tablet.js?v=1"></script>
 <script src="../menu.js?v=3"></script>
 </body>
 </html>

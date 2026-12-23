@@ -26,8 +26,8 @@
   // leitura rápida sem pesar o texto todo. Um item é uma string (negrito,
   // o padrão) ou { trecho, estilo: 'italico' | 'negrito-italico' }.
   const negritoParagrafos = {
-    pt: [['ato de cuidado'], [], ['identificar fricções na linha de frente'], ['estudo programação']],
-    en: [['act of care'], [], ['spot friction on the front line'], ['learning to code']]
+    pt: [['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'], [], ['identificar fricções na linha de frente'], ['estudo programação']],
+    en: [['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'], [], ['spot friction on the front line'], ['learning to code']]
   };
   const envolver = (trecho, estilo) => {
     const texto = esc(trecho);
@@ -88,7 +88,7 @@
         // O que está entre parênteses (o período do curso) nunca se divide em duas linhas.
         const inteiro = html => html.replace(/\([^)]*\)/g, '<span class="whitespace-nowrap">$&</span>');
         const linha = (texto, margem, classe) => texto
-          ? '<span class="text-[10px] ' + (classe || 'text-neutral-500 dark:text-neutral-400 font-normal') + ' block' + margem + '">' + inteiro(esc(texto)) + '</span>'
+          ? '<span class="text-[10px] ' + (classe || 'text-neutral-600 dark:text-neutral-400 font-normal') + ' block' + margem + '">' + inteiro(esc(texto)) + '</span>'
           : '';
         por('info-edu-val',
           esc(g(fo.curso)) +

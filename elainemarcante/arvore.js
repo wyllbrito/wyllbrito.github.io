@@ -87,7 +87,7 @@ function fundo(p,gy,br){
   c.fillStyle='#ffe2cf';const alt=P[1].s*560;for(const[x,h,s]of NUVEM){const yy=cam(.55)-h*alt-H*.12,w=190*u*s;if(yy<-90||yy>HC+90)continue;c.globalAlpha=.13*(1-br);c.beginPath();for(const[dx,dy,r]of[[-.5,.08,.24],[-.2,-.06,.34],[.15,0,.3],[.45,.1,.2]]){c.moveTo(x*W+dx*w+r*w,yy+dy*w);c.ellipse(x*W+dx*w,yy+dy*w,r*w,r*w*.52,0,0,7)}c.fill();c.globalAlpha=1}
   serra(cam(.22)-24*u,150*u,cor([66,9,17],[40,4,12],n),5,1.3);serra(cam(.36)-14*u,96*u,cor([48,5,12],[32,2,9],n),8,.4);
   const yv=cam(.56)-10*u;if(yv<HC+90*u){c.lineCap=c.lineJoin='round';for(const[x,w,h,q]of VILA)casa(x*W,yv,w*u,h*u,q,u,n);onda(yv+4*u,cor([186,150,128],[74,22,27],n),4*u,14*u)}
-  if(gy<HC+60)onda(gy,cor([232,214,186],esc&&!br?[206,180,158]:[64,8,15],Math.max(br,esc?1:0)),8,14)}
+  if(gy<HC+60)onda(gy,cor([232,214,186],esc&&!br?[206,180,158]:[46,4,11],Math.max(br,esc?1:0)),8,14)}
 
 // ---------- Movimento: a árvore persegue a rolagem e desacelera, em vez de colar nela ----------
 const sai=i=>i?INI[i]:FOLGA,alvoP=y=>{if(y>=INI[N])return N;let i=0;while(i<N-1&&y>=INI[i+1])i++;return i+lim((y-sai(i))/(INI[i+1]-sai(i)))};
@@ -109,8 +109,9 @@ function desenha(){
   if(!arvore||lista())return;const p=pos,i=Math.min(Math.floor(p),N-1),f=p-i,ult=i===N-1,e=sua(ult?lim((f-.03)/.33):lim((f-.08)/.84)),a=P[i],b=P[i+1];
   const s=Math.exp(mix(Math.log(a.s),Math.log(b.s),e)),u=mix(i?a.u:a.u*perna,b.u,e);
   const mx=mix(a.x-(a.sx-W/2)/a.s,b.x-(b.sx-W/2)/b.s,e),my=mix(a.y-(a.sy-H/2)/a.s,b.y-(b.sy-H/2)/b.s,e),gy=(CHAO-my)*s+H/2;
-  const br=ult?brilho:0,corre=(t=>t*t*(3-2*t))(lim((br-.22)/.78)),some=1-.76*corre; // br: a luz sai da estrela e percorre a logo
-  c.setTransform(D,0,0,D,0,0);fundo(p,gy,corre);
+  const br=ult?brilho:0,corre=(t=>t*t*(3-2*t))(lim((br-.22)/.78)),some=1-.95*corre; // br: a luz sai da estrela e percorre a logo
+  c.setTransform(D,0,0,D,0,0);fundo(p,gy,Math.max(corre,sua(lim(br*3.4)))); // o cenário escurece antes, para a luz ser só da logo
+ 
   c.save();c.translate(W/2,H/2);c.scale(s,s);c.translate(-mx,-my);
   if(gy<HC+60&&br<1){c.fillStyle=`rgb(93 1 8/${.13*(1-br)})`;c.beginPath();c.ellipse(EIXO+20,CHAO+4,250,13,0,0,7);c.fill()}
   c.globalAlpha=some;c.drawImage(arvore.o,arvore.x0,arvore.y0,arvore.w,arvore.h);c.globalAlpha=1;
@@ -154,9 +155,9 @@ elos.forEach((a,i)=>a.onclick=e=>{e.preventDefault();if(i){libera();$(PARTE[i]).
 $('segue').onclick=()=>{libera();$('ebook').scrollIntoView({behavior:suave()})};
 // Quem sobe a árvore só passa dela depois de ver a logo acesa, em toda subida. O menu e a tecla Tab liberam na hora
 let visto=false,fase=-1;
-// Um botão que se enche diz o que está acontecendo, quanto falta e de quem é a vez: 0 da pessoa (rolar), 1 da página (acender), 2 pronto
+// Uma linha que se enche diz o que está acontecendo, quanto falta e de quem é a vez: 0 da pessoa (rolar), 1 da página (acender), 2 pronto
 const FASE=[['Role para acender a logo','Scroll to light the logo'],['Acendendo a logo','Lighting the logo'],['Ver o e-book','See the e-book']];
-function enche(){const b=$('segue'),n=visto&&brilho===1?2:luzDe(pos)===1?1:0;b.style.setProperty('--p',n===2?1:.8*brilho+.2*(visto?0:espera));if(n===fase)return;fase=n;b.dataset.t=$('acao').textContent=FASE[n][en()?1:0];b.classList.toggle('pronto',n===2);b.disabled=n<2}
+function enche(){const b=$('segue'),n=visto&&brilho===1?2:luzDe(pos)===1?1:0;b.style.setProperty('--p',n===2?1:.8*brilho+.2*(visto?0:espera));if(n===fase)return;fase=n;corpo.dataset.luz=n;$('acao').textContent=FASE[n][en()?1:0];b.classList.toggle('pronto',n===2);b.disabled=n<2}
 // Um gesto, uma parada. No toque: a árvore acompanha o dedo e, ao soltar, vai para a decoração vizinha ou volta para a atual.
 // Na base (até o botão encher) e depois da logo acesa a rolagem é a normal do navegador
 const pouso=n=>n?INI[n]+(n===N?8:0):FOLGA;

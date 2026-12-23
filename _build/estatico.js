@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     await p.goto(process.argv[2], { waitUntil: 'load' });
     await p.waitForTimeout(1500);
     const { listas, textos } = await p.evaluate(() => {
-        const limpa = lista => [...document.getElementById(lista).children].map(c => {
+        const limpa = lista => [...document.getElementById(lista).querySelectorAll(':scope > :not([aria-hidden])')].map(c => {
             const x = c.cloneNode(true);
             x.classList.remove('active');
             x.querySelectorAll('[style]').forEach(e => { if (e.tagName !== 'IMG' || !e.getAttribute('style')) e.removeAttribute('style'); });

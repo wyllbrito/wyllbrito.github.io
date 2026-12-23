@@ -608,8 +608,6 @@
             box-shadow: 3px 3px 0 var(--paper-shadow);
         }
 
-        #contact-copy > span { transition: opacity .2s; }
-        #contact-copy.copiado > span { opacity: .55; }
         /* Só para leitores de tela. */
         .visually-hidden {
             position: absolute !important;
@@ -726,7 +724,7 @@
         #project-feedback[hidden] { display: none; }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261223-6">
+    <link rel="stylesheet" href="site.css?v=20261223-7">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -741,7 +739,7 @@
                 <button
                     type="button"
                     onclick="irAoInicio()"
-                    aria-label="Voltar ao início do portfólio de Wyll Brito"
+                    aria-label="WB: voltar ao início do portfólio de Wyll Brito"
                     data-i18n-aria="home-label"
                     class="wordmark-abbreviation text-2xl tracking-tight px-2 py-2"
                 >
@@ -976,24 +974,18 @@
 
                 <div id="exploracoes" class="exploracoes border-t border-neutral-200/80 dark:border-neutral-800/80">
                     <div class="exploracoes-topo">
-                        <div>
-                            <h3 data-i18n="explora-title" class="font-display">Explorações</h3>
+                        <h3 data-i18n="explora-title" class="font-display">Explorações</h3>
                             <p data-i18n="explora-desc" class="text-neutral-600 dark:text-neutral-400">Outros trabalhos, de estudos rápidos ao meu primeiro projeto.</p>
-                        </div>
-                        <div class="passa-lados">
-                            <button type="button" class="paper-btn passa-lado text-accent" aria-label="Projetos anteriores" data-i18n-aria="explora-prev"><svg aria-hidden="true" class="seta seta-esq" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></svg></button>
-                            <button type="button" class="paper-btn passa-lado text-accent" aria-label="Próximos projetos" data-i18n-aria="explora-next"><svg aria-hidden="true" class="seta seta-dir" viewBox="0 0 24 24"><path d="M4 12h15.5M13 5.2l6.8 6.8-6.8 6.8"/></svg></button>
-                        </div>
                     </div>
                     <div id="explora-list"><!--exploracoes-->
 <article class="reveal" data-projeto="tudogostoso/" data-molde="exploracoes">
 <a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="tudogostoso/"><img alt="" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/tudogostoso-1024.webp 1024w, capas/tudogostoso.jpg 1600w" loading="lazy" src="capas/tudogostoso.jpg"></a>
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Onboarding</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Onboarding</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
 <h4 class="font-display font-bold"><a class="project-title font-display" href="tudogostoso/">TudoGostoso (Sprint)</a></h4>
 <p class="text-neutral-600 dark:text-neutral-400">Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.</p></article>
 <article class="reveal" data-projeto="solace/" data-molde="exploracoes">
 <a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="solace/"><img alt="" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/solace-1024.webp 1024w, capas/solace.webp 1600w" loading="lazy" src="capas/solace.webp"></a>
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Design de Produto</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Design de Produto</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
 <h4 class="font-display font-bold"><a class="project-title font-display" href="solace/">Solace</a></h4>
 <p class="text-neutral-600 dark:text-neutral-400">Projeto universitário de desenvolvimento de mobiliário com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.</p></article>
 <article class="reveal" data-projeto="avanca/" data-molde="exploracoes">
@@ -1054,7 +1046,7 @@
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-edu-label" class="text-neutral-400">Formação</span>
-                                <span data-i18n="info-edu-val" class="font-semibold text-right leading-tight"><!--texto-->Design<br><span class="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal block mt-0.5">Universidade Positivo <span class="whitespace-nowrap">(cursando, 2025 - 2028)</span></span><span class="text-[10px] text-neutral-700 dark:text-neutral-300 font-bold block mt-1">Google UX Design Certificate</span><!--/texto--></span>
+                                <span data-i18n="info-edu-val" class="font-semibold text-right leading-tight"><!--texto-->Design<br><span class="text-[10px] text-neutral-600 dark:text-neutral-400 font-normal block mt-0.5">Universidade Positivo <span class="whitespace-nowrap">(cursando, 2025 - 2028)</span></span><span class="text-[10px] text-neutral-700 dark:text-neutral-300 font-bold block mt-1">Google UX Design Certificate</span><!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
@@ -1097,7 +1089,7 @@
                         <h3 data-i18n="about-title" class="text-4xl md:text-6xl font-normal font-display leading-tight mb-10 text-neutral-900 dark:text-white text-balance"><!--texto-->Design centrado em <span class="text-accent accent-highlight">humanidade, clareza</span> e <span class="text-accent accent-highlight">empatia</span>.<!--/texto--></h3>
 
                         <div class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-[1.8] max-w-3xl font-medium space-y-6">
-                            <p data-i18n="about-p1"><!--texto-->Fazer design deve ser, intrinsecamente, um <strong class="font-semibold text-neutral-900 dark:text-white">ato de cuidado</strong> e de responsabilidade. O bom design transcende a estética e se torna ferramenta de clareza.<!--/texto--></p>
+                            <p data-i18n="about-p1"><!--texto-->Fazer design deve ser, intrinsecamente, um <strong class="font-semibold text-neutral-900 dark:text-white">ato de cuidado</strong> e de responsabilidade. O bom design é aquele que <strong class="font-semibold text-neutral-900 dark:text-white">transcende a estética e se torna ferramenta de clareza guiada pela empatia</strong>. Minha filosofia como profissional é usar dessa ferramenta para criar composições claras, funcionais, éticas e, acima de tudo, <strong class="font-semibold text-neutral-900 dark:text-white">humanas</strong>.<!--/texto--></p>
 
                             <p data-i18n="about-p2"><!--texto-->Acredito que um design de valor tem tanto a se admirar quanto uma boa maçaneta: funciona silenciosamente, direto ao ponto, sem esforço ou fricção.<!--/texto--></p>
 
@@ -1134,30 +1126,21 @@
                     <h2 class="contato-titulo border-b border-neutral-200/80 dark:border-neutral-800/80 font-display font-bold text-accent">
                         <span data-i18n="contact-label" class="grain-title-accent titulo-secao">Contato</span>
                     </h2>
-                    <div class="contato-grade">
-                        <div>
-                            <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-6 leading-tight text-neutral-900 dark:text-white text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
+                    <div class="postal paper">
+                        <div class="postal-recado">
+                            <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display leading-tight text-neutral-900 dark:text-white text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
                             <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-medium"><!--texto-->Envie uma mensagem para discutir projetos, parcerias, oportunidades ou só para bater papo sobre design. :)<!--/texto--></p>
                         </div>
 
-                        <div class="contato-acoes">
-                            <div class="contato-email">
-                                <a href="mailto:wyllbrito@outlook.com" id="contact-email-link" class="paper-btn paper-btn-primary text-white">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-                                    wyllbrito@outlook.com
-                                </a>
-                                <!-- Só no computador: saída para quem não tem um programa de e-mail configurado. -->
-                                <button type="button" id="contact-copy" onclick="copiarEmail(this)" aria-label="Copiar e-mail" data-i18n-aria="contact-copy-label" class="paper-btn text-accent"><span data-i18n="contact-copy">Copiar</span></button>
-                            </div>
-                            <a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer" class="paper-btn">
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17M7.5 7.2v.1M11.5 17v-6.5M11.5 13.5c0-1.8 1.2-3 2.7-3s2.5 1.1 2.5 3V17"/></svg>
-                                <span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span>
-                                <svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg>
-                            </a>
-                            <a href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf" class="paper-btn">
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
-                                <span data-i18n="download-cv-label">Baixar currículo (PDF)</span>
-                            </a>
+                        <div class="postal-destino">
+                            <p class="postal-para"><span data-i18n="contact-to">Para</span><b class="font-display">Wyll Brito</b><b class="font-display" data-i18n="contact-city">Curitiba, PR - Brasil</b></p>
+                            <div class="postal-selo" aria-hidden="true"><b>WB</b></div>
+                            <!-- Só aparece depois de copiar: é a resposta da ação. -->
+                            <svg class="postal-carimbo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="38"/><path d="M4 60h112" stroke="none"/><text x="60" y="65" data-i18n="contact-copied">Copiado</text><path d="M30 36q7.500-7 15 0t15 0 15 0 15 0M30 84q7.500-7 15 0t15 0 15 0 15 0"/></svg>
+                            <!-- O endereço copia; o botão verde escreve. -->
+                            <button type="button" id="contact-copy" class="postal-endereco" onclick="copiarEmail(this)"><span id="contact-email" class="font-display">wyllbrito@outlook.com</span><span class="postal-copiar text-accent"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.500V5a1.500 1.500 0 0 0-1.500-1.500H5A1.500 1.500 0 0 0 3.500 5v8.500A1.500 1.500 0 0 0 5 15h.5"/></svg><span data-i18n="contact-copy">Copiar</span></span></button>
+                            <a href="mailto:wyllbrito@outlook.com" class="paper-btn paper-btn-primary postal-escrever text-white"><span data-i18n="contact-write">Escrever e-mail</span><svg aria-hidden="true" class="seta seta-dir" viewBox="0 0 24 24"><path d="M4 12h15.5M13 5.2l6.8 6.8-6.8 6.8"/></svg></a>
+                            <p class="postal-outros"><a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer"><span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span><svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf"><span data-i18n="download-cv-label">Baixar currículo (PDF)</span><svg aria-hidden="true" class="seta seta-baixo" viewBox="0 0 24 24"><path d="M12 4v15.5M5.200 13l6.800 6.800 6.800-6.800"/></svg></a></p>
                         </div>
                     </div>
                     <span id="contact-feedback" role="status" class="visually-hidden"></span>
@@ -1173,7 +1156,7 @@
             </span>
 
             <p data-i18n="footer-credit" class="mt-2 max-w-2xl text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                Idealizado por mim, com apoio de IA no código.
+                Idealizado cuidadosamente por mim, codificado com apoio de IA.
             </p>
 
             <button type="button" data-medicao data-i18n="footer-analytics-summary" class="footer-analytics-note mt-1 min-h-[44px] max-w-md text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
@@ -1208,16 +1191,16 @@
                 "proj-btn-view": "Ver projeto completo",
                 "explora-title": "Explorações",
                 "explora-desc": "Outros trabalhos, de estudos rápidos ao meu primeiro projeto.",
-                "explora-prev": "Projetos anteriores",
-                "explora-next": "Próximos projetos",
                 "new-tab": " (abre em nova aba)",
                 "about-label": "Sobre mim",
                 "contact-label": "Contato",
                 "contact-copy": "Copiar",
-                "contact-copy-label": "Copiar e-mail",
+                "contact-to": "Para",
+                "contact-city": "Curitiba, PR - Brasil",
+                "contact-write": "Escrever e-mail",
                 "contact-copied": "Copiado",
                 "footer-rights": "© 2027 Wyllams Brito. Todos os direitos reservados.",
-                "footer-credit": "Idealizado por mim, com apoio de IA no código.",
+                "footer-credit": "Idealizado cuidadosamente por mim, codificado com apoio de IA.",
                 "info-name-label": "Nome",
                 "info-age-label": "Idade",
                 "info-base-label": "Baseado em",
@@ -1228,7 +1211,7 @@
                 "info-email-label": "E-mail",
                 "marquee": "⛤ human-centered designer",
                 "marquee-2": "⛤ curious explorer",
-                "home-label": "Voltar ao início do portfólio de Wyll Brito",
+                "home-label": "WB: voltar ao início do portfólio de Wyll Brito",
                 "language-label": "Selecionar idioma",
                 "theme-label": "Alternar tema",
                 "quote-label": "Citação de Frank Chimero",
@@ -1251,16 +1234,16 @@
                 "proj-btn-view": "View full project",
                 "explora-title": "Explorations",
                 "explora-desc": "Other work, from quick studies to my first project.",
-                "explora-prev": "Previous projects",
-                "explora-next": "Next projects",
                 "new-tab": " (opens in a new tab)",
                 "about-label": "About me",
                 "contact-label": "Contact",
                 "contact-copy": "Copy",
-                "contact-copy-label": "Copy email",
+                "contact-to": "To",
+                "contact-city": "Curitiba, PR - Brazil",
+                "contact-write": "Write an email",
                 "contact-copied": "Copied",
                 "footer-rights": "© 2027 Wyllams Brito. All rights reserved.",
-                "footer-credit": "Designed by me, with AI support on the code.",
+                "footer-credit": "Carefully conceived by me, coded with AI support.",
                 "info-name-label": "Name",
                 "info-age-label": "Age",
                 "info-base-label": "Based in",
@@ -1271,7 +1254,7 @@
                 "info-email-label": "E-mail",
                 "marquee": "⛤ human-centered designer",
                 "marquee-2": "⛤ curious explorer",
-                "home-label": "Return to the beginning of Wyll Brito’s portfolio",
+                "home-label": "WB: return to the beginning of Wyll Brito’s portfolio",
                 "language-label": "Select language",
                 "theme-label": "Toggle theme",
                 "quote-label": "Quote by Frank Chimero",
@@ -1297,12 +1280,12 @@
         // Copia o endereço e responde no próprio botão, por dois segundos.
         let copiaTimer;
         async function copiarEmail(botao) {
-            const email = 'wyllbrito@outlook.com', rotulo = botao.firstElementChild, aviso = document.getElementById('contact-feedback');
+            const email = 'wyllbrito@outlook.com', rotulo = botao.querySelector('[data-i18n]'), aviso = document.getElementById('contact-feedback');
             try {
                 await navigator.clipboard.writeText(email);
             } catch {
                 // Sem permissão para copiar: deixa o endereço selecionado, pronto para o Ctrl+C.
-                getSelection().selectAllChildren(document.getElementById('contact-email-link'));
+                getSelection().selectAllChildren(document.getElementById('contact-email'));
                 return;
             }
             clearTimeout(copiaTimer);
@@ -1438,7 +1421,8 @@
             gestos.forEach(g => window.addEventListener(g, parar, { passive: true }));
             (function fixa() {
                 if (!ativo) return;
-                if (Math.abs(scrollY - altura) > 1) window.scrollTo({ top: altura, behavior: 'instant' });
+                const y = typeof altura === 'function' ? altura() : altura;
+                if (Math.abs(scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
                 performance.now() < fim ? requestAnimationFrame(fixa) : parar();
             })();
         }
@@ -1458,6 +1442,13 @@
             };
             document.addEventListener('projetos:prontos', () => requestAnimationFrame(mostra), { once: true });
             setTimeout(mostra, 1500);
+        } else if (/^#(work|about|contact)$/.test(location.hash) && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+            // Quem chega direto numa seção fica nela enquanto os cards e as fontes ainda mudam a altura da página.
+            const secao = document.querySelector(location.hash);
+            irPara(() => {
+                const folga = parseFloat(getComputedStyle(secao).scrollMarginTop) + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+                return Math.round(Math.min(document.documentElement.scrollHeight - innerHeight, scrollY + secao.getBoundingClientRect().top - folga));
+            }, 2500);
         }
 
         function applyTheme(isDark) {
@@ -1536,8 +1527,8 @@
     </script>
     <!-- Scripts clássicos, em ordem: o de cima fornece translations, currentLang e changeLang.
          projetos.js e textos.js atualizam o que já está no HTML com projetos.json e textos.json (Pages CMS). -->
-    <script src="projetos.js?v=20261223-1"></script>
-    <script src="textos.js?v=20261223-1"></script>
+    <script src="projetos.js?v=20261223-2"></script>
+    <script src="textos.js?v=20261223-2"></script>
     <script src="menu.js?v=3"></script>
 
     <script>

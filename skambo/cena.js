@@ -24,18 +24,19 @@ const cena=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.5,90);
 const sol=new T.DirectionalLight(SOL_COR,SOL_LUZ);sol.castShadow=true;sol.shadow.mapSize.setScalar(TOQUE?1024:2048);sol.shadow.radius=TOQUE?4:7;sol.shadow.bias=-.0006;sol.shadow.normalBias=.03;
 Object.assign(sol.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});cena.add(sol,sol.target);
 const varal=new T.DirectionalLight('#ffbe78',0);varal.position.set(6,20,5);cena.add(varal); // a luz das lâmpadas sobre os skates
-const U={uFlat:{value:0},uM:{value:0},uT:{value:0},uClip:{value:9},uLima:{value:rgb(LIMA)},uPapel:{value:null},uPx:{value:new T.Vector2(1,1)}},NOITE={uNoite:{value:0},uAcende:{value:0},uAltura:{value:1}};
+const U={uFlat:{value:0},uM:{value:0},uT:{value:0},uClip:{value:9},uLima:{value:rgb(LIMA)},uPapel:{value:null},uTela:{value:new T.Vector2(1,1)},uPx:{value:new T.Vector2(1,1)}},NOITE={uNoite:{value:0},uAcende:{value:0},uAltura:{value:1}};
 const carrega=new T.TextureLoader(),espera=[];
 const tex=(u,srgb)=>{let ok;espera.push(new Promise(r=>ok=r));const t=carrega.load('t/'+u,ok,undefined,ok);t.anisotropy=R.capabilities.getMaxAnisotropy();if(srgb)t.colorSpace=T.SRGBColorSpace;return t};
 const quadro=(w,h,f,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;return t};
 
-{const p=tex('papel.webp');p.wrapS=p.wrapT=T.RepeatWrapping;U.uPapel.value=p}
+{const p=tex('../p/papel.webp');p.wrapS=p.wrapT=T.RepeatWrapping;U.uPapel.value=p}
 
 /* ---------- os dois acabamentos ---------- */
 const RUIDO=`float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}`;
-const TINTA=`uniform sampler2D uPapel;vec3 impresso(vec3 c){vec3 p=texture2D(uPapel,gl_FragCoord.xy/1100.).rgb/vec3(.91,.86,.745);float g=dot(p,vec3(.333));
- return mix(c*p,c+vec3(.05,.055,.035)*smoothstep(.97,1.06,g),step(dot(c,vec3(.333)),.4));}`;
+// o papel do Figma cobre a tela inteira uma vez só, como nos slides
+const TINTA=`uniform sampler2D uPapel;uniform vec2 uTela;vec3 impresso(vec3 c){float a=uTela.x/uTela.y/1.7778;vec3 p=texture2D(uPapel,(gl_FragCoord.xy/uTela-.5)*vec2(min(1.,a),min(1.,1./a))+.5).rgb/vec3(.906,.87,.786);p=mix(vec3(1.),p,1.25);float g=dot(p,vec3(.333));
+ return mix(c*p,c*max(.4,1.+(g-1.)*2.6)+vec3(.012,.018,.012)*smoothstep(1.04,1.12,g),step(dot(c,vec3(.333)),.4));}`;
 const VX=`uniform float uM;uniform float uT;varying vec3 vP;varying vec3 vN;varying vec2 vUv;
 #ifdef MORFA
 attribute vec3 aFlat;
@@ -175,15 +176,20 @@ let rua=null,tira=()=>false;cena.fog=new T.Fog(NEVOA,260,3400); // o estacioname
 const contato=(()=>{const t=quadro(512,256,(c,w,h)=>{const b=(x,y,rx,ry,a)=>{c.save();c.translate(w/2+x*46,h/2+y*46);c.scale(rx*46,ry*46);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.45,`rgba(0,0,0,${a*.6})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
  b(0,0,4.6,1.7,.42);b(0,0,3.4,1.1,.3);for(const x of[-TRUCK,TRUCK])for(const y of[-RZ,RZ])b(x,y,.42,.34,.85)});
  const m=new T.Mesh(new T.PlaneGeometry(512/46,256/46).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.position.y=.012;m.renderOrder=1;cena.add(m);return m})();
-const ceu=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uT:U.uT,uPapel:U.uPapel,uC:{value:new T.Vector2(.5,.5)},uA:{value:1},uV:{value:1},uG:{value:0}},
+const ceu=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uT:U.uT,uPapel:U.uPapel,uTela:U.uTela,uC:{value:new T.Vector2(.5,.5)},uA:{value:1},uV:{value:1},uG:{value:0}},
  vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}`,
- fragmentShader:RUIDO+TINTA+`varying vec2 u;uniform vec2 uC;uniform float uA,uV,uT,uG;void main(){vec2 p=(u-uC)*vec2(uA,1.);float r=length(p),a=atan(p.y,p.x)+uG;
+ fragmentShader:RUIDO+TINTA+`varying vec2 u;uniform vec2 uC;uniform float uA,uV,uT,uG;void main(){vec2 p=(u-uC)*vec2(uA,1.)/min(1.,uA*1.5);float r=length(p),a=atan(p.y,p.x)+uG;
  float w=(ru(p*9.+uT*3.)-.5);float k=26.;float s=abs(fract(a/6.28318*k+w*.05)-.5)*2.;float par=mod(floor(a/6.28318*k),2.);
  float raio=step(s,(par<.5?.62:.34)*(1.-smoothstep(.30,par<.5?1.05:.8,r)))*step(.30+w*.02,r);
  float g=abs(fract(p.y*46.+w*1.6)-.5)*2.;float luz=smoothstep(1.1,.1,r);float talho=step(g,luz*.42*step(.35,ru(vec2(p.x*7.,floor(p.y*46.))+3.)));
- float disco=1.-step(.285+w*.012,r);vec3 b=vec3(.008,.255,.157),c=vec3(.024,.345,.216),o=vec3(.004,.19,.118);
+ float disco=1.-step(.285+w*.012,r);vec3 b=vec3(.008,.255,.157),c=vec3(.011,.29,.18),o=vec3(.004,.205,.127);
  vec3 q=mix(b,o,talho*.75);q=mix(q,c,raio);q=mix(q,c,disco*(1.-step(g,.25)));gl_FragColor=vec4(impresso(mix(b,q,uV)),1.);}`}));
 ceu.frustumCulled=false;ceu.renderOrder=-9;cena.add(ceu);
+// sombra talhada em hachura: descola o skate do fundo sem sair da linguagem da gravura
+const hachuras=[0,1,2].map(()=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uT:U.uT,uTela:U.uTela,uPapel:U.uPapel,uL:{value:new T.Vector2(8,2)},uN:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:RUIDO+TINTA+'varying vec2 u;uniform vec2 uL;uniform float uN,uT;void main(){vec2 p=(u-.5)*uL;float r=uL.y*.5-.06,w=ru(p*5.+uT*3.)-.5,d=length(vec2(max(abs(p.x)-(uL.x*.5-.06-r),0.),p.y))-r+w*.09;float l=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/uN+w*.35)-.5)*2.;if(d>0.||l>smoothstep(0.,-.55,d)*.5+.42)discard;gl_FragColor=vec4(impresso(vec3(.002,.135,.083)),1.);}'}));m.renderOrder=-8;m.visible=false;cena.add(m);return m});
+const hx=new T.Vector3(),hz=new T.Vector3();function hachura(n,o){const m=hachuras[n];m.visible=!!o&&o.visible;if(!m.visible)return;o.updateWorldMatrix(true,false);hx.set(1,0,0).transformDirection(o.matrixWorld);hz.set(0,0,1).transformDirection(o.matrixWorld);const a=Math.atan2(hx.y,hx.x),c=8.25*Math.max(.3,Math.hypot(hx.x,hx.y)),l=Math.max(.9,2.2*Math.abs(-Math.sin(a)*hz.x+Math.cos(a)*hz.y));
+ m.position.setFromMatrixPosition(o.matrixWorld);m.position.x+=.34;m.position.y-=.42;m.position.z-=1.2;m.rotation.z=a;m.scale.set(c,l,1);m.material.uniforms.uL.value.set(c,l);m.material.uniforms.uN.value=11*R.getPixelRatio()}
 
 // Céu do entardecer. Em tela em pé a lente abre e mostraria o alto do céu, já pálido: aqui a faixa laranja ocupa a mesma
 // parte da tela no celular e no computador. À noite ele escurece até o verde da marca, com a brasa do lado do sol.
@@ -251,7 +257,7 @@ const RAIO=[1,1,1,1,1,1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1];
 let W0=1,H0=1,quadros=[],suja=9;
 const est={t:0,alvo:0,fica:0,sel:1,visto:new Set,corte:0,px:0,py:0,sobre:-1,roda:-1,rk:[0,0,0,0],km:0,vel:0,andou:0,aba:PARADAS.map(()=>0)};
 function mede(){W0=innerWidth;H0=innerHeight;const largo=W0>820;R.setSize(W0,H0,false);U.uPx.value.set(2/W0,2/H0);
- const teto=largo?20:66,pe=20;EV[0][0]=largo?7:13;EV[4][0]=largo?2:7; // no computador o texto fica à direita: a câmera gira para as bandeiras caberem ao lado dele
+ const teto=largo?20:66,pe=20;POSES[4][1]=largo?1.15:0;EV[0][0]=largo?7:13;EV[4][0]=largo?2:7; // no computador o texto fica à direita: a câmera gira para as bandeiras caberem ao lado dele
  $$('.folha').forEach(f=>{const sobra=()=>f.scrollHeight>f.clientHeight+1;f.classList.remove('rola');f.style.removeProperty('--z');if(f.id==='f-fim')return;
   if(largo&&!(W0>=1600&&H0>=900))for(let z=.96;z>.84&&sobra();z-=.04)f.style.setProperty('--z',z); // tela baixa: a folha encolhe um pouco antes de precisar rolar
   if(sobra())f.classList.add('rola')});
@@ -307,7 +313,7 @@ function monta(tempo){
  {const m=$('#marca'),e=Math.min(w/10,h/7.9)*K*(t>9?mix(1,.86,Math.min(1,t-9)):1);m.style.transform=`translate(${cx}px,${cy}px) scale(${e})`}
  est.corte=pronto||t>=14?fase(P(13),.05,.85):0;
  repouso(A);chave.visible=rolo.visible=textoLogo.visible=false;raios.forEach(m=>m.visible=false);U.uClip.value=-9;U.uM.value=U.uFlat.value=0;B.visible=false;
- soltos.forEach(o=>o.m.visible=false);if(rua)rua.visible=evento;contato.visible=evento;A.visible=evento||t<9;
+ soltos.forEach(o=>o.m.visible=false);hachuras.forEach(m=>m.visible=false);if(rua)rua.visible=evento;contato.visible=evento;A.visible=evento||t<9;
  est.rk.forEach((r,n)=>{if(r>.001&&t<=9){A.rodas[n].position.z+=Math.sign(A.rodas[n].casa.z)*.9*Math.sin(Math.PI*lim(r/.62));A.rodas[n].rotation.z=-suave(lim(r))*12.56}});
  if(evento){
   // Cada etapa tem duração em segundos de verdade, a mesma da simulação de física que gravou as quedas
@@ -352,6 +358,7 @@ function monta(tempo){
   // a palavra é carimbada: despenca de perto da câmera, bate e afunda um pouco
   const cai=lim((fim-BATE+.06)/.06),q=Math.max(0,fim-BATE);textoLogo.visible=cai>0;textoLogo.material.opacity=lim(cai*2.2);textoLogo.rotation.z=-.16*(1-cai*cai);textoLogo.scale.setScalar(q?1-.07*Math.exp(-q*42)*Math.cos(q*110):mix(3.4,1,cai*cai*cai))}
  // o estouro da SKAMBAL marca cada encaixe
+ {const fica=!evento&&t<8.05&&fim<=.02;hachura(0,fica&&A.shape);soltos.forEach((o,n)=>hachura(n+1,fica&&o.m))}
  for(const n of[0,1])estoura(n,v2.set((n?-1:1)*TRUCK,-.45,0),(P(4+n)-.58)/.2,1.7);
  if(P(6)>0&&P(6)<1)A.rodas.forEach((r,n)=>estoura(n,r.casa,(q3-(.26+n*.08))/.3,1.25));
  est.rk.forEach((r,n)=>{if(r>.45&&t<=9)estoura(n,A.rodas[n].casa,(r-.45)/.55,1.25)});
@@ -360,7 +367,7 @@ let modo;
 function acabamento(r){if(modo!==r){modo=r;for(const p of pares)p.m.material=r?p.r:p.x;for(const b of bordas)b.visible=!r}else for(const p of pares)if(p.m===A.shape||p.m===soltos[0].m||p.m===soltos[1].m)p.m.material=r?p.r:p.x;
  R.setClearColor(r?NEVOA:'#024128');ceu.visible=!r;ceuReal.visible=r;if(est.t>13){if(rua)rua.visible=r;A.visible=r;if(!r)contato.visible=chave.visible=false}}
 let sombra=true;
-function desenha(){const px=Math.round(est.corte*W0);R.setScissorTest(true);
+function desenha(){R.getDrawingBufferSize(U.uTela.value);const px=Math.round(est.corte*W0);R.setScissorTest(true);
  for(const r of[true,false]){const w=r?px:W0-px;if(w<1)continue;R.setScissor(r?W0-px:0,0,w,H0);acabamento(r);if(r&&sombra)R.shadowMap.needsUpdate=true;R.render(cena,cam)}}
 
 /* ---------- textos, menus e mapa ---------- */
@@ -369,7 +376,7 @@ function folhas(){
  const acoes={shapes:()=>`<div class="acoes">${[['Sol','Sun'],['Serpentes','Snakes'],['Ave','Bird']].map((n,i)=>`<button type="button" class="cheio" data-s="${i}">${L_(n)}</button>`).join('')}<button type="button" data-completo>${en()?'View everything':'Ver completo'}</button></div>`,
   erros:()=>`<div class="chips">${ERROS.map(e=>`<button type="button" data-erro="${e[0]}">${en()?e[2]:e[1]}</button>`).join('')}</div>`,
   fim:()=>`<div class="acoes"><button type="button" class="cheio" data-novo>${en()?'Build another':'Montar outro'}</button><a class="fio" href="../#work" data-volta="lugar">${en()?'All projects':'Todos os projetos'}</a></div>`};
- $('#folhas').innerHTML=PARADAS.map((s,i)=>{const h=i?'h2':'h1',ab=est.aba[i];return`<section class="folha ${s.classe||''}" id="f-${s.id}" data-i="${i}" aria-label="${L_(s.nome)}">${s.topo||''}<${h}>${L_(s.titulo)}</${h}><div class="corpo">${s.sub?`<p class="sub">${L_(s.sub)}</p>`:''}${s.texto?L_(s.texto):''}${s.abas?`<div class="abas" role="group" aria-label="${L_(s.nome)}">${s.abas.map((a,j)=>`<button type="button" data-aba="${j}" class="${j===ab?'aqui':''}" aria-pressed="${j===ab}">${L_(a[0])}</button>`).join('')}</div><div class="pilha">${s.abas.map((a,j)=>`<div class="aba${j===ab?' aba-on':''}">${L_(a[1])}</div>`).join('')}</div>`:''}${s.acoes?acoes[s.acoes]():''}${s.nota?`<p class="nota">${L_(s.nota)}</p>`:''}</div>${s.slides?.length?`<div class="previas">${s.slides.map((n,j)=>`<button type="button" data-slide="${j}" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(SLIDES[n])}" title="${L_(SLIDES[n])}"><img src="m/${n}.jpg" alt="" loading="lazy" width="240" height="135"></button>`).join('')}</div>`:''}</section>`}).join('');
+ $('#folhas').innerHTML=PARADAS.map((s,i)=>{const h=i?'h2':'h1',ab=est.aba[i];return`<section class="folha ${s.classe||''}" id="f-${s.id}" data-i="${i}" aria-label="${L_(s.nome)}">${s.topo||''}<${h} style="--k:${Math.min(1.5,14.2/Math.max(9.4,L_(s.titulo).replace(/<[^>]+>/g,'').length)).toFixed(2)}">${L_(s.titulo)}</${h}><div class="corpo">${s.sub?`<p class="sub">${L_(s.sub)}</p>`:''}${s.texto?L_(s.texto):''}${s.abas?`<div class="abas" role="group" aria-label="${L_(s.nome)}">${s.abas.map((a,j)=>`<button type="button" data-aba="${j}" class="${j===ab?'aqui':''}" aria-pressed="${j===ab}">${L_(a[0])}</button>`).join('')}</div><div class="pilha">${s.abas.map((a,j)=>`<div class="aba${j===ab?' aba-on':''}">${L_(a[1])}</div>`).join('')}</div>`:''}${s.acoes?acoes[s.acoes]():''}${s.nota?`<p class="nota">${L_(s.nota)}</p>`:''}</div></section>`}).join('');
  $('#p-aplicacoes').innerHTML=FOTOS.map((f,j)=>`<div class="${j===est.aba[13]?'aba-on':''}">${f.map((n,k)=>`<button type="button" data-foto="${j}" style="aspect-ratio:${PROP[j][k]};--g:${(k?1.6:-2)*(j%2?-1:1)}deg" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(PARADAS[13].abas[j][0])}"><img src="b/${n}.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
  $('#mapa').innerHTML=CAPS.map((c,k)=>`<h3>${c}</h3><div>${PARADAS.map((s,i)=>s.cap===k&&i?`<button type="button" data-ir="${i}">${L_(s.nome)}</button>`:'').join('')}${k===2?`<button type="button" class="tudo-junto" data-completo>${en()?'View everything':'Ver completo'}</button>`:''}</div>`).join('');
  marcaErro('');textos();requestAnimationFrame(()=>{if(lista())return;mede();rabisca()})}
@@ -387,7 +394,7 @@ const beira=()=>{const q=quadros[est.alvo];if(q)$('#mexe').style.translate=`0 ${
 function palcos(){const n=est.alvo,t=est.t,m=$('#marca'),nele=t>=9&&t<13;
  m.classList.toggle('ja',n===9&&t===9);m.classList.toggle('on',nele&&[9,10,12].includes(n));
  m.classList.toggle('v1',n===9&&est.aba[9]===1);m.classList.toggle('v2',n===9&&est.aba[9]===2);
- const f=$('#fundo'),c=est.aba[10];f.classList.toggle('on',(n===10||n===12)&&nele||n===9&&t===9);f.classList.toggle('papelado',n===12);f.style.background=n===10?['#024128','#e2f7bb','#e5e5e5'][c]:'';m.style.fill=n===12||n===10&&c?'#024128':'';m.classList.toggle('gasta',n===9);
+ const f=$('#fundo'),c=est.aba[10];f.classList.toggle('on',(n===10||n===12)&&nele||n===9&&t===9);f.classList.toggle('papelado',n===12);f.style.backgroundColor=n===10?['#024128','#e2f7bb','#e5e5e5'][c]:'';f.classList.toggle('exata',n===10);corpo.classList.toggle('claro',n===12||n===10&&c>0);m.style.fill=n===12||n===10&&c?'#024128':'';m.classList.toggle('gasta',n===9);
  $('#p-fontes').classList.toggle('on',n===11&&t>10&&t<12);$('#p-aplicacoes').classList.toggle('on',n===13&&t>12&&t<=13);$('#p-skambal').classList.toggle('on',n===14&&t>13.7&&t<14.4);if(n&&n<N&&(n<9||n>13))movel.passa?.();beira();if(n!==12)marcaErro('')}
 /* ---------- caderno: o item atual ganha um laço a lápis, o que já foi visto fica apagado ---------- */
 let errado;function marcaErro(e){const m=$('#marca');clearTimeout(errado);m.classList.remove('nao',...ERROS.map(x=>x[0]));$$('[data-erro]').forEach(b=>{const q=b.dataset.erro===e;b.classList.toggle('aqui',q);if(q)b.classList.add('visto')});if(!e)return;void m.getBoundingClientRect();m.classList.add(e,'nao');errado=setTimeout(()=>marcaErro(''),2400)}
@@ -416,7 +423,7 @@ $('#partes').onclick=e=>{if(lista())return;const b=e.target.closest('[data-cap]'
 $('#mapa').onclick=e=>{const b=e.target.closest('[data-ir]');if(b){$('#mapa').hidePopover();irA(+b.dataset.ir)}};
 $('#mapa').addEventListener('toggle',e=>{if(e.newState==='open'){rabisca();$('#mapa .aqui')?.focus()}});
 $('#folhas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,i=+b.closest('.folha').dataset.i;
- if(d.s)escolhe(+d.s);else if('novo'in d){est.aba.fill(0);est.visto.clear();folhas();vai(0)}else if(d.erro)marcaErro(d.erro);else if(d.slide)abre(PARADAS[i].slides,+d.slide);
+ if(d.s)escolhe(+d.s);else if('novo'in d){est.aba.fill(0);est.visto.clear();folhas();vai(0)}else if(d.erro)marcaErro(d.erro);
  else if(d.aba)poeAba(i,+d.aba)});
 $('#folhas').addEventListener('pointerover',e=>{const b=e.target.closest('[data-s]');if(b&&e.pointerType==='mouse'){est.sobre=+b.dataset.s;suja=9}});$('#folhas').addEventListener('pointerout',e=>{if(e.target.closest('[data-s]')){est.sobre=-1;suja=9}});
 $('#p-aplicacoes').onclick=e=>{const b=e.target.closest('button');if(b)abre(PARADAS[13].slides,[1,3,4][b.dataset.foto])};

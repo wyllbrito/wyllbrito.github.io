@@ -1,5 +1,5 @@
 // O que as páginas da cafeteria, do TudoGostoso, do Solace e do Avança têm em comum: idioma, tema, volta ao portfólio,
-// menu das partes, galerias que correm para o lado e imagens em tela cheia. O texto de cada projeto está no index.html da pasta dele.
+// menu das partes, vídeos e imagens em tela cheia. O texto de cada projeto está no index.html da pasta dele.
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -21,7 +21,7 @@
     for (const [e, t] of textos) e.innerHTML = en() ? e.dataset.en : t;
     for (const [e, t] of rotulos) e.setAttribute('aria-label', en() ? e.dataset.enLabel : t);
     for (const [e, t] of descricoes) e.alt = en() ? e.dataset.enAlt : t;
-    for (const b of $$('[data-amplia]')) b.setAttribute('aria-label', T('Ampliar imagem: ', 'Enlarge image: ') + descricao(b));
+    for (const b of $$('[data-amplia]')) if (!b.textContent.trim()) b.setAttribute('aria-label', T('Ampliar imagem: ', 'Enlarge image: ') + descricao(b));
     document.dispatchEvent(new CustomEvent('idioma', { detail: l }));
   }
   $('#idioma').onchange = e => {
@@ -95,41 +95,6 @@
     history.replaceState(null, '', a.hash);
   });
   $('#volta').onclick = () => { vai(0); $('.wb').focus({ preventScroll: true }); };
-
-  /* ---------- galerias que correm para o lado ---------- */
-  $$('.galeria').forEach(g => {
-    const fita = g.querySelector('.corre'), [a, b] = g.querySelectorAll('.passa'), itens = [...fita.children];
-    const minis = [...g.querySelectorAll('.minis button')];
-    const meio = () => fita.scrollLeft + fita.clientWidth / 2;
-    const em = () => itens.reduce((m, x, i) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - meio()) < Math.abs(itens[m].offsetLeft + itens[m].offsetWidth / 2 - meio()) ? i : m, 0);
-    const ate = i => fita.scrollTo({ left: itens[i].offsetLeft + itens[i].offsetWidth / 2 - fita.clientWidth / 2, behavior: desliza() });
-    const passo = d => fita.scrollBy({ left: d * fita.clientWidth * .85, behavior: desliza() });
-    const estado = () => {
-      a.disabled = fita.scrollLeft < 4;
-      b.disabled = fita.scrollLeft > fita.scrollWidth - fita.clientWidth - 4;
-      const i = a.disabled ? 0 : b.disabled ? itens.length - 1 : em();
-      minis.forEach((m, j) => {
-        m.classList.toggle('aqui', j === i);
-        if (j === i) m.parentNode.scrollTo({ left: m.offsetLeft - (m.parentNode.clientWidth - m.offsetWidth) / 2, behavior: desliza() });
-      });
-    };
-    a.onclick = () => passo(-1);
-    b.onclick = () => passo(1);
-    minis.forEach((m, j) => { m.onclick = () => ate(j); });
-    let vez = 0;
-    fita.addEventListener('scroll', () => { vez ||= requestAnimationFrame(() => { vez = 0; estado(); }); }, { passive: true });
-    addEventListener('resize', estado, { passive: true });
-    fita.addEventListener('load', estado, true);
-    estado();
-    g.passo = passo;
-  });
-  // As setas do teclado passam a galeria que está à vista.
-  document.addEventListener('keydown', e => {
-    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!d || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || $('dialog[open]') || e.target.closest?.('input, select, textarea, .mp')) return;
-    const g = $$('.galeria').find(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; });
-    if (g) { e.preventDefault(); g.passo(d); }
-  });
 
   /* ---------- vídeos: só tocam perto da tela ---------- */
   const cinema = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: perto }) => {
