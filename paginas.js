@@ -20,8 +20,8 @@
   const T = k => (translations[currentLang] || translations.pt)[k] || translations.pt[k] || '';
   const t = c => typeof c === 'string' ? c : (c ? (c[currentLang] || c.pt || '') : '');
   const mensagens = {
-    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.' },
-    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.' }
+    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.', youtube: 'Ver no YouTube', novaAba: ' (abre em nova aba)' },
+    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.', youtube: 'Watch on YouTube', novaAba: ' (opens in a new tab)' }
   };
   const el = (tag, cls, txt) => {
     const e = document.createElement(tag);
@@ -301,14 +301,15 @@
     return s;
   }
 
+  const codigoYoutube = v => (String(v || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})|^([\w-]{11})$/) || []).slice(1).find(Boolean);
+
   function blocoVideo(b) {
-    const txt = String(b.youtube || '');
-    const achado = txt.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || txt.match(/^([\w-]{11})$/);
-    if (!achado) return null;
+    const codigo = codigoYoutube(b.youtube);
+    if (!codigo) return null;
     const s = secao(b);
     const cx = el('div', 'overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-900 aspect-video border border-neutral-200/80 dark:border-neutral-800/80 relative');
     const f = el('iframe', 'w-full h-full absolute inset-0 border-0');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + achado[1];
+    f.src = 'https://www.youtube-nocookie.com/embed/' + codigo;
     f.title = t(b.titulo) || t(atual.titulo);
     f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -317,6 +318,46 @@
     cx.appendChild(f);
     s.appendChild(cx);
     return s;
+  }
+
+  // Tela contínua: um projeto inteiro numa imagem só, montada por uma pasta própria do site
+  // (tela.js e tela.css). Os arquivos só são baixados quando a página é aberta.
+  const VERSAO_TELA = '1';
+  const telas = {};
+  function blocoTela(b) {
+    const pasta = String(b.pasta || '');
+    if (!/^[\w-]+\/$/.test(pasta)) return null;
+    const s = el('section', 'av');
+    const idioma = currentLang;
+    telas[pasta] ||= new Promise((pronto, falha) => {
+      const folha = el('link');
+      folha.rel = 'stylesheet';
+      folha.href = pasta + 'tela.css?v=' + VERSAO_TELA;
+      const estilo = new Promise(r => { folha.onload = folha.onerror = r; });
+      const script = el('script');
+      script.src = pasta + 'tela.js?v=' + VERSAO_TELA;
+      script.onload = () => estilo.then(pronto);
+      script.onerror = falha;
+      document.head.append(folha, script);
+    });
+    telas[pasta].then(() => { if (s.isConnected) window.telaAvanca(s, idioma); }).catch(() => {
+      delete telas[pasta];
+      const aviso = el('p', 'project-status', mensagens[idioma].bloco);
+      aviso.setAttribute('role', 'alert');
+      s.replaceWith(aviso);
+    });
+    const codigo = codigoYoutube(b.youtube);
+    if (!codigo) return s;
+    const junto = document.createDocumentFragment();
+    const linha = el('p', 'ver-video');
+    const link = el('a', '', mensagens[idioma].youtube);
+    link.href = 'https://www.youtube.com/watch?v=' + codigo;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.insertAdjacentHTML('beforeend', seta('fora') + '<span class="visually-hidden">' + mensagens[idioma].novaAba + '</span>');
+    linha.appendChild(link);
+    junto.append(s, linha);
+    return junto;
   }
 
   function blocoTexto(b) {
@@ -459,7 +500,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, tela: blocoTela, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);

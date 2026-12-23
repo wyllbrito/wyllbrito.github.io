@@ -358,8 +358,8 @@
         }
       ],
       "descricao": {
-        "pt": "Meu primeiro projeto completo como designer, de 2022. Uma apresentação em vídeo feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
-        "en": "My first complete project as a designer, from 2022. A video presentation made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
+        "pt": "Meu primeiro projeto completo como designer, de 2022. Uma apresentação em tela contínua, feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
+        "en": "My first complete project as a designer, from 2022. A presentation on one continuous canvas, made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
       },
       "capa": "https://i.imgur.com/yavEprd.jpg",
       "tipo": "pagina",
@@ -379,18 +379,15 @@
           "en": "2022"
         },
         "escopo": {
-          "pt": "Apresentação pessoal e vídeo institucional",
-          "en": "Personal presentation and institutional video"
+          "pt": "Apresentação pessoal em tela contínua",
+          "en": "Personal presentation on a continuous canvas"
         }
       },
       "blocos": [
         {
-          "bloco": "video",
-          "titulo": {
-            "pt": "Apresentação em vídeo",
-            "en": "Video presentation"
-          },
-          "youtube": "https://www.youtube-nocookie.com/embed/4B6s227A8VI?si=_PQI2nf24O6TveH9"
+          "bloco": "tela",
+          "pasta": "avanca/",
+        "youtube": "https://www.youtube.com/watch?v=4B6s227A8VI"
         }
       ],
       "capa_ajuste": "preencher"

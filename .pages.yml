@@ -115,6 +115,10 @@ content:
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }
                   - { name: youtube, label: Link ou código do vídeo do YouTube, type: string }
+              - name: tela
+                fields:
+                  - { name: pasta, label: Pasta da tela contínua (não alterar), type: string }
+                  - { name: youtube, label: Link do vídeo original no YouTube (opcional), type: string }
               - name: texto
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }
