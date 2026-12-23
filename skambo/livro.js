@@ -69,7 +69,7 @@ function desenha(){caixa.innerHTML=folhas();rotulos();mede()}
 // base: onde cada folha começa de verdade, sem o grude. Só a folha da vez e as vizinhas grudam, para o celular não empilhar tudo na memória.
 let F=[],rolo;const progresso=e=>lim((innerHeight*.92-e.getBoundingClientRect().top)/(innerHeight*.72));
 function mede(){if(!lista())return;const r=$('.rolo'),t=r&&$('.trilho'),anda=t&&!calmo?Math.max(0,t.scrollWidth-raiz.clientWidth):0;if(r)r.style.setProperty('--anda',anda+'px');rolo={r,t,anda};
- let y=topo(caixa);F=$$('.fl').map(e=>{y+=parseFloat(getComputedStyle(e).marginTop)||0;const h=e.offsetHeight,f={e,y,h};e.style.setProperty('--h',h+'px');y+=h;return f});onde()}
+ let y=topo(caixa);F=$$('.fl').map(e=>{y+=parseFloat(getComputedStyle(e).marginTop)||0;const h=e.offsetHeight,f={e,y,h};e.style.setProperty('--h',h+'px');y+=h;return f});passos();onde()}
 // Rolar para cima com vontade traz de volta o cabeçalho (idioma, tema, menu); rolar para baixo o esconde. Os pulos da própria página não contam.
 let antes=0,soma=0,sobe=false,quieto=0;
 function rumo(dentro){const y=scrollY,d=y-antes;antes=y;if(!dentro)soma=0,sobe=false;else if(performance.now()<quieto)soma=0;else if(d){soma=Math.sign(d)===Math.sign(soma)?soma+d:d;if(soma<-80)sobe=true;else if(soma>8)sobe=false}
@@ -89,6 +89,38 @@ function onde(){pediu=0;if(!lista()||!F.length)return;const y=scrollY,vh=innerHe
 addEventListener('scroll',pede,{passive:true});let largura=innerWidth;
 addEventListener('resize',()=>{if(!lista()||innerWidth===largura&&innerWidth<1100)return pede();largura=innerWidth;mede()});document.fonts?.ready.then(()=>mede());
 
+/* ---------- no computador, um gesto passa uma folha ---------- */
+// As paradas: o começo de cada folha; se ela não couber na janela, também o fim dela. Na cena que corre para o lado, cada trecho centrado.
+let L=[],voo=0,mira=null;
+function passos(){const vh=innerHeight,vw=raiz.clientWidth;L=[];const{r,t,anda}=rolo;
+ for(const f of F){if(f.e===r&&anda){const X=[];for(const c of t.children){const l=c.offsetLeft,w=(c.querySelector('.lixa')||c).offsetWidth;X.push(l-(vw-w)/2);if(w>vw*1.04)X.push(l,l+w-vw)}
+   X.map(x=>Math.round(lim(x,0,anda))).sort((a,b)=>a-b).forEach((x,i,A)=>{if(i===A.length-1||A[i+1]-x>vw*.25)L.push(f.y+x)});continue}
+  L.push(f.y);const sobra=f.h-vh,n=sobra>8?Math.ceil(sobra/(vh*.96)):0;for(let i=1;i<=n;i++)L.push(f.y+sobra*i/n)}
+ L.push(topo($('#fim')));L=L.map(Math.round)}
+// A folha sobe inteira, no tempo dela, e desacelera ao chegar
+function leva(y){cancelAnimationFrame(voo);mira=y;const a=scrollY,d=y-a,t0=performance.now(),dura=lim(420+Math.abs(d)*.42,480,1050);quieto=Math.min(quieto,t0);
+ const anda=t=>{const k=lim((t-t0)/dura);scrollTo({top:a+d*(1-(1-k)**3.4),behavior:'instant'});if(k<1)voo=requestAnimationFrame(anda);else mira=null};voo=requestAnimationFrame(anda)}
+// A primeira volta da roda (ou do trackpad) decide; o resto do mesmo impulso é absorvido. Antes da primeira folha e depois da última, a rolagem é a normal.
+{const fino=matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)'),vale=e=>lista()&&!calmo&&fino.matches&&L.length>1&&!e.ctrlKey&&!e.defaultPrevented&&!e.target.closest?.('dialog,[popover]')&&(window.visualViewport?.scale||1)<1.02;
+ const seguinte=(y,s)=>s>0?L.find(p=>p>y+4):L.findLast(p=>p<y-4),fora=y=>y<L[0]-2||y>L.at(-1)+2;
+ let tRoda=-1e4,tPasso=-1e4,rumo=0,forte=0,soma=0,pico=0,fundo=0,andou=false,veio=false,yAntes=scrollY;
+ const chega=(y,t)=>{veio=false;andou=true;tPasso=t;leva(y)};
+ addEventListener('wheel',e=>{if(!vale(e)||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const d=e.deltaY*[1,40,innerHeight][e.deltaMode],a=Math.abs(d),s=Math.sign(d),t=e.timeStamp,desde=t-tPasso;
+  if(t-tRoda>400)veio=false;
+  if(s!==rumo||t-tRoda>160&&desde>250||desde>760&&(fundo<pico*.6&&a>fundo*1.5+6||a>=80&&a===forte))andou=false,soma=pico=0;
+  if(a>=pico)pico=fundo=a;else fundo=Math.min(fundo,a);tRoda=t;rumo=s;forte=a;
+  const y=mira??scrollY;if(fora(y)){veio=true;return}
+  if(veio){e.preventDefault();return chega(s>0?L[0]:L.at(-1),t)}
+  const p=seguinte(y,s);if(p==null){if(andou)e.preventDefault();return}
+  e.preventDefault();if(!andou&&Math.abs(soma+=d)>=24)chega(p,t)},{passive:false});
+ // quem entra embalado, vindo de fora, para na primeira folha que encontra
+ addEventListener('scroll',()=>{const y=scrollY,a=yAntes,t=performance.now();yAntes=y;if(mira!=null||t-tRoda>300||!vale({target:raiz}))return;
+  if(rumo>0&&a<L[0]-2&&y>=L[0])chega(L[0],t);else if(rumo<0&&a>L.at(-1)+2&&y<=L.at(-1))chega(L.at(-1),t)},{passive:true});
+ addEventListener('keydown',e=>{const s={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1,' ':e.shiftKey?-1:1}[e.key];
+  if(!s||!vale(e)||e.altKey||e.metaKey||e.target.closest?.('input,select,textarea'+(e.key===' '?',button,a':'')))return;
+  const y=mira??scrollY,p=seguinte(y,s);if(fora(y)||p==null)return;e.preventDefault();if(e.timeStamp-tPasso<(e.repeat?760:120))return;tPasso=e.timeStamp;leva(p)})}
+
 /* ---------- o vídeo da abertura ---------- */
 {const v=$('#hero video'),pc=matchMedia('(min-width:1100px)');let perto=false;
  const veste=()=>{if(!perto||calmo||!lista())return v.pause();const f=`t/abre-${pc.matches?'pc':'cel'}.mp4`;if(v.getAttribute('src')!==f)v.src=f;v.play().catch(()=>{})};
@@ -96,7 +128,7 @@ addEventListener('resize',()=>{if(!lista()||innerWidth===largura&&innerWidth<110
 
 /* ---------- montagem: entra, sai e lembra onde a pessoa estava ---------- */
 let cena,parou=0;
-const vai=(y,desliza)=>{quieto=performance.now()+(desliza&&!calmo?3000:150);scrollTo({top:Math.max(0,y),behavior:desliza&&!calmo?'smooth':'instant'})},topo=e=>scrollY+e.getBoundingClientRect().top;
+const vai=(y,desliza)=>{cancelAnimationFrame(voo);mira=null;quieto=performance.now()+(desliza&&!calmo?3000:150);scrollTo({top:Math.max(0,y),behavior:desliza&&!calmo?'smooth':'instant'})},topo=e=>scrollY+e.getBoundingClientRect().top;
 function rotulos(){const m=!lista(),b=$('#partes [data-cap="0"]');b.textContent=m?'Skate':T_('Marca','Brand');for(const x of $$('#partes [data-cap]'))delete x.dataset.tm;
  for(const a of $$('.seta-volta,#partes .sai'))a.setAttribute('aria-label',m?T_('Voltar para a página da SKAMBO','Back to the SKAMBO page'):T_('Voltar para onde você estava','Back to where you were'))}
 const adianta=()=>{for(const f of['cena.js?v=13','lib/three.module.min.js','lib/three.core.min.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:f}))};

@@ -490,7 +490,6 @@
             transition-duration: 180ms;
             transition-timing-function: cubic-bezier(.2,.7,.3,1);
         }
-        #download-cv { background: transparent; }
         .project-status { padding: 2rem 0; color: #666960; font-size: .95rem; }
         .dark .project-status { color: #b1b4ab; }
         .project-retry[hidden] { display: none !important; }
@@ -498,11 +497,11 @@
             border: 1px solid currentColor; border-radius: .6rem; background: transparent; }
         @media (prefers-reduced-motion: no-preference) {
             @media (hover: hover) and (pointer: fine) {
-                :is(#download-cv, .hero-title-container ~ div button, #project-list .project-cta):hover {
+                :is(.hero-title-container ~ div button, #project-list .project-cta):hover {
                     transform: translateY(-2px);
                 }
             }
-            :is(button, #download-cv, #project-list a):active { transform: translateY(1px); }
+            :is(button, #project-list a):active { transform: translateY(1px); }
         }
         #project-list .project-cta {
             color: var(--accent-text);
@@ -1044,43 +1043,9 @@
                                 <span data-i18n="info-nat-val" class="font-semibold text-right leading-tight"><!--texto-->Brasileiro<!--/texto--></span>
                             </div>
 
-                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+                            <div class="flex justify-between gap-3">
                                 <span data-i18n="info-edu-label" class="text-neutral-400">Formação</span>
                                 <span data-i18n="info-edu-val" class="font-semibold text-right leading-tight"><!--texto-->Design<br><span class="text-[10px] text-neutral-600 dark:text-neutral-400 font-normal block mt-0.5">Universidade Positivo <span class="whitespace-nowrap">(cursando, 2025 - 2028)</span></span><span class="text-[10px] text-neutral-700 dark:text-neutral-300 font-bold block mt-1">Google UX Design Certificate</span><!--/texto--></span>
-                            </div>
-
-                            <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
-                                <span data-i18n="info-linkedin-label" class="text-neutral-400">LinkedIn</span>
-                                <a
-                                    href="https://www.linkedin.com/in/wyllamsbrito/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="text-accent hover:underline font-semibold text-right p-1"
-                                >
-                                    Wyllams Brito <svg aria-hidden="true" class="seta seta-fora inline" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg>
-                                </a>
-                            </div>
-
-                            <div class="flex justify-between gap-3 pb-1">
-                                <span data-i18n="info-email-label" class="text-neutral-400 whitespace-nowrap">E-mail</span>
-                                <a href="mailto:wyllbrito@outlook.com" class="text-accent hover:underline font-semibold text-right p-1 break-all">
-                                    wyllbrito@outlook.com
-                                </a>
-                            </div>
-
-                            <div class="border-t border-neutral-200/80 dark:border-neutral-800/80 pt-5">
-                                <a
-                                    id="download-cv"
-                                    href="./Wyllams_Brito_Curriculo_ATS.pdf"
-                                    download="Wyllams_Brito_Curriculo_ATS.pdf"
-                                    type="application/pdf"
-                                    class="paper-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-neutral-600 dark:text-neutral-300 font-sans text-xs font-medium text-center hover:text-accent"
-                                >
-                                    <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"></path>
-                                    </svg>
-                                    <span data-i18n="download-cv-label">Baixar currículo (PDF)</span>
-                                </a>
                             </div>
                         </div>
                     </div>
@@ -1097,7 +1062,7 @@
 
                             <p data-i18n="about-p4"><!--texto-->Estou sempre com papel e caneta ao alcance das mãos, nem que seja um guardanapo, anotando ideias. Hoje também <strong class="font-semibold text-neutral-900 dark:text-white">estudo programação</strong> para tirar essas ideias do guardanapo e cuidar da experiência inteira, da pesquisa à interação.<!--/texto--></p>
 
-                            <p data-i18n="about-p5"><!--texto-->Quando não estou no mundo das ideias, você provavelmente vai me encontrar andando de skate, fazendo crochê, tocando baixo ou guitarra ou experimentando cafés por aí.<!--/texto--></p>
+                            <p data-i18n="about-p5"><!--texto-->Quando não estou no mundo das ideias, você provavelmente vai me encontrar andando de skate, fazendo crochê, tocando baixo ou guitarra ou experimentando cafés por aí. :)<!--/texto--></p>
                         </div>
                     </div>
                 </div>
@@ -1196,8 +1161,6 @@
                 "info-lang-label": "Idiomas",
                 "info-nat-label": "Nacionalidade",
                 "info-edu-label": "Formação",
-                "info-linkedin-label": "LinkedIn",
-                "info-email-label": "E-mail",
                 "marquee": "⛤ human-centered designer",
                 "marquee-2": "⛤ curious explorer",
                 "home-label": "WB: voltar ao início do portfólio de Wyll Brito",
@@ -1236,8 +1199,6 @@
                 "info-lang-label": "Languages",
                 "info-nat-label": "Nationality",
                 "info-edu-label": "Education",
-                "info-linkedin-label": "LinkedIn",
-                "info-email-label": "E-mail",
                 "marquee": "⛤ human-centered designer",
                 "marquee-2": "⛤ curious explorer",
                 "home-label": "WB: return to the beginning of Wyll Brito’s portfolio",
