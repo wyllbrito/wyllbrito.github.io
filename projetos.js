@@ -173,8 +173,8 @@
         if (calmo.matches || explora.children.length < 2) return;
         const originais = [...explora.children];
         explora.classList.add('passa');
-        // Uma cópia da fileira emenda o fim no começo. Ela é só imagem: teclado e leitor de tela ficam com a original.
-        copias = originais.map(c => {
+        // Duas cópias da fileira emendam o fim no começo, mesmo quando uma só não enche a tela. São só imagem: teclado e leitor de tela ficam com a original.
+        copias = [...originais, ...originais].map(c => {
             const copia = c.cloneNode(true);
             copia.setAttribute('aria-hidden', 'true');
             delete copia.dataset.projeto;

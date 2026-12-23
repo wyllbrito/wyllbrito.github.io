@@ -9,16 +9,19 @@
 .caso :focus-visible{outline:3px solid currentColor;outline-offset:4px}.caso b{font-weight:700}
 .miolo{max-width:1360px;margin:auto;padding-inline:var(--lado)}.caso h2{font-size:var(--t4);line-height:1;font-weight:700;letter-spacing:-.055em;text-wrap:balance}
 
-/* abertura: o nome atrás do móvel, como no memorial */
+/* abertura: a composição do memorial, com o nome gigante e transparente atrás do móvel e as palavras por cima dele */
 #ideia{background:var(--grao),radial-gradient(46% 34% at 84% 17%,#7ea9d8 0,#8db3dbb3 38%,#a7d0cd59 68%,#d0d6dc00),radial-gradient(30% 16% at 4% 30%,#a9c4de 0,#d0d6dc00),var(--gelo)}
 .capa{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-top:clamp(56px,6vw,96px)}
-.sob{grid-column:1/8;font-size:var(--t3);line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
-.verbete{grid-column:9/-1;font-size:clamp(16px,1.2vw,18px);line-height:1.5;text-wrap:pretty}.verbete b{font-size:1.2em}
-.peca{grid-column:1/-1;position:relative;container-type:inline-size;margin-top:clamp(40px,4vw,64px)}.nome{width:100%}.aberto{width:100%;margin-top:-15.5%;filter:drop-shadow(0 1.1cqw .9cqw #20304a47)}
-.reg{position:absolute;left:75.8%;bottom:8.1cqw;transform-origin:0 100%;rotate:-60.5deg;font-size:2.7cqw;line-height:1;font-weight:700;letter-spacing:.32em;color:#111}
+.marca-solace{grid-column:1/8;width:min(100%,560px);margin-left:-.4%}.sob{grid-column:1/8;grid-row:2;margin-top:clamp(14px,1.5vw,24px);font-size:var(--t3);line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
+.verbete{grid-column:9/-1;grid-row:1/3;align-self:end;font-size:clamp(16px,1.2vw,18px);line-height:1.5;text-wrap:pretty}.verbete b{font-size:1.2em}
+.peca{grid-column:1/-1;position:relative;container-type:inline-size;margin-top:clamp(40px,4vw,64px);padding-top:clamp(28px,3.4vw,56px)}.peca::before{content:"";position:absolute;top:0;left:0;right:0;height:clamp(9px,1.15vw,18px);border-radius:20px;background:#3a3a3a}
+.nome{position:absolute;left:-1.5%;width:103%;max-width:none;margin-top:9.6cqw;opacity:.21}.aberto{position:relative;width:100%;filter:drop-shadow(0 1.1cqw .9cqw #20304a47)}
+.encosto{position:absolute;left:0;top:clamp(28px,3.4vw,56px);width:100%;overflow:visible;fill:#0c0c0c;pointer-events:none}.tracos{fill:none;stroke:#0c0c0c;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.graus{font-size:52px;letter-spacing:-.01em}.g1{translate:603px 281px}.g2{translate:737px 363px}.g3{translate:816px 443px}.ditas{font-size:98px;font-weight:800}
 .cota{position:relative;display:flex;margin:1.6cqw 1% 0 .7%}.cota i{position:relative;flex:1;padding-top:2.2cqw;text-align:center;font-style:normal;font-weight:700;font-size:max(15px,1.6cqw)}
 .cota i::before{content:"";position:absolute;left:0;right:0;top:calc(.75cqw - 1px);border-top:2px dashed #222}.cota i::after,.cota::after{content:"";position:absolute;left:-.75cqw;top:0;width:1.5cqw;height:1.5cqw;border-radius:50%;background:#111}.cota::after{left:auto;right:-.75cqw}.nb{white-space:nowrap}
-@supports(animation-timeline:view()){.cota i::before{transform-origin:0 50%;animation:mede linear both;animation-timeline:view();animation-range:entry 20% cover 32%}@keyframes mede{from{scale:0 1}}}
+@supports(animation-timeline:view()){.tracos path{stroke-dasharray:1;animation:traca linear both;animation-timeline:view();animation-range:entry 60% cover 42%}@keyframes traca{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cota i::before{transform-origin:0 50%;animation:mede linear both;animation-timeline:view();animation-range:entry 20% cover 32%}@keyframes mede{from{scale:0 1}}}
 .rumo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center;padding-top:clamp(88px,10vw,160px)}
 .rumo p{grid-column:1/8;font-size:clamp(24px,2.9vw,42px);line-height:1.24;letter-spacing:-.035em;text-wrap:pretty}.rumo button{grid-column:9/-1;rotate:3deg;box-shadow:0 26px 40px -18px #1b2a3f80;transition:rotate .4s cubic-bezier(.2,.8,.3,1)}.rumo img{width:100%}
 @media(hover:hover){.rumo button:hover{rotate:0deg}}
@@ -46,7 +49,7 @@
 /* etapas de uso */
 #uso{position:relative;background:var(--gelo)}.palco{position:relative;isolation:isolate;padding:clamp(72px,8vw,120px) var(--lado)}.palco h2{font-size:clamp(18px,1.5vw,22px);letter-spacing:-.02em}
 .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:36px 24px;margin-top:32px}.passos h3{font-size:var(--t3)}.passos>li{line-height:1.42}.passos ul{margin:14px 0}.linha,.angulos{display:none}
-.vivo{height:calc(100svh + 6*76vh)}.vivo .palco{position:sticky;top:0;height:100svh;min-height:560px;padding:0;overflow:clip}
+.vivo{height:calc(100svh + 6*60svh)}.parada{position:absolute;left:0;width:1px;height:100svh;pointer-events:none;visibility:hidden;scroll-snap-stop:always}.vivo .palco{position:sticky;top:0;height:100svh;min-height:560px;padding:0;overflow:clip}
 .ceu,.ceu::before,.ceu::after{position:absolute;inset:0;transition:opacity 1.1s}.ceu{z-index:-1;background:var(--grao),var(--gelo)}.ceu::before,.ceu::after{content:""}
 .ceu::before{background:radial-gradient(58% 62% at 82% 40%,#7ea9d8 0,#9cc0dc99 42%,#a9d1cd40 70%,#d0d6dc00)}.ceu::after{background:radial-gradient(62% 66% at 76% 66%,#f2713f 0,#f39a63cc 30%,#e9b9a08c 54%,#a9d1cd33 74%,#d0d6dc00);opacity:0}
 .quente .ceu::before{opacity:.35}.quente .ceu::after{opacity:1}
@@ -84,7 +87,7 @@
 
 @media(max-width:1100px){.vivo .linha button{padding:0 14px}}
 @media(max-width:899px){.caso{margin-top:56px}
- .capa,.rumo,.natureza,.feito{display:block}.verbete{margin-top:24px}.peca{margin-top:36px}.aberto{width:calc(100% + var(--lado)*.6);max-width:none;margin-left:calc(var(--lado)*-.3)}.reg{display:none}
+ .capa,.rumo,.natureza,.feito{display:block}.verbete{margin-top:24px}.marca-solace{width:64%}.peca{margin:32px calc(var(--lado)*-.3) 0}.peca::before{left:calc(var(--lado)*.3);right:calc(var(--lado)*.3)}.tracos{stroke-width:9}.graus{font-size:104px}.g1{translate:548px 266px}.g2{translate:748px 352px}.g3{translate:838px 462px}.ditas{font-size:116px}
  .rumo button{display:block;width:72%;margin:44px auto 0}.mapa dl{grid-template-columns:none;gap:18px}.mapa dl div{display:grid;grid-template-columns:7.2em 1fr;gap:12px}.mapa dd{margin:0}
  .numeros{grid-template-columns:none;gap:44px}.numeros dd{margin-top:12px}.numeros div:nth-child(3) dt{font-size:29vw}.natureza p+p{margin-top:24px}
  .modulos{display:block}.modulos div{padding:40px 0 0}.modulos div+div{margin-top:52px}.modulos div::before{right:0}.modulos div+div::after{display:none}

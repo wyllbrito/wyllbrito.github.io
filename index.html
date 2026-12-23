@@ -724,7 +724,7 @@
         #project-feedback[hidden] { display: none; }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261223-7">
+    <link rel="stylesheet" href="site.css?v=20261223-8">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -1126,21 +1126,13 @@
                     <h2 class="contato-titulo border-b border-neutral-200/80 dark:border-neutral-800/80 font-display font-bold text-accent">
                         <span data-i18n="contact-label" class="grain-title-accent titulo-secao">Contato</span>
                     </h2>
-                    <div class="postal paper">
-                        <div class="postal-recado">
-                            <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display leading-tight text-neutral-900 dark:text-white text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
-                            <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-medium"><!--texto-->Envie uma mensagem para discutir projetos, parcerias, oportunidades ou só para bater papo sobre design. :)<!--/texto--></p>
-                        </div>
-
-                        <div class="postal-destino">
-                            <p class="postal-para"><span data-i18n="contact-to">Para</span><b class="font-display">Wyll Brito</b><b class="font-display" data-i18n="contact-city">Curitiba, PR - Brasil</b></p>
-                            <div class="postal-selo" aria-hidden="true"><b>WB</b></div>
-                            <!-- Só aparece depois de copiar: é a resposta da ação. -->
-                            <svg class="postal-carimbo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="38"/><path d="M4 60h112" stroke="none"/><text x="60" y="65" data-i18n="contact-copied">Copiado</text><path d="M30 36q7.500-7 15 0t15 0 15 0 15 0M30 84q7.500-7 15 0t15 0 15 0 15 0"/></svg>
-                            <!-- O endereço copia; o botão verde escreve. -->
-                            <button type="button" id="contact-copy" class="postal-endereco" onclick="copiarEmail(this)"><span id="contact-email" class="font-display">wyllbrito@outlook.com</span><span class="postal-copiar text-accent"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.500V5a1.500 1.500 0 0 0-1.500-1.500H5A1.500 1.500 0 0 0 3.500 5v8.500A1.500 1.500 0 0 0 5 15h.5"/></svg><span data-i18n="contact-copy">Copiar</span></span></button>
-                            <a href="mailto:wyllbrito@outlook.com" class="paper-btn paper-btn-primary postal-escrever text-white"><span data-i18n="contact-write">Escrever e-mail</span><svg aria-hidden="true" class="seta seta-dir" viewBox="0 0 24 24"><path d="M4 12h15.5M13 5.2l6.8 6.8-6.8 6.8"/></svg></a>
-                            <p class="postal-outros"><a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer"><span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span><svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf"><span data-i18n="download-cv-label">Baixar currículo (PDF)</span><svg aria-hidden="true" class="seta seta-baixo" viewBox="0 0 24 24"><path d="M12 4v15.5M5.200 13l6.800 6.800 6.800-6.800"/></svg></a></p>
+                    <div class="carta">
+                        <img class="carta-envelope" src="images/envelope.webp" width="1300" height="1324" alt="" loading="lazy" decoding="async">
+                        <div class="carta-folha">
+                            <h3 data-i18n="contact-title" class="font-normal font-display text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
+                            <p data-i18n="contact-desc" class="text-lg md:text-xl leading-relaxed font-medium"><!--texto-->Envie uma mensagem para discutir projetos, parcerias, oportunidades ou só para bater papo sobre design. :)<!--/texto--></p>
+                            <a id="contact-email" class="carta-email font-display" href="mailto:wyllbrito@outlook.com">wyllbrito@outlook.com<svg aria-hidden="true" viewBox="0 0 400 12" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M3 7.500C60 3.500 128 9 196 5.500S330 3.500 397 6.500"/></svg></a>
+                            <p class="carta-links"><button type="button" onclick="copiarEmail(this)"><span data-i18n="contact-copy">Copiar e-mail</span><svg class="copia" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.500V5a1.500 1.500 0 0 0-1.500-1.500H5A1.500 1.500 0 0 0 3.500 5v8.500A1.500 1.500 0 0 0 5 15h.5"/></svg></button><a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer"><span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span><svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf"><span data-i18n="download-cv-label">Baixar currículo (PDF)</span><svg aria-hidden="true" class="seta seta-baixo" viewBox="0 0 24 24"><path d="M12 4v15.5M5.200 13l6.800 6.800 6.800-6.800"/></svg></a></p>
                         </div>
                     </div>
                     <span id="contact-feedback" role="status" class="visually-hidden"></span>
@@ -1194,11 +1186,8 @@
                 "new-tab": " (abre em nova aba)",
                 "about-label": "Sobre mim",
                 "contact-label": "Contato",
-                "contact-copy": "Copiar",
-                "contact-to": "Para",
-                "contact-city": "Curitiba, PR - Brasil",
-                "contact-write": "Escrever e-mail",
-                "contact-copied": "Copiado",
+                "contact-copy": "Copiar e-mail",
+                "contact-copied": "E-mail copiado",
                 "footer-rights": "© 2027 Wyllams Brito. Todos os direitos reservados.",
                 "footer-credit": "Idealizado cuidadosamente por mim, codificado com apoio de IA.",
                 "info-name-label": "Nome",
@@ -1237,11 +1226,8 @@
                 "new-tab": " (opens in a new tab)",
                 "about-label": "About me",
                 "contact-label": "Contact",
-                "contact-copy": "Copy",
-                "contact-to": "To",
-                "contact-city": "Curitiba, PR - Brazil",
-                "contact-write": "Write an email",
-                "contact-copied": "Copied",
+                "contact-copy": "Copy email",
+                "contact-copied": "Email copied",
                 "footer-rights": "© 2027 Wyllams Brito. All rights reserved.",
                 "footer-credit": "Carefully conceived by me, coded with AI support.",
                 "info-name-label": "Name",
@@ -1527,7 +1513,7 @@
     </script>
     <!-- Scripts clássicos, em ordem: o de cima fornece translations, currentLang e changeLang.
          projetos.js e textos.js atualizam o que já está no HTML com projetos.json e textos.json (Pages CMS). -->
-    <script src="projetos.js?v=20261223-2"></script>
+    <script src="projetos.js?v=20261223-3"></script>
     <script src="textos.js?v=20261223-2"></script>
     <script src="menu.js?v=3"></script>
 

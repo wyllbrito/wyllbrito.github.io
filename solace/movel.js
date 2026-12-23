@@ -1,5 +1,6 @@
 // O móvel em 3D, montado com as medidas do croqui (em centímetros) e as texturas das fotos.
-// A rolagem leva pelas sete etapas de uso: ele dobra, abre, recebe a pessoa e regula o encosto. Sem isto, a página mostra a lista.
+// Cada gesto leva a uma das sete etapas de uso, e a ação acontece inteira, no seu próprio tempo: ele dobra, abre, recebe a pessoa e
+// regula o encosto. Sem isto, a página mostra a lista.
 (() => {
   'use strict';
   const uso = document.querySelector('#uso'), palco = uso.querySelector('.palco'), cena = uso.querySelector('.cena');
@@ -49,33 +50,56 @@
   PC.forEach(p => { p.y = p.y || 0; });
   const CEL = PC.map((p, n) => ({ ...p, x: [22, 22, -22, -22, 0, 22, 22][n], k: [1.4, 1.6, .98, 1, 1.3, 1.6, 1.4][n] }));
   const f01 = v => Math.max(0, Math.min(1, v)), suave = v => { v = f01(v); return v * v * (3 - 2 * v); }, entre = (a, b, t) => a + (b - a) * t;
-  let etapa = 0, alvo = { ...PC[0], a: 110 }, atual = null, escolhido = 0, quadro = 0, antes = 0, visivel = false, largo = true;
+  let etapa = -1, alvo = {}, atual = null, de = null, veloz = {}, inicio = 0, dura = 1, ajuste = 0, segue = 0, regula = [], quadro = 0, antes = 0, visivel = false, largo = true;
+  const N = PC.length - 1, lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
   function mede() {
     const w = cena.clientWidth, h = cena.clientHeight; largo = w >= 900;
     const un = largo ? Math.min(w / 182, h / 112) : Math.min(w / 146, h / 150);
     cena.style.setProperty('--u', un.toFixed(3) + 'px'); cena.style.setProperty('--chao', (largo ? h * .25 : h * .24) + 'px');
   }
+  /* ---------- da rolagem para a etapa ---------- */
+  const rola = () => -uso.getBoundingClientRect().top, fimY = () => uso.offsetHeight - innerHeight, pouso = n => fimY() * n / N, topo = () => scrollY + uso.getBoundingClientRect().top;
+  // Basta começar o movimento para a etapa seguinte valer; voltar um pouco já leva de volta à anterior.
+  let yMira = scrollY, desce = true, chega = null; // chega: 0 ou N quando o dedo entrou na cena vindo de fora
   function mira() {
-    const r = uso.getBoundingClientRect(), s = f01(-r.top / (r.height - innerHeight)) * 6, i = Math.min(5, Math.floor(s)), P = largo ? PC : CEL;
-    const g = calmo.matches ? +(s - i > .5) : f01((s - i - .24) / .52), A = P[i], B = P[i + 1], e = suave(g);
-    alvo = { o: entre(A.o, B.o, g), g: entre(A.g, B.g, e), s: entre(A.s, B.s, e), x: entre(A.x, B.x, e), k: entre(A.k, B.k, e), y: entre(A.y, B.y, e), v: entre(A.v, B.v, e), i: entre(A.i, B.i, e) };
-    const n = i + (s - i > .24); if (n !== 4) escolhido = 0;
-    alvo.a = escolhido || (s < 3.8 ? 110 : s < 4.1 ? 115 : 120);
-    if (n !== etapa) {
-      etapa = n; passos.forEach((p, k) => p.classList.toggle('on', k === n));
-      pilulas.forEach((p, k) => (k === n ? p.setAttribute('aria-current', 'step') : p.removeAttribute('aria-current')));
-      palco.classList.toggle('quente', n === 3 || n === 4);
-    }
-    angulos.forEach(b => b.setAttribute('aria-pressed', +b.dataset.ang === alvo.a));
+    const s = lim(rola() / fimY(), 0, 1) * N, d = scrollY - yMira, F = .12;
+    if (Math.abs(d) > 1) { desce = d > 0; yMira = scrollY; }
+    let n = etapa;
+    if (n < 0) n = Math.round(s); else if (desce && s > n + F) n = Math.ceil(s - F); else if (!desce && s < n - F) n = Math.floor(s + F);
+    if (chega !== null && s > 0 && s < N) n = chega;
+    segue = chega === null ? lim(s - n, -1, 1) : 0; // o respeito ao progresso é só este: a câmera acompanha o dedo por alguns graus
+    if (n !== etapa) entra(n);
     pede();
+  }
+  function entra(n) {
+    const primeira = etapa < 0; etapa = n; regula.forEach(clearTimeout); regula = [];
+    passos.forEach((p, k) => p.classList.toggle('on', k === n));
+    pilulas.forEach((p, k) => (k === n ? p.setAttribute('aria-current', 'step') : p.removeAttribute('aria-current')));
+    palco.classList.toggle('quente', n === 3 || n === 4);
+    // Regular o encosto também é uma ação inteira: 110, 115 e 120 graus, um depois do outro
+    encaixa(calmo.matches && n === 4 ? 120 : 110);
+    if (n === 4 && !calmo.matches) regula = [115, 120].map((a, k) => setTimeout(() => { encaixa(a); pede(); }, 1300 + k * 1000));
+    parte((largo ? PC : CEL)[n], primeira);
+  }
+  function encaixa(a) { ajuste = a; angulos.forEach(b => b.setAttribute('aria-pressed', +b.dataset.ang === a)); }
+  function ritmo(agora) { // derivada da curva em curso, por milissegundo
+    const t = f01((agora - inicio) / dura), v = {};
+    for (const c of CAMPOS) v[c] = ((6 * t * t - 6 * t) * (de[c] - de.fim[c]) + (3 * t * t - 4 * t + 1) * (veloz[c] || 0) * dura) / dura;
+    return v;
+  }
+  // A ação parte de onde a peça está, com a velocidade que ela tem: mudar de ideia no meio não trava nem dá tranco.
+  function parte(P, ja) {
+    alvo = P;
+    if (ja || !atual || calmo.matches) { atual = { ...P, a: ajuste, r: 0 }; de = null; return; }
+    veloz = de ? ritmo(performance.now()) : {}; de = { ...atual, fim: P }; inicio = performance.now(); dura = Math.max(900, 1750 * Math.abs(P.o - atual.o), 1250 * Math.abs(P.g - atual.g));
   }
   function pinta(p) {
     const o = p.o, fb = 1 - suave(o / .45), fa = 1 - suave((o - .34) / .34), r = suave((o - .6) / .4), t = (180 - p.a) * r;
     const sobe = Math.sin(Math.PI * (1 - fb)) * 40 + fb * 6;                       // dobrado, os módulos ficam embaixo da base
     const H = 40 * Math.sin(t * rad), fim = 180 - Math.asin(Math.min(1, (H + 1) / 40)) / rad, a = entre(t, fim, suave((r - .5) / .5)); // do dobrado até a ranhura
     const giro = -90 * p.g;
-    chao.style.transform = frente.style.transform = mundo.style.transform = `scale(${p.k}) rotateX(${p.i}deg) rotateY(${p.v}deg) translate(${u(-p.x)},${u(-p.y)})`;
+    chao.style.transform = frente.style.transform = mundo.style.transform = `scale(${p.k}) rotateX(${p.i}deg) rotateY(${p.v + p.r * 7}deg) translate(${u(-p.x)},${u(-p.y)})`;
     movel.style.transform = `translate3d(${u(p.g * 22)},${u(-sobe - p.s - p.g * 8)},0) rotateZ(${giro}deg)`;
     encosto.style.transform = `translate3d(${u(4 * r)},${u(-3)},0) rotateZ(${-t}deg)`;
     apoio.style.transform = `translate3d(${u(40)},${u(entre(1.6, 0, r))},0) rotateZ(${t - 180 - a}deg)`;
@@ -87,21 +111,109 @@
     alca.style.opacity = o < .06 ? 1 : 0; gramado.style.opacity = 1 - p.g * .85;
     const gente = f01((o - .985) / .015) * (etapa === 3 || etapa === 4);
     pessoa.style.opacity = gente; tronco.setAttribute('transform', `rotate(${70 - t} 4 -3) `); linhas.style.opacity = etapa === 4 ? 1 : 0;
-    traco.forEach(l => l.classList.toggle('agora', +l.dataset.l === alvo.a));
+    traco.forEach(l => l.classList.toggle('agora', +l.dataset.l === ajuste));
   }
   const pede = () => { if (!quadro && visivel) { antes = performance.now(); quadro = requestAnimationFrame(anda); } };
+  const CAMPOS = ['o', 'g', 's', 'x', 'y', 'k', 'v', 'i'];
   function anda(agora) {
-    const passo = 1 - Math.exp(-Math.max(8, Math.min(120, agora - antes)) / 95); // pelo tempo, e não por quadro: o ritmo é o mesmo em qualquer aparelho
-    antes = agora; quadro = 0;
-    if (!atual || calmo.matches) atual = { ...alvo };
-    else { let d = 0; for (const c in alvo) { const f = alvo[c] - atual[c]; atual[c] += f * passo; d += Math.abs(f); } if (d > .01) quadro = requestAnimationFrame(anda); else atual = { ...alvo }; }
+    const dt = Math.max(8, Math.min(120, agora - antes)), perto = 1 - Math.exp(-dt / 150);
+    antes = agora; quadro = 0; let mexe = false;
+    if (de) {
+      const t = f01((agora - inicio) / dura), t2 = t * t, t3 = t2 * t;
+      for (const c of CAMPOS) {
+        const v = (veloz[c] || 0) * dura; // curva de Hermite: sai com a velocidade que tinha e chega parada
+        let p = (2 * t3 - 3 * t2 + 1) * de[c] + (t3 - 2 * t2 + t) * v + (3 * t2 - 2 * t3) * alvo[c];
+        if (c === 'o' || c === 'g') p = f01(p);
+        atual[c] = p;
+      }
+      if (t < 1) mexe = true; else { de = null; veloz = {}; }
+    }
+    for (const [c, m] of [['a', ajuste], ['r', calmo.matches ? 0 : segue]]) { const f = m - atual[c]; if (Math.abs(f) > .004) { atual[c] += calmo.matches ? f : f * perto; mexe = true; } else atual[c] = m; }
     pinta(atual);
+    if (mexe) quadro = requestAnimationFrame(anda);
   }
   uso.classList.add('vivo');
   mede(); mira();
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) { mira(); pede(); } }, { rootMargin: '30% 0px' }).observe(uso);
   addEventListener('scroll', () => visivel && mira(), { passive: true });
-  addEventListener('resize', () => { mede(); mira(); });
-  pilulas.forEach((b, n) => { b.onclick = () => { const r = uso.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * n / 6, behavior: calmo.matches ? 'auto' : 'smooth' }); }; });
-  angulos.forEach(b => { b.onclick = () => { escolhido = +b.dataset.ang; mira(); }; });
+  addEventListener('resize', () => { const era = largo; mede(); if (era !== largo && etapa >= 0) parte((largo ? PC : CEL)[etapa], true); mira(); });
+  const vaiPara = n => scrollTo({ top: topo() + pouso(n), behavior: 'instant' });
+  pilulas.forEach((b, n) => { b.onclick = () => { fixo = null; tRoda = -1e4; vaiPara(n); mira(); }; });
+  angulos.forEach(b => { b.onclick = () => { regula.forEach(clearTimeout); encaixa(+b.dataset.ang); pede(); }; });
+
+  /* ---------- um gesto, uma etapa ---------- */
+  // No toque, o dedo só diz o sentido: basta um movimento curto e, ao soltar, a cena já está na etapa vizinha.
+  // Antes da primeira e depois da última, a rolagem é a normal do navegador; quem chega de fora para nessas duas (.parada).
+  const raiz = document.documentElement, paradas = [0, 1].map(n => { const p = el(uso, 'parada'); p.style.top = n ? 'calc(100% - 100svh)' : 0; return p; });
+  const ima = n => { raiz.style.scrollSnapType = n < 0 ? 'none' : 'y proximity'; paradas.forEach((p, k) => { p.style.scrollSnapAlign = k === n ? 'start' : 'none'; }); };
+  let mao = null, yDedo = 0, tocando = false, assenta = 0;
+  if (!calmo.matches && matchMedia('(pointer: coarse)').matches) {
+    ima(-1);
+    addEventListener('touchstart', e => {
+      const y = rola(), d = e.touches[0]; yDedo = d.clientY; mao = null; tocando = true;
+      if (y < -2) chega = 0; else if (y > fimY() + 2) chega = N; else chega = null;
+      if (e.touches.length > 1 || (window.visualViewport?.scale || 1) > 1.02 || y < -2 || y > fimY() + 2 || !uso.contains(e.target)) return;
+      ima(-1); mao = { x: d.clientX, y: d.clientY, n: Math.round(y / fimY() * N), dy: 0, dono: null };
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      const d = e.touches[0];
+      if (!mao) { // de fora para dentro, a cena segura a chegada; de dentro para fora, solta
+        const y = rola(), s = yDedo - d.clientY; yDedo = d.clientY;
+        if (Math.abs(s) > 1 && (y < -2 || y > fimY() + 2)) ima(y < 0 && s > 0 ? 0 : y > 0 && s < 0 ? 1 : -1);
+        return;
+      }
+      if (e.touches.length > 1) { mao = null; return; }
+      const dy = mao.y - d.clientY;
+      if (mao.dono === null) {
+        if (Math.hypot(dy, mao.x - d.clientX) < 3) return;
+        mao.dono = Math.abs(dy) >= Math.abs(mao.x - d.clientX) && !(mao.n === 0 && dy < 0) && !(mao.n === N && dy > 0);
+      }
+      if (!mao.dono || !e.cancelable) { mao = null; yDedo = d.clientY; return; }
+      e.preventDefault(); mao.dy = dy;
+      scrollTo({ top: topo() + lim(pouso(mao.n) + dy, pouso(Math.max(0, mao.n - 1)), pouso(Math.min(N, mao.n + 1))), behavior: 'instant' });
+    }, { passive: false });
+    // Ninguém fica parado entre duas etapas
+    const espreita = () => { clearTimeout(assenta); assenta = setTimeout(() => { const y = rola(); if (!tocando && y > 2 && y < fimY() - 2 && Math.abs(y - pouso(etapa)) > 2) vaiPara(etapa); }, 160); };
+    addEventListener('scroll', espreita, { passive: true });
+    const larga = () => {
+      tocando = false; espreita();
+      if (!mao?.dono) { mao = null; return; }
+      const { n, dy } = mao; mao = null;
+      vaiPara(lim(etapa !== n ? etapa : n + (Math.abs(dy) > 24 ? Math.sign(dy) : 0), 0, N)); mira();
+    };
+    addEventListener('touchend', larga); addEventListener('touchcancel', larga);
+  }
+  // Na roda do mouse e no trackpad, a primeira volta anda uma etapa e o resto do mesmo gesto (a inércia) é absorvido, como na árvore da Elaine.
+  // Quem chega para na primeira etapa; na última, o gesto seguinte sai da cena.
+  let fixo = null, tRoda = -1e4, tPasso = -1e4, rumo = 0, forte = 0, soma = 0, andou = false, fora = false, folego = 380, pico = 0, vale = 0, yRoda = rola();
+  const segura = () => { if (Math.abs(rola() - fixo) > 1) scrollTo({ top: topo() + fixo, behavior: 'instant' }); };
+  const prende = (y, t) => { fixo = y; fora = false; andou = true; tPasso = t; folego = 700; segura(); }, livre = (y, s) => (s < 0 ? y <= 1 : y >= fimY() - 1);
+  addEventListener('wheel', e => {
+    if (calmo.matches || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.target.closest?.('dialog')) return;
+    const d = e.deltaY * [1, 40, innerHeight][e.deltaMode], a = Math.abs(d), s = Math.sign(d), t = e.timeStamp, desde = t - tPasso;
+    if (t - tRoda > 400) { fixo = null; fora = false; }
+    if (s !== rumo || (t - tRoda > 160 && desde > 250) || (desde > folego && ((vale < pico * .6 && a > vale * 1.5 + 6) || (a >= 80 && a === forte)))) { andou = false; soma = pico = 0; }
+    if (a >= pico) pico = vale = a; else vale = Math.min(vale, a);
+    tRoda = t; rumo = s; forte = a;
+    const y = fixo ?? rola(), fim = fimY();
+    if (y < -2 || y > fim + 20) { fora = true; return; }
+    if (fora) { if (e.cancelable) e.preventDefault(); prende(s > 0 ? 0 : fim, t); return; }
+    if (!andou && livre(y, s)) { fixo = null; return; }
+    if (e.cancelable) e.preventDefault();
+    const n = Math.round(y / fim * N); fixo ??= pouso(n);
+    if (!andou && Math.abs(soma += d) >= 30) { andou = true; tPasso = t; folego = 520; fixo = pouso(lim(n + s, 0, N)); }
+    segura();
+  }, { passive: false });
+  addEventListener('scroll', () => {
+    const y = rola(), a = yRoda, t = performance.now(), fim = fimY(); yRoda = y;
+    if (calmo.matches || t - tRoda > 300) return;
+    if (fixo !== null) segura(); else if (rumo > 0 && a < -2 && y > 0) prende(0, t); else if (rumo < 0 && a > fim + 2 && y < fim) prende(fim, t);
+  }, { passive: true });
+  addEventListener('keydown', e => {
+    const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key], y = rola(), t = e.timeStamp;
+    if (!s || calmo.matches || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || y < -2 || y > fimY() + 2 || e.target.closest?.('dialog,input,select,textarea' + (e.key === ' ' ? ',button,a' : ''))) return;
+    if (livre(y, s)) return;
+    e.preventDefault(); if (t - tPasso < (e.repeat ? 520 : 120)) return;
+    tPasso = t; fixo = null; vaiPara(lim(Math.round(y / fimY() * N) + s, 0, N));
+  });
 })();

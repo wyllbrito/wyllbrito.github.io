@@ -54,6 +54,8 @@
     quieto = performance.now() + (calmo.matches ? 150 : 3000);
     scrollTo({ top: Math.max(0, y), behavior: desliza() });
   }
+  // Uma parte da página pode pedir para se enquadrar sem que isso conte como rolagem da pessoa.
+  addEventListener('ajeita', e => vai(e.detail));
   addEventListener('scrollend', () => { quieto = Math.min(quieto, performance.now() + 60); });
   function onde() {
     pediu = 0;

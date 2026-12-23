@@ -7,16 +7,16 @@
 .titulo-projetos { margin-bottom: 1.25rem; padding-bottom: .25rem; }
 .titulo-projetos .titulo-secao { font-size: clamp(2.75rem, 5.8vw, 5.5rem); letter-spacing: -.035em; margin: 0 0 0 -.03em; }
 
-/* Primeira tela: curta o bastante para o primeiro projeto já aparecer embaixo, sem rolar. */
+/* Primeira tela: no computador ela ocupa a janela inteira, com o nome respirando entre os dois letreiros. No celular continua curta. */
 .projetos-juntos { padding-top: 1.75rem; padding-bottom: 5rem; }
-@media (min-width: 1024px) and (max-height: 720px) {
-    #hero #hero-title-container { font-size: 7.5rem; margin-bottom: 1.75rem; }
-    #hero > .grid { padding-block: 1.125rem; }
-    #hero .paper-plate { padding-block: .625rem; }
-    #hero .paper-plate + .paper-plate { margin-top: -.375rem; }
-    .projetos-juntos { padding-top: 1rem; }
-    .titulo-projetos { margin-bottom: 1rem; }
-    .titulo-projetos .titulo-secao { font-size: 4rem; }
+@media (min-width: 1024px) {
+    #hero { display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - 5rem); }
+    #hero > .grid { margin-block: auto; padding-block: clamp(3rem, 9svh, 6rem); }
+    #hero #hero-title-container { margin-bottom: clamp(3.25rem, 11svh, 7rem); line-height: 1.1; }
+    #hero .paper-plate { padding: 1.25rem; }
+    #hero .grid > div:last-child { gap: 1.25rem; }
+    .projetos-juntos { padding-top: 7rem; }
+    .titulo-projetos { margin-bottom: 3.5rem; padding-bottom: 1rem; }
 }
 
 @media (max-width: 767px) { .projetos-juntos { padding-top: 1.25rem; } .titulo-projetos { margin-bottom: 1rem; } }
@@ -35,23 +35,22 @@
 }
 @media (max-width: 767px) { #project-list [data-molde="principal-destaque"] .project-cover { margin-inline: -.75rem; } }
 
-/* Explorações: os trabalhos menores numa fita que passa sozinha, de ponta a ponta da tela. As capas têm tamanhos
-   diferentes e se alinham por baixo. Sem JavaScript, ou com menos movimento, é uma fileira que se rola de lado. */
-.exploracoes { margin-top: 5.5rem; padding-top: 2.5rem; }
+/* Explorações: os trabalhos menores numa fita que passa sozinha, de ponta a ponta da tela. Todas as capas têm
+   o mesmo tamanho. Sem JavaScript, ou com menos movimento, é uma fileira que se rola de lado. */
+.exploracoes { margin-top: 8rem; padding-top: 3.5rem; }
 .exploracoes[hidden] { display: none; }
-.exploracoes-topo { margin-bottom: 1.75rem; }
+.exploracoes-topo { margin-bottom: 2.25rem; }
 .exploracoes-topo h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; }
 .exploracoes-topo p { margin-top: .375rem; font-size: 1.125rem; line-height: 1.45; text-wrap: balance; }
-#explora-list { --capa: 38vw; display: flex; gap: clamp(1.25rem, 2.6vw, 2.75rem); width: 100vw; margin-inline: calc(50% - 50vw); padding: 4px clamp(1.5rem, 4vw, 4rem) 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+#explora-list { --capa: 27.4vw; display: flex; gap: clamp(1.25rem, 2.6vw, 2.75rem); width: 100vw; margin-inline: calc(50% - 50vw); padding: 4px clamp(1.5rem, 4vw, 4rem) 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 #explora-list::-webkit-scrollbar { display: none; }
-#explora-list > article { --l: 1; flex: none; width: calc(var(--capa) * var(--l)); display: grid; grid-template-rows: calc(var(--capa) * .5625) auto; align-content: start; justify-items: start; opacity: 1; transform: none; transition: opacity .35s ease; }
-#explora-list > article:nth-child(3n + 2) { --l: .72; }
-#explora-list > article:nth-child(3n) { --l: .85; }
+#explora-list > article { flex: none; width: var(--capa); display: grid; grid-template-rows: calc(var(--capa) * .5625) auto; align-content: start; justify-items: start; opacity: 1; transform: none; transition: opacity .35s ease; }
 #explora-list .project-cover { align-self: end; width: 100%; aspect-ratio: 16 / 9; }
 #explora-list .project-cover img { width: 100%; height: 100%; object-fit: contain; }
 #explora-list .tags-row { margin-top: 1rem; max-width: 100%; }
+@media (min-width: 1100px) { #explora-list .tags-row { gap: .375rem; } #explora-list .tags-row > * { padding-inline: clamp(.5rem, .68vw, .875rem); } }
 #explora-list .chamada-bonus { margin-top: .75rem; font-size: 1.125rem; line-height: 1.2; }
-#explora-list h4 { margin-top: .75rem; font-size: calc(1.15rem + .75rem * var(--l)); line-height: 1.15; }
+#explora-list h4 { margin-top: .75rem; font-size: 1.75rem; line-height: 1.15; }
 #explora-list .chamada-bonus + h4 { margin-top: .125rem; }
 #explora-list .project-title { transition: color 180ms ease; }
 #explora-list .project-title:hover { color: var(--accent-text); }
@@ -60,69 +59,73 @@
 #explora-list.passa.pega { cursor: grabbing; }
 #explora-list.passa.pega a { pointer-events: none; }
 @media (hover: hover) { #explora-list.passa:has(article:hover) > article:not(:hover) { opacity: .5; } }
-@media (max-width: 1099px) { #explora-list { --capa: 60vw; } }
+@media (max-width: 1099px) { #explora-list { --capa: 43vw; } }
 @media (max-width: 767px) {
     .exploracoes { margin-top: 3.5rem; padding-top: 2rem; }
     .exploracoes-topo { margin-bottom: 1.25rem; }
     .exploracoes-topo p { font-size: 1rem; }
-    #explora-list { --capa: 78vw; gap: 1.125rem; }
-    #explora-list .tags-row { margin-top: .75rem; }
-    #explora-list h4 { font-size: calc(1rem + .5rem * var(--l)); }
+    #explora-list { --capa: 75vw; gap: 1.125rem; }
+    #explora-list .tags-row { margin-top: .75rem; gap: .25rem; flex-wrap: wrap; }
+    #explora-list .tags-row > * { padding-inline: min(1.9vw, .625rem); font-size: min(2.75vw, .75rem); }
+    #explora-list h4 { font-size: 1.375rem; }
     #explora-list.passa p:not(.chamada-bonus) { display: none; }
 }
 
-/* Contato: um cartão-postal. De um lado o recado, do outro o destino, com uma ação principal. */
-#contact { padding-block: 6rem; }
-.contato-titulo { margin-bottom: 2.5rem; padding-bottom: .25rem; }
+/* Contato: uma carta de papel, dobrada em três, ao lado do envelope de onde saiu. As duas peças são imagens modeladas em 3D; o texto é de verdade.
+   A tinta não muda com o tema: papel é papel. No escuro, a cena só fica com menos luz. */
+#contact { padding-block: 6rem 7rem; overflow-x: clip; }
+/* Em janela baixa, quem vem pelo menu já encontra a carta inteira na tela */
+@media (min-width: 1024px) and (max-height: 820px) { #contact { padding-top: 5rem; scroll-margin-top: 1.75rem; } }
+.contato-titulo { margin-bottom: clamp(1.75rem, 4.4svh, 3rem); padding-bottom: .25rem; }
 .contato-titulo .titulo-secao { display: block; margin: 0; }
-.postal { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); border-radius: 1rem; box-shadow: 5px 5px 0 var(--paper-shadow); }
-.postal-recado { display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 3.5rem 3rem; }
-.postal-recado p { max-width: 30em; text-wrap: pretty; }
-.postal-destino { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin: 2.25rem 0; padding: .5rem 3rem .5rem; border-left: 1.5px solid var(--paper-border); }
-.postal-para { display: grid; font-size: 1.375rem; line-height: 1.3; }
-.postal-para > span { margin-bottom: .375rem; font-family: Inter, sans-serif; font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: var(--accent-text); }
-.postal-para b { font-weight: 600; }
-/* O selo usa o picote dos selos de verdade: bolinhas recortadas na borda. */
-.postal-selo { width: 6.25rem; rotate: 2.500deg; filter: drop-shadow(0 0 .600px #24262299) drop-shadow(1.500px 2px 0 #24262240); }
-.postal-selo b { --p: 10px; display: grid; place-items: center; aspect-ratio: 4 / 5; background: linear-gradient(#d3e6ca 0 0) center / calc(100% - 20px) calc(100% - 20px) no-repeat #fffdf7; font: 700 2.750rem/1 Fondamento, serif; color: #49a046; text-shadow: 2px 2px 0 #242622;
-    -webkit-mask: radial-gradient(circle at 50% 50%, #0000 2.600px, #000 3px) calc(var(--p) / -2) calc(var(--p) / -2) / var(--p) var(--p), linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
-    mask: radial-gradient(circle at 50% 50%, #0000 2.600px, #000 3px) calc(var(--p) / -2) calc(var(--p) / -2) / var(--p) var(--p), linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat; }
-.postal-carimbo { position: absolute; top: 1.250rem; right: 7.750rem; width: 7.250rem; fill: none; stroke: #2f6b2a; stroke-width: 2.500; stroke-linecap: round; opacity: 0; rotate: -14deg; scale: 1.500; pointer-events: none; }
-.postal-carimbo text { fill: #2f6b2a; stroke: none; text-anchor: middle; font: 700 16.500px Inter, sans-serif; }
-html.dark .postal-carimbo { stroke: #8fcf86; } html.dark .postal-carimbo text { fill: #8fcf86; }
-.copiado ~ .postal-carimbo, .postal-destino:has(.copiado) .postal-carimbo { opacity: .85; scale: 1; transition: scale .18s cubic-bezier(.5, 0, .9, .4), opacity .08s; }
-.postal-endereco { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: 1.750rem; min-height: 3.500rem; padding: .625rem 0; border-bottom: 1.500px solid var(--paper-shadow); text-align: left; transition: border-color .2s; }
-.postal-endereco > .font-display { font-size: clamp(1.375rem, 2.150vw, 1.875rem); font-weight: 600; line-height: 1.2; }
-html.dark .postal-endereco { border-color: #f0ede566; }
-.postal-copiar { display: inline-flex; align-items: center; gap: .4375rem; flex: none; font-size: .9375rem; font-weight: 600; }
-.postal-copiar svg { width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 1.900; stroke-linecap: round; stroke-linejoin: round; }
-.postal-endereco:hover .postal-copiar { text-decoration: underline; text-underline-offset: 4px; }
-.postal-escrever { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.750rem; margin-top: 1.375rem; border-radius: .75rem; font-size: 1.125rem; font-weight: 700; }
-.postal-outros { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.500rem; margin-top: .875rem; font-size: 1rem; }
-.postal-outros a { display: inline-flex; align-items: center; gap: .500rem; min-height: 2.750rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.postal-outros a:hover { color: var(--accent-text); text-decoration-thickness: 2px; }
-@media (max-width: 1023px) {
-    .postal { grid-template-columns: minmax(0, 1fr); }
-    .postal-recado { padding: 2.500rem 2.250rem 2.250rem; }
-    .postal-destino { margin: 0 2.250rem; padding: 2rem 0; border-left: 0; border-top: 1.500px dashed var(--paper-border); }
+.carta { --tinta: #20221d; --verde: #2c672a; position: relative; color: var(--tinta); }
+.carta-envelope { position: absolute; right: -4.5rem; top: 50%; width: min(47rem, 62%); max-width: none; height: auto; translate: 0 -49%; }
+.carta-folha { position: relative; width: min(47.5rem, 66%); padding: clamp(2.5rem, 6.4svh, 4rem) 4rem clamp(2rem, 5svh, 3.25rem); rotate: -.7deg; }
+.carta-folha::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: url(images/carta-larga.webp) 0 0 / 100% 100%; box-shadow: 0 1px 1px rgb(46 40 24 / .3), 0 6px 10px -4px rgb(46 40 24 / .3), 0 26px 38px -18px rgb(46 40 24 / .5), 0 60px 70px -50px rgb(46 40 24 / .55); }
+.carta { isolation: isolate; }
+.carta-folha { isolation: isolate; }
+html.dark :is(.carta-folha::before, .carta-envelope) { filter: brightness(.86); }
+.carta .carta-folha :is(h3, p) { color: var(--tinta); }
+.carta .text-accent { color: var(--verde); }
+.carta h3 { font-size: clamp(2.25rem, min(4.3vw, 6.6svh), 3.5rem); line-height: 1.1; }
+.carta-folha > p:not(.carta-links) { max-width: 27em; margin-top: clamp(1rem, 2.6svh, 1.5rem); text-wrap: pretty; }
+/* O endereço é a ação principal: escrito grande, com um risco de caneta embaixo que se refaz ao passar o mouse. */
+.carta-email { position: relative; display: inline-block; margin-top: clamp(1.125rem, 3svh, 1.75rem); padding: .375rem 0 .75rem; font-size: clamp(1.625rem, 3vw, 2.5rem); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; color: var(--verde); }
+.carta-email svg { position: absolute; left: -1%; bottom: 0; width: 102%; height: .75rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
+.carta-email:active { scale: .985; }
+@media (hover: hover) { .carta-email:hover path { animation: risca .55s cubic-bezier(.5, 0, .2, 1); } }
+@keyframes risca { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.carta .carta-links { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1rem; font-size: 1.0625rem; }
+.carta-links :is(a, button) { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.carta-links :is(a, button):hover { color: var(--verde); text-decoration-thickness: 2px; }
+.carta-links .copia { width: 1.0625rem; height: 1.0625rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.carta-links .copiado { color: var(--verde); }
+.carta :focus-visible { outline: 3px solid var(--verde); outline-offset: 4px; border-radius: 4px; }
+/* A folha sai do envelope enquanto a seção chega. */
+@supports (animation-timeline: view()) {
+    .carta-folha { animation: sai-do-envelope linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    .carta-email path { animation: risca linear both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
 }
+@keyframes sai-do-envelope { from { translate: 9rem 3.5rem; rotate: 5deg; } to { translate: 0 0; rotate: -.7deg; } }
+@media (max-width: 1023px) { .carta-folha { width: min(38rem, 86%); padding: 3rem 2.75rem 2.5rem; } }
 @media (max-width: 767px) {
-    #contact { padding-block: 4rem; }
-    .contato-titulo { margin-bottom: 1.75rem; }
-    .postal { margin-inline: -.375rem; }
-    .postal-recado { gap: 1rem; padding: 1.750rem 1.375rem; }
-    .postal-destino { margin: 0 1.375rem; padding: 1.500rem 0 1rem; }
-    .postal-selo { width: 5rem; } .postal-selo b { font-size: 2.125rem; }
-    .postal-para { font-size: 1.25rem; } .postal-carimbo { right: 2.500rem; top: 1.250rem; width: 5.250rem; }
-    .postal-endereco { margin-top: 1.125rem; }
-    .postal-endereco > .font-display { font-size: clamp(1rem, 4.900vw, 1.375rem); }
-    .postal-endereco { gap: .625rem; }
+    #contact { padding-block: 4rem 0; }
+    .contato-titulo { margin-bottom: 2rem; }
+    .carta { padding-bottom: 11.5rem; }
+    .carta-folha { width: auto; margin-inline: -.375rem; padding: 2.25rem 1.5rem 1.5rem; }
+    .carta-folha::before { background-image: url(images/carta-alta.webp); }
+    .carta-envelope { right: -1.5rem; top: auto; bottom: 1.5rem; width: 21rem; translate: none; }
+    .carta-folha > p:not(.carta-links) { margin-top: 1.125rem; }
+    .carta-email { margin-top: 1.25rem; font-size: clamp(1.375rem, 7.1vw, 2.25rem); }
+    .carta .carta-links { display: grid; gap: 0; margin-top: .75rem; justify-items: start; }
 }
+@media (max-width: 767px) { @keyframes sai-do-envelope { from { translate: 1rem 5rem; rotate: 3deg; } to { translate: 0 0; rotate: -.5deg; } } }
+@media (prefers-reduced-motion: reduce) { .carta-folha, .carta-email path { animation: none !important; } }
 
 /* Projetos no computador: cada projeto é um bloco só (tags, capa e texto encostados) e o seguinte já aparece embaixo. */
 @media (min-width: 768px) {
     .projetos-juntos { padding-bottom: 6rem; }
-    #project-list > * + * { margin-top: 5.5rem; }
+    #project-list > * + * { margin-top: 8rem; }
     #project-list > article > .grid { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 2.5rem; margin-top: .875rem; }
     #project-list > article > .grid > div > * + * { margin-top: .875rem; }
 }
