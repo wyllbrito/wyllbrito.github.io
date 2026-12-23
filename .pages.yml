@@ -1,6 +1,6 @@
 media:
-  input: public/images
-  output: public/images
+  input: images
+  output: images
 
 content:
   - name: projetos
@@ -54,64 +54,18 @@ content:
             default: inteira
             options:
               values: [inteira, preencher]
-          - name: capa_qualidade
-            label: Qualidade da capa (padrão comprime para carregar rápido; alta mantém o arquivo original, mais pesado — use em capas com texto ou telas de UI)
+          - name: secao
+            label: Onde aparece (principal é a lista grande; exploracoes é a fileira menor, que corre para o lado)
             type: select
-            default: padrao
+            default: principal
             options:
-              values: [padrao, alta]
-          - name: tipo
-            label: Tipo (externo abre um link; pagina usa somente os dados e blocos do CMS)
-            type: select
-            default: externo
-            options:
-              values: [externo, pagina]
-          - name: link
-            label: Link (para projetos do tipo externo)
-            type: string
-          - name: pagina
-            label: Endereço anterior (opcional, para manter links antigos)
-            type: string
-          - name: slug
-            label: Endereço da página (preserve maiúsculas e minúsculas; sem espaços)
-            type: string
+              values: [principal, exploracoes]
           - name: endereco
-            label: Pasta da página própria (só para projetos feitos à parte, como a árvore da Elaine; não alterar)
+            label: Pasta da página do projeto (por exemplo, solace/). O conteúdo da página fica no index.html dessa pasta
             type: string
-          - name: info
-            label: Papel, ano e escopo (para o tipo pagina)
-            type: object
-            fields:
-              - { name: papel, label: Meu papel, component: curto }
-              - { name: ano, label: Ano de realização, component: curto }
-              - { name: escopo, label: Escopo do projeto, component: curto }
-          - name: blocos
-            label: Blocos da página (para o tipo pagina)
-            type: block
-            list: true
-            blockKey: bloco
-            blocks:
-              - name: imagem
-                fields:
-                  - { name: titulo, label: Título da seção, component: curto }
-                  - { name: imagem, label: Imagem, type: image }
-                  - { name: alt, label: Descrição da imagem, component: curto }
-              - name: slides
-                fields:
-                  - { name: titulo, label: Título da seção, component: curto }
-                  - { name: imagens, label: Imagens dos slides (a ordem daqui é a ordem no site), type: image, list: true }
-              - name: video
-                fields:
-                  - { name: titulo, label: Título da seção, component: curto }
-                  - { name: youtube, label: Link ou código do vídeo do YouTube, type: string }
-              - name: tela
-                fields:
-                  - { name: pasta, label: Pasta da tela contínua (não alterar), type: string }
-                  - { name: youtube, label: Link do vídeo original no YouTube (opcional), type: string }
-              - name: texto
-                fields:
-                  - { name: titulo, label: Título da seção, component: curto }
-                  - { name: texto, label: Texto (deixe uma linha em branco entre parágrafos), component: longo }
+          - name: link
+            label: Link externo (só para projetos sem página no site; abre em outra aba)
+            type: string
 
   - name: textos
     label: Textos do site
@@ -123,8 +77,6 @@ content:
         label: Apresentação (início da página)
         type: object
         fields:
-          - { name: tag, label: Linha acima do nome, component: curto }
-          - { name: descricao, label: Descrição abaixo do nome, component: longo }
           - { name: atualmente, label: Atualmente, component: curto }
           - { name: base, label: Base, component: curto }
           - { name: disponibilidade, label: Disponibilidade, component: curto }

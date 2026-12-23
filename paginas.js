@@ -1,790 +1,283 @@
-// Páginas de projeto: tudo vem de projetos.json (Pages CMS).
-// Sem páginas fixas, listas de mídia ou textos específicos de projeto neste arquivo.
-// Também contém a galeria e o visualizador em tela cheia usados por todas as páginas.
-(function () {
+// O que as páginas da cafeteria, do TudoGostoso, do Solace e do Avança têm em comum: idioma, tema, volta ao portfólio,
+// menu das partes, galerias que correm para o lado e imagens em tela cheia. O texto de cada projeto está no index.html da pasta dele.
+(() => {
   'use strict';
-  let projetos = [];
-  let atual = null;
-  let carregado = false;
-  let falhou = false;
-  let imagens = [];      // todas as imagens da página atual, na ordem em que aparecem
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const raiz = document.documentElement, corpo = document.body;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const desliza = () => (calmo.matches ? 'instant' : 'smooth');
+  const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const en = () => raiz.lang === 'en';
+  const T = (pt, eng) => (en() ? eng : pt);
 
-  const H2 = 'text-3xl md:text-4xl font-bold font-display text-balance';
-  const MOLDURA = 'bleed overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30';
-  // Mesma moldura, sem o "bleed": nos slides cada item já tem a própria
-  // largura controlada (86vw no mobile, auto no desktop), e o bleed (que força
-  // largura de respiro total) brigava com isso e distorcia o tamanho real.
-  const MOLDURA_SLIDE = 'overflow-hidden rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/50 dark:bg-neutral-900/30';
-
-  const T = k => (translations[currentLang] || translations.pt)[k] || translations.pt[k] || '';
-  const t = c => typeof c === 'string' ? c : (c ? (c[currentLang] || c.pt || '') : '');
-  const mensagens = {
-    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.', youtube: 'Ver no YouTube', novaAba: ' (abre em nova aba)', de: ' de ', },
-    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.', youtube: 'Watch on YouTube', novaAba: ' (opens in a new tab)', de: ' of ', }
+  /* ---------- idioma e tema ---------- */
+  const textos = $$('[data-en]').map(e => [e, e.innerHTML]);
+  const rotulos = $$('[data-en-label]').map(e => [e, e.getAttribute('aria-label')]);
+  const descricoes = $$('img[data-en-alt]').map(e => [e, e.alt]);
+  function idioma(l) {
+    raiz.lang = l === 'en' ? 'en' : 'pt-BR';
+    $('#idioma').value = l;
+    for (const [e, t] of textos) e.innerHTML = en() ? e.dataset.en : t;
+    for (const [e, t] of rotulos) e.setAttribute('aria-label', en() ? e.dataset.enLabel : t);
+    for (const [e, t] of descricoes) e.alt = en() ? e.dataset.enAlt : t;
+    for (const b of $$('[data-amplia]')) b.setAttribute('aria-label', T('Ampliar imagem: ', 'Enlarge image: ') + descricao(b));
+    document.dispatchEvent(new CustomEvent('idioma', { detail: l }));
+  }
+  $('#idioma').onchange = e => {
+    // O texto muda de tamanho com o idioma: o trecho que estava na tela continua nela.
+    const marco = $$('main section, main li, main figure').findLast(x => x.getBoundingClientRect().top <= innerHeight * .3);
+    const antes = marco?.getBoundingClientRect().top;
+    idioma(e.target.value);
+    guardar('wyll-lang', e.target.value);
+    if (marco && scrollY > 0) scrollBy({ top: marco.getBoundingClientRect().top - antes, behavior: 'instant' });
   };
-  const el = (tag, cls, txt) => {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (txt != null) e.textContent = txt;
-    return e;
+  $('#tema').onclick = () => {
+    const d = !raiz.classList.contains('dark');
+    raiz.classList.toggle('dark', d);
+    guardar('wyll-theme', d ? 'dark' : 'light');
   };
-  function fitHeadingOneLine(heading, baseSize, minSize) {
-    // Evita o título da página quebrar em duas linhas desalinhadas no mobile:
-    // reduz a fonte até caber numa linha só. Se nem no tamanho mínimo couber,
-    // volta a deixar o navegador quebrar normalmente em vez de ficar minúsculo.
-    heading.style.whiteSpace = 'nowrap';
-    heading.style.fontSize = '';
-    if (window.matchMedia('(min-width: 768px)').matches) { heading.style.whiteSpace = ''; return; }
-    const available = heading.clientWidth;
-    if (!available) { heading.style.whiteSpace = ''; return; }
-    let size = baseSize;
-    heading.style.fontSize = size + 'px';
-    while (heading.scrollWidth > available && size > minSize) {
-      size -= 1;
-      heading.style.fontSize = size + 'px';
+
+  /* ---------- a seta volta para onde a pessoa estava; o WB, para o início ---------- */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-volta]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    try { sessionStorage.setItem('wyll-chegada', a.dataset.volta); } catch {}
+    a.classList.toggle('gira', a.dataset.volta === 'inicio');
+  });
+
+  /* ---------- menu das partes ---------- */
+  // Entra no lugar do cabeçalho quando a leitura começa. Rolar para cima com vontade traz o cabeçalho de volta.
+  const elos = $$('#partes a:not(.sai)'), partes = elos.map(a => $(a.hash));
+  let antesY = 0, soma = 0, sobe = false, quieto = 0, pediu = 0, atual = -1;
+  function vai(y) {
+    quieto = performance.now() + (calmo.matches ? 150 : 3000);
+    scrollTo({ top: Math.max(0, y), behavior: desliza() });
+  }
+  addEventListener('scrollend', () => { quieto = Math.min(quieto, performance.now() + 60); });
+  function onde() {
+    pediu = 0;
+    if (!elos.length) return;
+    const k = partes.filter(p => p.getBoundingClientRect().top < innerHeight * .4).length - 1;
+    const dentro = k >= 0 && $('#rodape').getBoundingClientRect().top > innerHeight * .72;
+    const y = scrollY, d = y - antesY;
+    antesY = y;
+    if (!dentro) { soma = 0; sobe = false; }
+    else if (performance.now() < quieto) soma = 0;
+    else if (d) {
+      soma = Math.sign(d) === Math.sign(soma) ? soma + d : d;
+      if (soma < -80) sobe = true; else if (soma > 8) sobe = false;
     }
-    if (heading.scrollWidth > available) { heading.style.whiteSpace = ''; heading.style.fontSize = ''; }
-  }
-  const icone = d => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
-  const ICONES = {
-    fechar: icone('<path d="M18 6 6 18M6 6l12 12"/>'),
-    ampliar: icone('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
-    zoomMais: icone('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>'),
-    zoomMenos: icone('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/>')
-  };
-  // Imgur oferece versões menores pelo sufixo do arquivo: m = 320 px, l = 640 px, h = 1024 px.
-  const imgur = (url, tamanho) => typeof url === 'string'
-    ? url.replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.(?:jpe?g|png|webp))$/i, '$1' + tamanho + '$2')
-    : url;
-  const movimento = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-
-  const view = el('div', 'hidden min-h-screen py-24 px-6 md:px-12 max-w-5xl mx-auto');
-  view.id = 'view-dinamica';
-  document.querySelector('main').appendChild(view);
-
-  function secao(b) {
-    const s = el('section', 'mb-20 space-y-6');
-    if (t(b.titulo)) s.appendChild(el('h2', H2, t(b.titulo)));
-    return s;
-  }
-
-  // Registra uma imagem no visualizador e devolve sua posição.
-  // pos/total contam dentro da seção, para o visualizador mostrar o mesmo número da galeria.
-  function registrar(src, alt, titulo, pos = 1, total = 1) {
-    imagens.push({ src, alt, titulo, pos, total });
-    return imagens.length - 1;
-  }
-
-  function blocoImagem(b) {
-    if (typeof b.imagem !== 'string' || !b.imagem) return null;
-    const s = secao(b);
-    const alt = t(b.alt) || t(b.titulo) || t(atual.titulo);
-    const indice = registrar(b.imagem, alt, t(b.titulo) || t(atual.titulo));
-    const botao = el('button', MOLDURA + ' block w-full p-0 zoomable');
-    botao.type = 'button';
-    botao.dataset.indice = indice;
-    botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
-    const img = el('img', 'w-full h-auto block');
-    img.src = b.imagem;
-    img.alt = alt;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    botao.appendChild(img);
-    botao.addEventListener('click', () => visualizador.abrir(indice, botao));
-    s.appendChild(botao);
-    return s;
-  }
-
-  // Sequência de imagens grandes, empilhadas com pouco espaço entre si,
-  // para rolagem contínua (ao estilo Behance) em vez de um carrossel com next/prev.
-  // Cada item é uma URL de imagem, ou { video: "caminho.mp4" } para um clipe inline
-  // (sem áudio, em loop) — não entra na contagem do visualizador, que é só de fotos.
-  function blocoSequencia(b) {
-    const itens = Array.isArray(b.imagens)
-      ? b.imagens.filter(it => typeof it === 'string' ? !!it : (it && typeof it === 'object' && typeof it.video === 'string' && it.video))
-      : [];
-    if (!itens.length) return null;
-    const titulo = t(b.titulo) || t(atual.titulo);
-    const total = itens.filter(it => typeof it === 'string').length;
-    const s = secao(b);
-    // fundo: "escuro" emoldura a sequência num painel escuro de palco, sinalizando
-    // que o conteúdo principal da página está ali dentro (usado no case da cafeteria).
-    const escuro = b.fundo === 'escuro';
-    const classeMoldura = escuro
-      ? 'overflow-hidden rounded-xl border border-white/10 shadow-xl shadow-black/30'
-      : MOLDURA;
-    const pilha = el('div', escuro ? 'max-w-4xl mx-auto space-y-6 md:space-y-10' : 'space-y-3');
-    let pos = 0;
-    itens.forEach(item => {
-      if (typeof item === 'string') {
-        const url = item;
-        pos += 1;
-        const alt = titulo + ' - ' + T('slide-label') + ' ' + pos;
-        const indice = registrar(url, alt, titulo, pos, total);
-        const botao = el('button', classeMoldura + ' block w-full p-0 zoomable');
-        botao.type = 'button';
-        botao.dataset.indice = indice;
-        botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
-        const img = el('img', 'w-full h-auto block');
-        img.src = url;
-        img.alt = alt;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        botao.appendChild(img);
-        botao.addEventListener('click', () => visualizador.abrir(indice, botao));
-        pilha.appendChild(botao);
-      } else {
-        const moldura = el('div', classeMoldura + ' relative block w-full md:flex-1');
-        const video = el('video', 'w-full h-auto block');
-        video.src = item.video;
-        video.autoplay = true;
-        video.loop = true;
-        video.muted = true;
-        video.playsInline = true;
-        video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
-        moldura.appendChild(video);
-
-        // Legenda e botões ficam ao lado do vídeo como HTML de verdade (não
-        // desenhados dentro do próprio clipe): assim traduzem com o resto do
-        // site e continuam clicáveis/legíveis em qualquer idioma ou tamanho.
-        const legenda = item.legenda;
-        const botoesDados = Array.isArray(item.botoes)
-          ? item.botoes.filter(bt => bt && typeof bt.link === 'string' && bt.link && t(bt.titulo))
-          : [];
-        // Visual sóbrio e monocromático, igual ao das próprias telas/mockups
-        // da sequência (sans bold, preto e branco) — não o verde/serifado do
-        // portfólio, que destoaria bem no meio do "clipe" e surpreenderia.
-        const corTexto = escuro ? 'text-neutral-300' : 'text-neutral-600 dark:text-neutral-400';
-        const corTitulo = escuro ? 'text-white' : 'text-neutral-900 dark:text-white';
-        const btnPrimario = escuro
-          ? 'bg-white text-neutral-900 hover:bg-neutral-200'
-          : 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200';
-        const btnSecundario = escuro
-          ? 'border border-white/40 text-white hover:border-white hover:bg-white/10'
-          : 'border border-neutral-900/30 text-neutral-900 hover:border-neutral-900 dark:border-white/30 dark:text-white dark:hover:border-white';
-        let painel = null;
-        if ((legenda && (t(legenda.titulo) || t(legenda.texto))) || botoesDados.length) {
-          painel = el('div', 'mt-6 md:mt-0 md:flex-1 md:max-w-sm');
-          if (legenda && t(legenda.titulo)) {
-            painel.appendChild(el('h3', 'font-sans text-xl md:text-2xl font-extrabold mb-3 ' + corTitulo, t(legenda.titulo)));
-          }
-          if (legenda && t(legenda.texto)) {
-            painel.appendChild(el('p', corTexto + ' text-sm leading-relaxed mb-6', t(legenda.texto)));
-          }
-          if (botoesDados.length) {
-            const acoes = el('div', 'flex flex-wrap items-center gap-3');
-            botoesDados.forEach((bt, i) => {
-              const a = el('a', 'inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-bold transition-colors ' + (i === 0 ? btnPrimario : btnSecundario), t(bt.titulo).replace(/[↗→]/gu, '').trim());
-              a.insertAdjacentHTML('beforeend', seta('fora'));
-              a.href = bt.link;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              acoes.appendChild(a);
-            });
-            painel.appendChild(acoes);
-          }
-        }
-
-        if (painel) {
-          const bloco = el('div', 'md:flex md:items-center md:gap-10');
-          bloco.append(moldura, painel);
-          pilha.appendChild(bloco);
-        } else {
-          pilha.appendChild(moldura);
-        }
-      }
+    corpo.classList.toggle('dentro', dentro);
+    corpo.classList.toggle('mostra-topo', sobe);
+    if (k === atual) return;
+    atual = k;
+    elos.forEach((a, i) => {
+      a.classList.toggle('aqui', i === k);
+      if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
-    if (escuro) {
-      const painel = el('div', 'bleed bg-neutral-900 py-16 md:py-20 px-6 md:px-10');
-      painel.appendChild(pilha);
-      s.appendChild(painel);
-    } else {
-      s.appendChild(pilha);
-    }
-    return s;
+    // No celular o menu é mais largo que a tela: a parte atual vem para o meio.
+    const fita = elos[0].parentNode, a = elos[Math.max(0, k)];
+    fita.scrollTo({ left: a.offsetLeft - (fita.clientWidth - a.offsetWidth) / 2, behavior: desliza() });
   }
-
-  // Sequência de imagens lado a lado, com rolagem horizontal (em vez de
-  // empilhadas verticalmente): usado quando as fotos já são bem largas e
-  // ganham mais em ficar uma ao lado da outra, como um filminho — caso do
-  // SKAMBAL, onde as fotos de skate são todas no formato widescreen.
-  function blocoSlides(b) {
-    const itens = Array.isArray(b.imagens)
-      ? b.imagens.filter(it => typeof it === 'string' ? !!it : (it && typeof it === 'object' && typeof it.video === 'string' && it.video))
-      : [];
-    if (!itens.length) return null;
-    const titulo = t(b.titulo) || t(atual.titulo);
-    const total = itens.filter(it => typeof it === 'string').length;
-    const s = secao(b);
-    const palco = el('div', 'slides-rail');
-    const trilho = el('div', 'slides-track');
-    const previa = el('div', 'slides-preview');
-    const miniaturas = [];
-    let pos = 0;
-    itens.forEach(item => {
-      if (typeof item === 'string') {
-        const url = item;
-        pos += 1;
-        const alt = titulo + ' - ' + T('slide-label') + ' ' + pos;
-        const indice = registrar(url, alt, titulo, pos, total);
-        const botao = el('button', MOLDURA_SLIDE + ' block p-0 zoomable');
-        botao.type = 'button';
-        botao.dataset.indice = indice;
-        botao.setAttribute('aria-label', T('viewer-enlarge') + ': ' + alt);
-        const img = el('img');
-        img.src = url;
-        img.alt = alt;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        botao.appendChild(img);
-        botao.addEventListener('click', () => visualizador.abrir(indice, botao));
-        trilho.appendChild(botao);
-
-        const mini = el('button', 'slides-preview-thumb');
-        mini.type = 'button';
-        mini.setAttribute('aria-label', alt);
-        const miniImg = el('img');
-        miniImg.src = url;
-        miniImg.alt = '';
-        miniImg.loading = 'lazy';
-        miniImg.decoding = 'async';
-        mini.appendChild(miniImg);
-        mini.addEventListener('click', () => botao.scrollIntoView({ behavior: movimento(), inline: 'center', block: 'nearest' }));
-        previa.appendChild(mini);
-        miniaturas.push(mini);
-      } else {
-        const moldura = el('div', MOLDURA_SLIDE + ' relative block');
-        const video = el('video');
-        video.src = item.video;
-        video.autoplay = true;
-        video.loop = true;
-        video.muted = true;
-        video.playsInline = true;
-        video.setAttribute('aria-label', titulo + ' - ' + T('demo-label'));
-        moldura.appendChild(video);
-        trilho.appendChild(moldura);
-        miniaturas.push(null);
-      }
-    });
-    palco.appendChild(trilho);
-
-    // Setas de navegação: só pra quem usa mouse — no toque o próprio gesto
-    // de arrastar já rola a trilha.
-    const deslocar = dir => trilho.scrollBy({ left: dir * trilho.clientWidth * .85, behavior: movimento() });
-    const anterior = el('button', 'slides-nav slides-nav-prev paper-btn');
-    anterior.type = 'button';
-    anterior.innerHTML = seta('esq');
-    anterior.setAttribute('aria-label', T('viewer-prev'));
-    anterior.addEventListener('click', () => deslocar(-1));
-    const proxima = el('button', 'slides-nav slides-nav-next paper-btn');
-    proxima.type = 'button';
-    proxima.innerHTML = seta('dir');
-    proxima.setAttribute('aria-label', T('viewer-next'));
-    proxima.addEventListener('click', () => deslocar(1));
-    palco.append(anterior, proxima);
-
-    // Realça na prévia o slide que está mais visível na trilha.
-    if ('IntersectionObserver' in window) {
-      const observador = new IntersectionObserver(entradas => {
-        entradas.forEach(entrada => {
-          const indice = Array.prototype.indexOf.call(trilho.children, entrada.target);
-          if (indice === -1 || !miniaturas[indice]) return;
-          miniaturas[indice].classList.toggle('is-active', entrada.intersectionRatio > .6);
-        });
-      }, { root: trilho, threshold: [0, .6, 1] });
-      Array.from(trilho.children).forEach(filho => observador.observe(filho));
-    }
-
-    s.append(palco, previa);
-    s.deslocar = deslocar;
-    return s;
-  }
-
-  const codigoYoutube = v => (String(v || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})|^([\w-]{11})$/) || []).slice(1).find(Boolean);
-
-  function blocoVideo(b) {
-    const codigo = codigoYoutube(b.youtube);
-    if (!codigo) return null;
-    const s = secao(b);
-    const cx = el('div', 'overflow-hidden rounded-2xl bg-neutral-200 dark:bg-neutral-900 aspect-video border border-neutral-200/80 dark:border-neutral-800/80 relative');
-    const f = el('iframe', 'w-full h-full absolute inset-0 border-0');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + codigo;
-    f.title = t(b.titulo) || t(atual.titulo);
-    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    f.referrerPolicy = 'strict-origin-when-cross-origin';
-    f.allowFullscreen = true;
-    f.loading = 'lazy';
-    cx.appendChild(f);
-    s.appendChild(cx);
-    return s;
-  }
-
-  // Tela contínua: um projeto inteiro numa imagem só, montada por uma pasta própria do site
-  // (tela.js e tela.css). Os arquivos só são baixados quando a página é aberta.
-  const VERSAO_TELA = '2';
-  const telas = {};
-  function blocoTela(b) {
-    const pasta = String(b.pasta || '');
-    if (!/^[\w-]+\/$/.test(pasta)) return null;
-    const s = el('section', 'av');
-    const idioma = currentLang;
-    telas[pasta] ||= new Promise((pronto, falha) => {
-      const folha = el('link');
-      folha.rel = 'stylesheet';
-      folha.href = pasta + 'tela.css?v=' + VERSAO_TELA;
-      const estilo = new Promise(r => { folha.onload = folha.onerror = r; });
-      const script = el('script');
-      script.src = pasta + 'tela.js?v=' + VERSAO_TELA;
-      script.onload = () => estilo.then(pronto);
-      script.onerror = falha;
-      document.head.append(folha, script);
-    });
-    telas[pasta].then(() => { if (s.isConnected) window.telaAvanca(s, idioma); }).catch(() => {
-      delete telas[pasta];
-      const aviso = el('p', 'project-status', mensagens[idioma].bloco);
-      aviso.setAttribute('role', 'alert');
-      s.replaceWith(aviso);
-    });
-    const codigo = codigoYoutube(b.youtube);
-    if (!codigo) return s;
-    const junto = document.createDocumentFragment();
-    const linha = el('p', 'ver-video');
-    const link = el('a', '', mensagens[idioma].youtube);
-    link.href = 'https://www.youtube.com/watch?v=' + codigo;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.insertAdjacentHTML('beforeend', seta('fora') + '<span class="visually-hidden">' + mensagens[idioma].novaAba + '</span>');
-    linha.appendChild(link);
-    junto.append(s, linha);
-    return junto;
-  }
-
-  function blocoTexto(b) {
-    const paragrafos = semPartir(t(b.texto)).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-    if (!paragrafos.length && !t(b.titulo)) return null;
-    const s = secao(b);
-    paragrafos.forEach(par => {
-      s.appendChild(el('p', b.rodape ? 'nota-rodape' : 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 leading-relaxed font-normal max-w-3xl', par));
-    });
-    return s;
-  }
-
-  // Gesto horizontal: chama mover(-1 | 1) e evita que o toque vire clique.
-  // Em telas de toque, um toque (sem arrastar) perto da borda esquerda/direita também navega,
-  // como em visualizadores de stories, mas só quando o alvo tem mais de uma imagem
-  // (alvo.dataset.multiplo = '1'); em imagem única, o toque não navega, só o scroll normal.
-  function deslizar(alvo, mover, podeDeslizar) {
-    let x0 = null, y0 = 0, id = null;
-    alvo.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' || (podeDeslizar && !podeDeslizar())) return;
-      x0 = e.clientX; y0 = e.clientY; id = e.pointerId;
-    }, { passive: true });
-    alvo.addEventListener('pointerup', e => {
-      if (x0 === null || e.pointerId !== id) return;
-      const dx = e.clientX - x0, dy = e.clientY - y0, toqueX = x0;
-      x0 = null;
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        alvo.dataset.arrastou = '1';
-        setTimeout(() => delete alvo.dataset.arrastou, 350);
-        mover(dx < 0 ? 1 : -1);
-        return;
-      }
-      if (e.pointerType === 'touch' && alvo.dataset.multiplo === '1' && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-        const r = alvo.getBoundingClientRect();
-        const fracao = (toqueX - r.left) / r.width;
-        if (fracao <= .25 || fracao >= .75) {
-          alvo.dataset.arrastou = '1';
-          setTimeout(() => delete alvo.dataset.arrastou, 350);
-          mover(fracao <= .25 ? -1 : 1);
-        }
-      }
-    }, { passive: true });
-    alvo.addEventListener('pointercancel', () => { x0 = null; }, { passive: true });
-  }
-
-  function desenhar() {
-    const p = atual;
-    imagens = [];
-    view.replaceChildren();
-
-    const cab = el('header', 'mb-16 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-12');
-    const etiquetas = (Array.isArray(p.tag) ? p.tag : [p.tag]).map(t).filter(Boolean);
-    if (etiquetas.length) {
-      const linha = el('div', 'tags-row flex flex-nowrap gap-2 mt-8 overflow-x-auto');
-      etiquetas.forEach(x => linha.appendChild(el('span', 'tag-pill px-5 py-2 rounded-full border border-accent/30 text-accent text-xs font-semibold whitespace-nowrap', x)));
-      cab.appendChild(linha);
-    }
-    const h1 = el('h1', 'text-5xl md:text-7xl font-bold font-display mt-6 mb-6 text-balance', t(p.titulo));
-    cab.appendChild(h1);
-    if (t(p.descricao)) cab.appendChild(el('p', 'text-lg md:text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed font-normal', semPartir(t(p.descricao))));
-    view.appendChild(cab);
-    fitHeadingOneLine(h1, 48, 18);
-
-    const infos = [['label-role', p.info?.papel], ['label-year', p.info?.ano], ['label-scope', p.info?.escopo]].filter(([, value]) => t(value));
-    if (infos.length) {
-      const caixa = el('section', 'paper mb-16 grid grid-cols-1 md:grid-cols-3 gap-8 p-8 rounded-2xl');
-      infos.forEach(([k, v]) => {
-        const d = el('div');
-        d.append(
-          el('h2', 'font-sans text-xs tracking-widest font-bold text-accent mb-2', T(k)),
-          el('p', 'text-sm md:text-base font-semibold', t(v))
-        );
-        caixa.appendChild(d);
-      });
-      view.appendChild(caixa);
-    }
-
-
-    (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
-      if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, tela: blocoTela, texto: blocoTexto }[b.bloco];
-      try {
-        const secaoPronta = fabrica && fabrica(b, i);
-        if (secaoPronta) view.appendChild(secaoPronta);
-      } catch (error) {
-        const feedback = el('p', 'project-status', mensagens[currentLang].bloco);
-        feedback.setAttribute('role', 'alert');
-        view.appendChild(feedback);
-        console.warn('Bloco do CMS não pôde ser exibido:', error);
-      }
-    });
-
-    // Fim da página: o mesmo botão da página da Elaine.
-    const rodape = el('div', 'mt-16 pt-10 border-t border-neutral-200/80 dark:border-neutral-800/80 text-center');
-    const topo = el('button', 'paper-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-xl pl-4 pr-5 text-xs font-bold tracking-widest text-accent');
-    topo.type = 'button';
-    topo.innerHTML = seta('cima');
-    topo.append(el('span', '', T('back-to-top')));
-    topo.addEventListener('click', () => window.scrollTo({ top: 0, behavior: movimento() }));
-    rodape.appendChild(topo);
-    view.appendChild(rodape);
-
-    atualizarBotaoTopo();
-  }
-
-  // Atalho para quem usa o teclado: as setas laterais passam os slides que estão à vista.
-  document.addEventListener('keydown', e => {
-    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!dir || !atual || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') || e.target.closest?.('input, select, textarea')) return;
-    const meio = innerHeight / 2;
-    const alvo = Array.from(view.children).filter(s => s.deslocar).find(s => {
-      const r = s.querySelector('.slides-rail').getBoundingClientRect();
-      return r.top < meio + 120 && r.bottom > meio - 120;
-    });
+  const pede = () => { pediu ||= requestAnimationFrame(onde); };
+  addEventListener('scroll', pede, { passive: true });
+  addEventListener('resize', pede, { passive: true });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const alvo = a.hash.length > 1 && $(a.hash);
     if (!alvo) return;
     e.preventDefault();
-    alvo.deslocar(dir);
+    vai(scrollY + alvo.getBoundingClientRect().top - parseFloat(getComputedStyle(alvo).scrollMarginTop || 0));
+    alvo.tabIndex = -1;
+    alvo.focus({ preventScroll: true });
+    history.replaceState(null, '', a.hash);
   });
+  $('#volta').onclick = () => { vai(0); $('.wb').focus({ preventScroll: true }); };
 
-  function atualizarBotaoTopo() {
-    const botao = document.getElementById('project-open-viewer');
-    if (botao) botao.hidden = !(atual && imagens.length);
-  }
-
-  function mostrarVista() {
-    document.querySelectorAll('main > [id^="view-"]').forEach(n => n.classList.add('hidden'));
-    document.getElementById('main-header').classList.add('hidden');
-    document.getElementById('project-header').classList.remove('hidden');
-    view.classList.remove('hidden');
-  }
-
-  function mostrar(p) {
-    const outro = atual !== p;
-    atual = p;
-    mostrarVista();
-    desenhar();
-    if (!outro) return;
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  function resolver() {
-    const m = location.hash.match(/^#\/(.+)$/);
-    let slug = '';
-    try { slug = m ? decodeURIComponent(m[1]) : ''; } catch { slug = '�'; }
-    if (!slug || slug === 'portfolio') return;
-    const p = projetos.find(x => (x.tipo === 'pagina' || x.tipo === 'interno') && (x.slug === slug || x.pagina === slug));
-    // Página própria numa pasta do site: os endereços antigos (#/...) levam até ela.
-    if (p && /^[\w-]+\/$/.test(p.endereco || '')) { location.replace(p.endereco); return; }
-    if (p) mostrar(p);
-    else {
-      atual = null;
-      imagens = [];
-      atualizarBotaoTopo();
-      mostrarVista();
-      view.replaceChildren();
-      // Enquanto carrega, a página fica em silêncio; nunca mostra conteúdo fixo.
-      if (!carregado && !falhou) return;
-      const message = el('p', 'project-status', mensagens[currentLang][falhou ? 'erro' : 'ausente']);
-      message.setAttribute('role', 'alert');
-      view.appendChild(message);
-      const acao = el('button', 'project-retry');
-      if (!falhou) acao.innerHTML = seta('esq');
-      acao.append(el('span', '', falhou ? mensagens[currentLang].repetir : T('all-projects')));
-      acao.type = 'button';
-      acao.onclick = () => {
-        if (!falhou) { switchView('portfolio'); return; }
-        falhou = false;
-        resolver();
-        document.getElementById('project-retry')?.click();
-      };
-      view.appendChild(acao);
-    }
-  }
-
-  // ---------- Visualizador em tela cheia ----------
-  const visualizador = (() => {
-    const dialog = el('dialog', 'lb');
-    dialog.id = 'project-image-viewer'; // a malha animada pausa enquanto este id estiver aberto
-    dialog.setAttribute('aria-labelledby', 'lb-title');
-    dialog.innerHTML =
-      '<div class="lb-top">' +
-        '<div class="lb-meta"><p id="lb-title" class="lb-title"></p><p class="lb-count" aria-live="polite"></p></div>' +
-        '<div class="lb-actions">' +
-          '<button type="button" class="lb-btn lb-zoom"></button>' +
-          '<button type="button" class="lb-btn lb-close">' + ICONES.fechar + '</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="lb-stage" tabindex="-1">' +
-        '<img class="lb-img" alt="" decoding="async">' +
-        '<div class="lb-loading" aria-hidden="true"></div>' +
-        '<div class="lb-error" hidden><p role="alert"></p><button type="button" class="lb-retry"></button></div>' +
-      '</div>' +
-      '<div class="lb-scroll-hint" aria-hidden="true">' +
-        '<span class="lb-scroll-hint-dot">' + seta('baixo') + '</span>' +
-        '<span class="lb-scroll-hint-label"></span>' +
-      '</div>' +
-      '<button type="button" class="lb-nav lb-prev">' + seta('esq') + '</button>' +
-      '<button type="button" class="lb-nav lb-next">' + seta('dir') + '</button>' +
-      '<div class="lb-thumbs" role="group"></div>';
-    document.body.appendChild(dialog);
-
-    const $ = s => dialog.querySelector(s);
-    const palco = $('.lb-stage'), img = $('.lb-img'), titulo = $('.lb-title'), contador = $('.lb-count');
-    const zoom = $('.lb-zoom'), fechar = $('.lb-close'), ant = $('.lb-prev'), prox = $('.lb-next');
-    const faixa = $('.lb-thumbs'), erro = $('.lb-error'), dica = $('.lb-scroll-hint');
-    let lista = [], i = 0, ampliado = false, origem = null, overflowAnterior = '', pedido = 0;
-
-    function textos() {
-      dica.querySelector('.lb-scroll-hint-label').textContent = T('viewer-scroll-hint');
-      zoom.innerHTML = ampliado ? ICONES.zoomMenos : ICONES.zoomMais;
-      zoom.setAttribute('aria-label', T(ampliado ? 'viewer-zoom-out' : 'viewer-zoom-in'));
-      zoom.title = zoom.getAttribute('aria-label');
-      zoom.setAttribute('aria-pressed', String(ampliado));
-      fechar.setAttribute('aria-label', T('viewer-close'));
-      fechar.title = T('viewer-close');
-      ant.setAttribute('aria-label', T('viewer-prev'));
-      prox.setAttribute('aria-label', T('viewer-next'));
-      faixa.setAttribute('aria-label', T('preview-pages'));
-      erro.querySelector('p').textContent = T('viewer-image-error');
-      erro.querySelector('button').textContent = T('viewer-retry');
-      [...faixa.children].forEach((b, k) => b.setAttribute('aria-label', T('thumbnail-label') + ' ' + (k + 1)));
-    }
-
-    const alta = () => img.naturalWidth && img.naturalHeight / img.naturalWidth > 1.8;
-    // O aviso de "arraste" só aparece em pranchas compridas (alta), com rolagem de fato, e no topo.
-    const dicaVisivel = () => alta() && palco.scrollHeight > palco.clientHeight + 4 && palco.scrollTop <= 2;
-    const atualizarDica = () => dica.classList.toggle('is-visible', dicaVisivel());
-
-    // Ajustado: a imagem inteira cabe na tela. Ampliado: maior, com rolagem.
-    function aplicarZoom(pontoX, pontoY) {
-      dialog.classList.toggle('is-zoomed', ampliado);
-      if (!ampliado) {
-        img.style.width = '';
-        palco.scrollTo(0, 0);
-      } else if (img.naturalWidth) {
-        const largura = palco.clientWidth;
-        const alvo = alta()
-          ? Math.min(largura, Math.max(img.naturalWidth, largura * .6))
-          : Math.max(largura, Math.min(img.naturalWidth, largura * 2));
-        const antes = img.getBoundingClientRect();
-        const fx = pontoX == null || !antes.width ? .5 : (pontoX - antes.left) / antes.width;
-        const fy = pontoY == null || !antes.height ? 0 : (pontoY - antes.top) / antes.height;
-        img.style.width = Math.round(alvo) + 'px';
-        palco.scrollLeft = Math.max(0, img.offsetWidth * fx - palco.clientWidth / 2);
-        palco.scrollTop = Math.max(0, img.offsetHeight * fy - palco.clientHeight / 2);
-      }
-      textos();
-      atualizarDica();
-    }
-
-    function mostrarImagem() {
-      const item = lista[i];
-      const meu = ++pedido;
-      titulo.textContent = item.titulo || '';
-      contador.textContent = item.total > 1 ? item.pos + ' / ' + item.total : '';
-      erro.hidden = true;
-      img.hidden = false;
-      dica.classList.remove('is-visible');
-      dialog.classList.add('is-loading');
-      img.alt = item.alt || '';
-      img.onload = () => {
-        if (meu !== pedido) return;
-        dialog.classList.remove('is-loading');
-        // Imagens muito altas (pranchas, brandbooks) abrem já na largura da tela para serem legíveis.
-        ampliado = !!alta();
-        aplicarZoom();
-      };
-      img.onerror = () => {
-        if (meu !== pedido) return;
-        dialog.classList.remove('is-loading');
-        img.hidden = true;
-        erro.hidden = false;
-      };
-      img.removeAttribute('src');
-      img.style.width = '';
-      img.src = item.src;
-      if (img.complete && img.naturalWidth) img.onload();
-      [...faixa.children].forEach((b, k) => {
-        const ativo = k === i;
-        b.classList.toggle('is-active', ativo);
-        b.setAttribute('aria-current', ativo ? 'true' : 'false');
-        if (ativo) faixa.scrollTo({ left: b.offsetLeft - (faixa.clientWidth - b.offsetWidth) / 2, behavior: movimento() });
+  /* ---------- galerias que correm para o lado ---------- */
+  $$('.galeria').forEach(g => {
+    const fita = g.querySelector('.corre'), [a, b] = g.querySelectorAll('.passa'), itens = [...fita.children];
+    const minis = [...g.querySelectorAll('.minis button')];
+    const meio = () => fita.scrollLeft + fita.clientWidth / 2;
+    const em = () => itens.reduce((m, x, i) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - meio()) < Math.abs(itens[m].offsetLeft + itens[m].offsetWidth / 2 - meio()) ? i : m, 0);
+    const ate = i => fita.scrollTo({ left: itens[i].offsetLeft + itens[i].offsetWidth / 2 - fita.clientWidth / 2, behavior: desliza() });
+    const passo = d => fita.scrollBy({ left: d * fita.clientWidth * .85, behavior: desliza() });
+    const estado = () => {
+      a.disabled = fita.scrollLeft < 4;
+      b.disabled = fita.scrollLeft > fita.scrollWidth - fita.clientWidth - 4;
+      const i = a.disabled ? 0 : b.disabled ? itens.length - 1 : em();
+      minis.forEach((m, j) => {
+        m.classList.toggle('aqui', j === i);
+        if (j === i) m.parentNode.scrollTo({ left: m.offsetLeft - (m.parentNode.clientWidth - m.offsetWidth) / 2, behavior: desliza() });
       });
-      ant.hidden = prox.hidden = faixa.hidden = lista.length < 2;
-      if (lista.length > 1) [i + 1, i - 1].forEach(k => { new Image().src = lista[(k + lista.length) % lista.length].src; });
-    }
-
-    function ir(k) {
-      if (lista.length < 2) return;
-      i = (k + lista.length) % lista.length;
-      mostrarImagem();
-    }
-
-    function abrir(indice, gatilho) {
-      if (!imagens.length) return;
-      if (dialog.open) { i = indice; mostrarImagem(); return; }
-      lista = imagens.slice();
-      palco.dataset.multiplo = lista.length > 1 ? '1' : '0';
-      i = Math.max(0, Math.min(indice, lista.length - 1));
-      origem = gatilho || document.activeElement;
-      faixa.replaceChildren(...lista.map((item, k) => {
-        const b = el('button', 'lb-thumb');
-        b.type = 'button';
-        const m = el('img');
-        m.src = imgur(item.src, 'm');
-        m.alt = '';
-        m.loading = 'lazy';
-        b.appendChild(m);
-        b.addEventListener('click', () => ir(k));
-        return b;
-      }));
-      textos();
-      overflowAnterior = document.documentElement.style.overflow;
-      document.documentElement.style.overflow = 'hidden';
-      dialog.showModal();
-      fechar.focus({ preventScroll: true });
-      mostrarImagem();
-    }
-
-    dialog.addEventListener('close', () => {
-      document.documentElement.style.overflow = overflowAnterior;
-      dica.classList.remove('is-visible');
-      img.removeAttribute('src');
-      pedido++;
-      origem?.focus?.({ preventScroll: true });
-      origem = null;
-    });
-    fechar.addEventListener('click', () => dialog.close());
-    zoom.addEventListener('click', () => { ampliado = !ampliado; aplicarZoom(); });
-    ant.addEventListener('click', () => ir(i - 1));
-    prox.addEventListener('click', () => ir(i + 1));
-    erro.querySelector('button').addEventListener('click', mostrarImagem);
-    img.addEventListener('click', e => {
-      if (palco.dataset.arrastou) return;
-      ampliado = !ampliado;
-      aplicarZoom(e.clientX, e.clientY);
-    });
-    // Clique no fundo escuro fecha, como em qualquer visualizador.
-    palco.addEventListener('click', e => { if (e.target === palco && !ampliado && !palco.dataset.arrastou) dialog.close(); });
-    dialog.addEventListener('keydown', e => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1); }
-      else if (e.key === 'Home') { e.preventDefault(); ir(0); }
-      else if (e.key === 'End') { e.preventDefault(); ir(lista.length - 1); }
-      else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        ampliado = e.key === '-' ? false : (e.key === '+' || e.key === '=') ? true : !ampliado;
-        aplicarZoom();
-      } else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)
-        && document.activeElement !== palco && !e.target.closest('.lb-thumbs')) {
-        palco.focus({ preventScroll: true }); // a rolagem por teclado passa a atuar na imagem
-      }
-    });
-    // Deslizar troca de imagem quando não há rolagem horizontal em andamento.
-    deslizar(palco, dir => ir(i + dir), () => palco.scrollWidth <= palco.clientWidth + 2);
-    // Some ao rolar (web e touch) e volta quando a pessoa retorna ao topo da imagem.
-    palco.addEventListener('scroll', atualizarDica, { passive: true });
-    window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
-    window.addEventListener('resize', () => { if (dialog.open && ampliado) aplicarZoom(); }, { passive: true });
-
-    return { abrir, textos: () => { if (dialog.open) textos(); } };
-  })();
-
-  // Botão "Tela cheia" do cabeçalho: abre na imagem mais próxima do centro da tela.
-  document.getElementById('project-open-viewer')?.addEventListener('click', e => {
-    if (!imagens.length) return;
-    const centro = innerHeight / 2;
-    let melhor = 0, distancia = Infinity;
-    view.querySelectorAll('.zoomable, .gallery-stage').forEach(alvo => {
-      const r = alvo.getBoundingClientRect();
-      const d = centro < r.top ? r.top - centro : centro > r.bottom ? centro - r.bottom : 0;
-      if (d >= distancia) return;
-      distancia = d;
-      melhor = +(alvo.dataset.atual ?? alvo.dataset.indice ?? 0);
-    });
-    visualizador.abrir(melhor, e.currentTarget);
+    };
+    a.onclick = () => passo(-1);
+    b.onclick = () => passo(1);
+    minis.forEach((m, j) => { m.onclick = () => ate(j); });
+    let vez = 0;
+    fita.addEventListener('scroll', () => { vez ||= requestAnimationFrame(() => { vez = 0; estado(); }); }, { passive: true });
+    addEventListener('resize', estado, { passive: true });
+    fita.addEventListener('load', estado, true);
+    estado();
+    g.passo = passo;
+  });
+  // As setas do teclado passam a galeria que está à vista.
+  document.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || $('dialog[open]') || e.target.closest?.('input, select, textarea, .mp')) return;
+    const g = $$('.galeria').find(x => { const r = x.getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; });
+    if (g) { e.preventDefault(); g.passo(d); }
   });
 
-  // A página inicial e os endereços antigos compartilham um único roteador.
-  const trocarVista = switchView;
-  switchView = function (vista) {
-    if (vista !== 'portfolio') {
-      const route = '#/' + encodeURIComponent(vista);
-      if (location.hash === route) resolver();
-      else location.hash = route;
-      return;
-    }
-    view.classList.add('hidden');
-    atual = null;
-    imagens = [];
-    atualizarBotaoTopo();
-    trocarVista(vista);
-    if (location.hash.indexOf('#/') === 0) {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-  };
+  /* ---------- vídeos: só tocam perto da tela ---------- */
+  const cinema = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: perto }) => {
+    if (perto && !calmo.matches) v.play().catch(() => {}); else v.pause();
+  }), { rootMargin: '120px' });
+  $$('video[data-toca]').forEach(v => { if (calmo.matches) v.controls = true; else cinema.observe(v); });
 
-  const trocarIdioma = changeLang;
-  changeLang = function (lang) {
-    trocarIdioma(lang);
-    if (atual) { const y = scrollY; desenhar(); scrollTo(0, y); visualizador.textos(); }
-    else resolver();
-  };
+  /* ---------- imagens em tela cheia ---------- */
+  // Cada botão com data-amplia="grupo" abre a própria imagem (ou a de data-src) junto das outras do mesmo grupo.
+  const descricao = b => b.querySelector('img').alt;
+  const ico = d => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const seta = c => '<svg class="ico ' + c + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg>';
+  const MAIS = ico('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>'), MENOS = ico('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/>');
+  const tela = Object.assign(document.createElement('dialog'), { className: 'lb' });
+  tela.setAttribute('aria-labelledby', 'lb-title');
+  tela.innerHTML = '<div class="lb-top"><div class="lb-meta"><p id="lb-title" class="lb-title"></p><p class="lb-count" aria-live="polite"></p></div>'
+    + '<div class="lb-actions"><button type="button" class="lb-btn lb-zoom"></button><button type="button" class="lb-btn lb-close">' + ico('<path d="M18 6 6 18M6 6l12 12"/>') + '</button></div></div>'
+    + '<div class="lb-stage" tabindex="-1"><img class="lb-img" alt="" decoding="async"><div class="lb-loading" aria-hidden="true"></div><div class="lb-error" hidden><p role="alert"></p><button type="button" class="lb-retry"></button></div></div>'
+    + '<div class="lb-scroll-hint" aria-hidden="true"><span class="lb-scroll-hint-dot">' + seta('baixo') + '</span><span class="lb-scroll-hint-label"></span></div>'
+    + '<button type="button" class="lb-nav lb-prev">' + seta('') + '</button><button type="button" class="lb-nav lb-next">' + seta('dir') + '</button><div class="lb-thumbs" role="group"></div>';
+  corpo.append(tela);
+  const q = s => tela.querySelector(s);
+  const palco = q('.lb-stage'), img = q('.lb-img'), zoom = q('.lb-zoom'), fechar = q('.lb-close'), ant = q('.lb-prev'), prox = q('.lb-next'), faixa = q('.lb-thumbs'), erro = q('.lb-error'), dica = q('.lb-scroll-hint');
+  let grupo = [], i = 0, ampliado = false, origem = null, pedido = 0;
+  const alta = () => img.naturalWidth && img.naturalHeight / img.naturalWidth > 1.8;
+  const mostraDica = () => dica.classList.toggle('is-visible', !!alta() && palco.scrollHeight > palco.clientHeight + 4 && palco.scrollTop <= 2);
 
-  document.addEventListener('projetos:prontos', () => {
-    projetos = window.PROJETOS || [];
-    carregado = true;
-    falhou = false;
-    resolver();
+  // Ajustado: a imagem inteira cabe na tela. Ampliado: maior, com rolagem, a partir do ponto tocado.
+  function aplicarZoom(x, y) {
+    tela.classList.toggle('is-zoomed', ampliado);
+    if (!ampliado) { img.style.width = ''; palco.scrollTo(0, 0); }
+    else if (img.naturalWidth) {
+      const l = palco.clientWidth, r = img.getBoundingClientRect();
+      const fx = x == null || !r.width ? .5 : (x - r.left) / r.width, fy = y == null || !r.height ? 0 : (y - r.top) / r.height;
+      img.style.width = Math.round(alta() ? Math.min(l, Math.max(img.naturalWidth, l * .6)) : Math.max(l, Math.min(img.naturalWidth, l * 2))) + 'px';
+      palco.scrollLeft = Math.max(0, img.offsetWidth * fx - palco.clientWidth / 2);
+      palco.scrollTop = Math.max(0, img.offsetHeight * fy - palco.clientHeight / 2);
+    }
+    zoom.innerHTML = ampliado ? MENOS : MAIS;
+    zoom.title = ampliado ? T('Ajustar à tela (Z)', 'Fit to screen (Z)') : T('Ampliar (Z)', 'Zoom in (Z)');
+    zoom.setAttribute('aria-label', zoom.title);
+    zoom.setAttribute('aria-pressed', ampliado);
+    mostraDica();
+  }
+  function mostrar() {
+    const b = grupo[i], meu = ++pedido;
+    q('.lb-title').textContent = b.closest('figure')?.querySelector('figcaption')?.textContent.trim() || descricao(b);
+    q('.lb-count').textContent = grupo.length > 1 ? `${i + 1} / ${grupo.length}` : '';
+    erro.hidden = true;
+    img.hidden = false;
+    dica.classList.remove('is-visible');
+    tela.classList.add('is-loading');
+    img.alt = descricao(b);
+    img.onload = () => {
+      if (meu !== pedido) return;
+      tela.classList.remove('is-loading');
+      ampliado = !!alta(); // pranchas compridas já abrem na largura da tela, legíveis
+      aplicarZoom();
+    };
+    img.onerror = () => {
+      if (meu !== pedido) return;
+      tela.classList.remove('is-loading');
+      img.hidden = true;
+      erro.hidden = false;
+    };
+    img.removeAttribute('src');
+    img.style.width = '';
+    img.src = fonte(b);
+    if (img.complete && img.naturalWidth) img.onload();
+    [...faixa.children].forEach((m, k) => {
+      m.classList.toggle('is-active', k === i);
+      m.setAttribute('aria-current', k === i);
+      if (k === i) faixa.scrollTo({ left: m.offsetLeft - (faixa.clientWidth - m.offsetWidth) / 2, behavior: desliza() });
+    });
+    if (grupo.length > 1) [i + 1, i - 1].forEach(k => { new Image().src = fonte(grupo[(k + grupo.length) % grupo.length]); });
+  }
+  const fonte = b => b.dataset.src || b.querySelector('img').getAttribute('src');
+  const ir = k => { if (grupo.length > 1) { i = (k + grupo.length) % grupo.length; mostrar(); } };
+  function abrir(b) {
+    grupo = $$(`[data-amplia="${b.dataset.amplia}"]`);
+    i = grupo.indexOf(b);
+    origem = b;
+    ant.hidden = prox.hidden = faixa.hidden = grupo.length < 2;
+    faixa.replaceChildren(...grupo.map((g, k) => {
+      const m = Object.assign(document.createElement('button'), { type: 'button', className: 'lb-thumb', onclick: () => ir(k) });
+      m.setAttribute('aria-label', descricao(g));
+      m.append(Object.assign(new Image(), { src: g.dataset.mini || g.querySelector('img').getAttribute('src'), alt: '' }));
+      return m;
+    }));
+    fechar.title = T('Fechar (Esc)', 'Close (Esc)');
+    fechar.setAttribute('aria-label', fechar.title);
+    ant.setAttribute('aria-label', T('Imagem anterior', 'Previous image'));
+    prox.setAttribute('aria-label', T('Próxima imagem', 'Next image'));
+    faixa.setAttribute('aria-label', T('Todas as imagens', 'All images'));
+    erro.firstChild.textContent = T('Não foi possível carregar esta imagem.', 'This image could not be loaded.');
+    erro.lastChild.textContent = T('Tentar novamente', 'Try again');
+    q('.lb-scroll-hint-label').textContent = T('Arraste para visualizar', 'Drag to view');
+    raiz.style.overflow = 'hidden';
+    tela.showModal();
+    fechar.focus({ preventScroll: true });
+    mostrar();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-amplia]'); if (b) abrir(b); });
+  tela.addEventListener('close', () => {
+    raiz.style.overflow = '';
+    img.removeAttribute('src');
+    pedido++;
+    // Quem passou as imagens volta à última que viu, não à primeira que abriu.
+    (grupo[i] || origem)?.focus({ preventScroll: grupo[i] === origem });
   });
-  document.addEventListener('projetos:erro', () => {
-    projetos = [];
-    carregado = false;
-    falhou = true;
-    resolver();
+  fechar.onclick = () => tela.close();
+  zoom.onclick = () => { ampliado = !ampliado; aplicarZoom(); };
+  ant.onclick = () => ir(i - 1);
+  prox.onclick = () => ir(i + 1);
+  erro.lastChild.onclick = mostrar;
+  tela.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: grupo.length - 1 }[e.key];
+    if (k != null) { e.preventDefault(); ir(k); }
+    else if (/^[zZ+=-]$/.test(e.key)) { e.preventDefault(); ampliado = e.key === '-' ? false : /[+=]/.test(e.key) ? true : !ampliado; aplicarZoom(); }
+    else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key) && document.activeElement !== palco && !e.target.closest('.lb-thumbs')) palco.focus({ preventScroll: true });
   });
-  window.addEventListener('hashchange', resolver);
-  // O título é medido de novo quando a tela muda e quando a fonte termina de carregar.
-  const remedirTitulo = () => {
-    const h1 = view.querySelector('header h1');
-    if (h1) fitHeadingOneLine(h1, 48, 18);
-  };
-  let resizeTimerTitulo;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimerTitulo);
-    resizeTimerTitulo = setTimeout(remedirTitulo, 150);
+  // Dedo: arrastar para o lado ou tocar perto da borda passa as imagens; tocar no meio amplia.
+  let x0 = null, y0 = 0, dedo = null, arrastou = 0;
+  const cabe = () => palco.scrollWidth <= palco.clientWidth + 2;
+  palco.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    if (dedo !== null && e.pointerId !== dedo) { x0 = null; return; } // dois dedos: é zoom do navegador
+    x0 = e.clientX; y0 = e.clientY; dedo = e.pointerId;
+  }, { passive: true });
+  palco.addEventListener('pointerup', e => {
+    if (e.pointerId === dedo) dedo = null;
+    if (x0 === null || e.pointerType === 'mouse') return;
+    const dx = e.clientX - x0, dy = e.clientY - y0, onde = x0 / innerWidth;
+    x0 = null;
+    if (grupo.length < 2 || !cabe()) return;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { arrastou = performance.now(); ir(i + (dx < 0 ? 1 : -1)); }
+    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && (onde <= .25 || onde >= .75)) { arrastou = performance.now(); ir(i + (onde <= .25 ? -1 : 1)); }
+  }, { passive: true });
+  palco.addEventListener('pointercancel', () => { x0 = dedo = null; }, { passive: true });
+  palco.addEventListener('click', e => {
+    if (performance.now() - arrastou < 350) return;
+    if (e.target === img) { ampliado = !ampliado; aplicarZoom(e.clientX, e.clientY); }
+    else if (e.target === palco && !ampliado) tela.close();
   });
-  document.fonts?.addEventListener('loadingdone', remedirTitulo);
-  resolver();
+  palco.addEventListener('scroll', mostraDica, { passive: true });
+  addEventListener('resize', () => { if (tela.open && ampliado) aplicarZoom(); }, { passive: true });
+
+  idioma(ler('wyll-lang') === 'en' ? 'en' : 'pt');
+  onde();
 })();

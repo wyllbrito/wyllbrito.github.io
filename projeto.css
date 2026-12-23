@@ -1,6 +1,6 @@
-/* O que as páginas próprias dos projetos (elainemarcante/ e skambo/) têm em comum: cabeçalho, abertura e rodapé do portfólio. */
-:root{color-scheme:light;--papel:#efe9db;--folha:#e9e5dc;--barra:#f0ede3;--icone:#171717;--volta:#404040;--cinza:#525252;--nota:#5f6259;--acento:#306e2d;--fio:#d3cec1;--cartolina:#fbf7ee;--alto:80px;--margem:max(20px,4vw)}
-html.dark{color-scheme:dark;--sombra:#245420;--papel:#000;--folha:#100f0e;--barra:#060605;--icone:#f4f1ea;--volta:#d4d4d4;--cinza:#a3a3a3;--nota:#b1b4ab;--acento:#85bf7c;--fio:#33342f;--cartolina:#18160f}
+/* O que as páginas próprias dos projetos (uma pasta por projeto) têm em comum: cabeçalho, abertura e rodapé do portfólio. */
+:root{color-scheme:light;--papel:#efe9db;--folha:#e9e5dc;--barra:#f0ede3;--icone:#171717;--volta:#404040;--cinza:#525252;--nota:#5f6259;--fraco:#676a60;--acento:#306e2d;--fio:#d3cec1;--cartolina:#fbf7ee;--alto:80px;--margem:max(20px,4vw)}
+html.dark{color-scheme:dark;--sombra:#245420;--papel:#000;--folha:#100f0e;--barra:#060605;--icone:#f4f1ea;--volta:#d4d4d4;--cinza:#a3a3a3;--nota:#b1b4ab;--fraco:#8b8e85;--acento:#85bf7c;--fio:#33342f;--cartolina:#18160f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--papel);overflow-x:clip}
 h1,h2,p,dl,ul,dd{margin:0;padding:0}
@@ -27,7 +27,8 @@ h1,h2,p,dl,ul,dd{margin:0;padding:0}
 #rodape [data-medicao]{min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:4px;font:400 11px/1.6 Satoshi,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}#rodape [data-medicao]:hover{color:var(--acento)}
 :is(#abertura,#rodape){--quadro:rgb(65 72 60/.072);background:linear-gradient(var(--quadro) 1px,transparent 1px) 0 -1px/28px 28px,linear-gradient(90deg,var(--quadro) 1px,transparent 1px) -1px 0/28px 28px,var(--folha)}.dark :is(#abertura,#rodape){--quadro:rgb(224 239 228/.06)}
 #volta{display:inline-flex;min-height:44px;cursor:pointer;align-items:center;gap:10px;padding:0 20px 0 16px;font:700 12px/1 Satoshi,system-ui,sans-serif;letter-spacing:.08em;border:1.5px solid var(--fio);border-radius:12px;background:var(--cartolina);color:var(--acento);box-shadow:3px 3px 0 #2f6b2a;margin-bottom:28px;transition:translate .15s,box-shadow .15s}#volta:hover{translate:-1px -1px;box-shadow:4px 4px 0 #2f6b2a}#volta:active{translate:2px 2px;box-shadow:1px 1px 0 #2f6b2a}
-.credito{margin-top:10px;font-size:11px}
+/* Um crédito só por projeto: menor e mais apagado que o resto do rodapé */
+#rodape .credito{margin-top:6px;font-size:10.5px;color:var(--fraco)}
 
 /* Abertura: a mesma das outras páginas de projeto do portfólio */
 #abertura{padding:calc(var(--alto) + 128px) 24px 96px;color:#171717;font-family:Satoshi,system-ui,sans-serif}
@@ -46,5 +47,5 @@ h1,h2,p,dl,ul,dd{margin:0;padding:0}
  #site>div{padding:0 12px}.ajustes{gap:4px}#site .elos{display:none}
  #site-baixo{position:fixed;inset:auto 0 0;z-index:6;display:flex;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--papel);border-top:1px solid var(--fio);transition:translate .45s cubic-bezier(.4,0,.2,1),visibility .45s}#site-baixo a{flex:1;letter-spacing:.015em}.dentro #site-baixo{translate:0 101%;visibility:hidden}
  #rodape{padding-bottom:104px}}
-@media(min-width:1024px){.elos a,#rodape,.tags span,.credito,#rodape [data-medicao],#site :is(select,button){font-size:14px}}
+@media(min-width:1024px){.elos a,#rodape,.tags span,#rodape [data-medicao],#site :is(select,button){font-size:14px}#rodape .credito{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

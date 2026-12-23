@@ -1,13 +1,5 @@
 {
   "hero": {
-    "tag": {
-      "pt": "UX Designer - 2026",
-      "en": "UX Designer - 2026"
-    },
-    "descricao": {
-      "pt": "Estudante de design de produto com paixão por UX, solucionando problemas reais e transformando estruturas complexas em experiências intuitivas e, acima de tudo, humanas.",
-      "en": "Product design student passionate about UX, solving real-world problems and turning complex structures into intuitive and, above all, human experiences."
-    },
     "atualmente": {
       "pt": "iOS Developer, Apple Developer Academy 2027/28",
       "en": "iOS Developer, Apple Developer Academy 2027/28"
@@ -31,32 +23,24 @@
       "en": "humanity, clarity and empathy."
     },
     "paragrafo1": {
-      "pt": "Fazer design deve ser, intrinsecamente, um ato de cuidado e de responsabilidade. O bom design é aquele que transcende a estética e se torna ferramenta de clareza guiada pela empatia. Minha filosofia como profissional é usar dessa ferramenta para criar composições claras, funcionais, éticas e, acima de tudo, humanas.",
-      "en": "Designing must, intrinsically, be an act of care and of responsibility. Good design is the kind that transcends aesthetics and becomes a tool for clarity guided by empathy. My philosophy as a professional is to use that tool to create compositions that are clear, functional, ethical and, above all, human."
+      "pt": "Fazer design deve ser, intrinsecamente, um ato de cuidado e de responsabilidade. O bom design transcende a estética e se torna ferramenta de clareza.",
+      "en": "Designing must, intrinsically, be an act of care and of responsibility. Good design transcends aesthetics and becomes a tool for clarity."
     },
     "paragrafo2": {
       "pt": "Acredito que um design de valor tem tanto a se admirar quanto uma boa maçaneta: funciona silenciosamente, direto ao ponto, sem esforço ou fricção.",
       "en": "I believe valuable design has as much to admire as a good doorknob: it works silently, straight to the point, without effort or friction."
     },
     "paragrafo3": {
-      "pt": "Minha trajetória no design vai além da teoria acadêmica ou experiência profissional, pois acompanha meu desenvolvimento como ser humano. Anos de experiência trabalhando com atendimento ao público me ajudaram a criar um olhar treinado para identificar fricções operacionais ao meu redor, diretamente na linha de frente, observando as dificuldades junto ao usuário real, ideando soluções e fazendo anotações.",
-      "en": "My journey in design goes beyond academic theory or professional experience, because it follows my growth as a human being. Years of experience working in customer service helped me build a trained eye for spotting operational friction around me, right on the front line, observing real users' struggles, coming up with solutions and taking notes."
+      "pt": "Anos trabalhando com atendimento ao público treinaram meu olhar para identificar fricções na linha de frente, observando as dificuldades junto ao usuário real, ideando soluções e fazendo anotações.",
+      "en": "Years of working in customer service trained my eye to spot friction on the front line, observing real users' struggles, coming up with solutions and taking notes."
     },
     "paragrafo4": {
-      "pt": "Estou sempre com um papel e caneta ao alcance das mãos, nem que seja um guardanapo, anotando ideias e pontos de aprimoramento de tudo que me cerca, e além. Hoje também estudo programação para tirar essas ideias do guardanapo e cuidar da experiência inteira, da pesquisa à interação.",
-      "en": "I always keep pen and paper within reach, even if it's just a napkin, jotting down ideas and points to improve everything around me, and beyond. These days I'm also learning to code, to get those ideas off the napkin and care for the whole experience, from research to interaction."
+      "pt": "Estou sempre com papel e caneta ao alcance das mãos, nem que seja um guardanapo, anotando ideias. Hoje também estudo programação para tirar essas ideias do guardanapo e cuidar da experiência inteira, da pesquisa à interação.",
+      "en": "I always keep pen and paper within reach, even if it's just a napkin, jotting down ideas. These days I'm also learning to code, to get those ideas off the napkin and care for the whole experience, from research to interaction."
     },
     "paragrafo5": {
-      "pt": "O cenário profissional pode ter mudado, mas o contexto se mantém: otimizar processos e criar soluções que resolvam problemas humanos.",
-      "en": "The professional setting may have changed, but the context remains the same: optimizing processes and creating solutions that solve human problems."
-    },
-    "paragrafo6": {
-      "pt": "Design centrado em seres humanos.",
-      "en": "Design centered on human beings."
-    },
-    "paragrafo7": {
-      "pt": "Quando não estou no mundo das ideias, você provavelmente vai me encontrar andando de skate, fazendo crochê, tocando baixo ou guitarra, experimentando cafés por aí ou buscando diferentes formas de expressão artística para ampliar meu repertório como designer e ser humano.",
-      "en": "When I'm not in the world of ideas, you'll probably find me skateboarding, crocheting, playing bass or guitar, trying out coffee shops or looking for different forms of artistic expression to expand my repertoire as a designer and as a human."
+      "pt": "Quando não estou no mundo das ideias, você provavelmente vai me encontrar andando de skate, fazendo crochê, tocando baixo ou guitarra ou experimentando cafés por aí.",
+      "en": "When I'm not in the world of ideas, you'll probably find me skateboarding, crocheting, playing bass or guitar or trying out coffee shops."
     }
   },
   "ficha": {

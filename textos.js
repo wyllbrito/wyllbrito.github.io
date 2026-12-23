@@ -1,5 +1,6 @@
 // Aplica os textos gerais do site (apresentação, sobre mim, contato) a partir de textos.json.
-// Esses campos começam vazios no index.html: se textos.json falhar, eles ficam em branco.
+// O index.html já traz esses textos escritos (gerados por _build/estatico.js), para quem abre o site sem JavaScript.
+// Aqui eles são atualizados com o que estiver no textos.json e ganham a versão em inglês.
 (function () {
   const esc = s => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -25,24 +26,8 @@
   // leitura rápida sem pesar o texto todo. Um item é uma string (negrito,
   // o padrão) ou { trecho, estilo: 'italico' | 'negrito-italico' }.
   const negritoParagrafos = {
-    pt: [
-      ['ato de cuidado', 'transcende a estética e se torna ferramenta de clareza guiada pela empatia', 'humanas'],
-      [],
-      ['além da teoria acadêmica', 'ser humano', 'olhar treinado para identificar fricções'],
-      ['e além', 'experiência inteira'],
-      [{ trecho: 'otimizar processos e criar soluções que resolvam problemas humanos', estilo: 'italico' }],
-      [{ trecho: 'Design centrado em seres humanos.', estilo: 'negrito-italico' }],
-      ['humano']
-    ],
-    en: [
-      ['act of care', 'transcends aesthetics and becomes a tool for clarity guided by empathy', 'human'],
-      [],
-      ['beyond academic theory', 'human being', 'trained eye for spotting operational friction'],
-      ['and beyond', 'whole experience'],
-      [{ trecho: 'optimizing processes and creating solutions that solve human problems', estilo: 'italico' }],
-      [{ trecho: 'Design centered on human beings.', estilo: 'negrito-italico' }],
-      ['human']
-    ]
+    pt: [['ato de cuidado'], [], ['identificar fricções na linha de frente'], ['estudo programação']],
+    en: [['act of care'], [], ['spot friction on the front line'], ['learning to code']]
   };
   const envolver = (trecho, estilo) => {
     const texto = esc(trecho);
@@ -81,7 +66,6 @@
       const h = d.hero || {}, s = d.sobre || {}, f = d.ficha || {}, ct = d.contato || {};
       const fo = f.formacao || {};
 
-      por('hero-tag', g(h.tag));
       por('hero-status-desc', g(h.atualmente));
       por('hero-base-desc', g(h.base));
       por('hero-avail-desc', g(h.disponibilidade));
@@ -89,7 +73,7 @@
       if (g(s.titulo_inicio) || g(s.titulo_destaque)) {
         por('about-title', comDestaque(g(s.titulo_inicio), g(s.titulo_destaque)), true);
       }
-      for (let i = 1; i <= 7; i++) {
+      for (let i = 1; i <= 5; i++) {
         const texto = g(s['paragrafo' + i]);
         const trechos = (negritoParagrafos[l] || [])[i - 1];
         por('about-p' + i, destaqueFrases(texto, trechos), true);
@@ -129,6 +113,7 @@
     } catch (erro) {
       console.error('Não foi possível ler textos.json. Os textos fixos do HTML continuam na tela.', erro);
     }
+    document.dispatchEvent(new Event('textos:prontos'));
   }
 
   if (document.readyState === 'loading') {

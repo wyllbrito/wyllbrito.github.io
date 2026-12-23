@@ -1,8 +1,8 @@
 // Gera ../site.css. Rode de dentro desta pasta: npx tailwindcss@3 -c tailwind.config.js -i input.css -o ../site.css --minify
-// Necessário sempre que index.html, projetos.js ou paginas.js ganharem classes Tailwind novas.
+// Necessário sempre que index.html, projetos.js ou textos.js ganharem classes Tailwind novas.
 // A pasta _build não é publicada pelo GitHub Pages.
 module.exports = {
-  content: ['../index.html', '../projetos.js', '../paginas.js', '../textos.js'],
+  content: ['../index.html', '../projetos.js', '../textos.js'],
   darkMode: 'class',
   theme: {
     extend: {

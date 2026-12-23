@@ -3,7 +3,7 @@
 // como entrava no vídeo. Medidas (x, y, largura) na escala da arte original, com 1999 de largura.
 (function () {
   'use strict';
-  const PASTA = 'avanca/p/';
+  const PASTA = 'p/';
 
   const TEXTOS = {
     pt: {

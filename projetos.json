@@ -19,74 +19,9 @@
         "pt": "Como utilizei conhecimentos em arquitetura da informação para redesenhar o aplicativo de autoatendimento da cafeteria e reduzir pela metade um fluxo exaustivo de 12 telas, sob a perspectiva de quem atua na linha de frente do café.",
         "en": "How I applied information architecture to redesign a coffee shop self-service app, cutting an exhausting 12-screen flow in half, from the perspective of a front-line barista."
       },
-      "capa": "https://i.imgur.com/tkiP1oM.jpg",
-      "capa_qualidade": "alta",
-      "tipo": "pagina",
-      "slug": "cafeteria-to-go",
-      "info": {
-        "papel": {
-          "pt": "End-to-end UX Designer",
-          "en": "End-to-end UX Designer"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "Arquitetura da informação, pesquisa qualitativa/observacional, wireframes em papel, prototipação dinâmica e testes de usabilidade",
-          "en": "Information architecture, qualitative/observational research, paper wireframes, dynamic prototyping and usability testing"
-        }
-      },
-      "blocos": [
-        {
-          "bloco": "sequencia",
-          "fundo": "escuro",
-          "titulo": {
-            "pt": "Case completo",
-            "en": "Full case study"
-          },
-          "imagens": [
-            "public/images/cafeteria-01-capa.jpg",
-            "public/images/cafeteria-02-contexto.jpg",
-            "public/images/cafeteria-03-fluxo-atual.jpg",
-            "public/images/cafeteria-04-problema.jpg",
-            "public/images/cafeteria-05-problema-impacto.jpg",
-            "public/images/cafeteria-06-fluxo-proposto-sketch.jpg",
-            "public/images/cafeteria-07-fluxo-proposto-wireframes.jpg",
-            {
-              "video": "public/videos/cafeteria-08-demo.mp4",
-              "legenda": {
-                "titulo": {
-                  "pt": "Veja a fluidez em ação",
-                  "en": "See the flow in action"
-                },
-                "texto": {
-                  "pt": "Como o app se comporta ao pedir um True White, personalizando o tipo de leite e o nível de açúcar. Quer tentar com suas próprias personalizações?",
-                  "en": "How the app behaves when ordering a True White, customizing the milk type and sugar level. Want to try your own customization?"
-                }
-              },
-              "botoes": [
-                {
-                  "titulo": {
-                    "pt": "Teste aqui ↗",
-                    "en": "Try it here ↗"
-                  },
-                  "link": "https://thecoffeeapp.netlify.app"
-                },
-                {
-                  "titulo": {
-                    "pt": "Versão mobile ↗",
-                    "en": "Mobile version ↗"
-                  },
-                  "link": "https://thecoffeemobileapp.netlify.app"
-                }
-              ]
-            },
-            "public/images/cafeteria-09-impacto.jpg",
-            "public/images/cafeteria-10-conclusao.jpg"
-          ]
-        }
-      ]
+      "capa": "capas/cafeteria-to-go.webp",
+      "secao": "principal",
+      "endereco": "cafeteria-to-go/"
     },
     {
       "titulo": {
@@ -111,26 +46,9 @@
         "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de “Projeto Empreendedor”, na faculdade de Design.",
         "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the “Entrepreneurial Project” course in the Design program."
       },
-      "capa": "https://i.imgur.com/IjAAVc4.jpg",
-      "tipo": "pagina",
-      "pagina": "elaine",
-      "slug": "elainemarcante",
-      "endereco": "elainemarcante/",
-      "info": {
-        "papel": {
-          "pt": "Confecção do e-book junto à cliente e ideação da logomarca",
-          "en": "E-book production and logomark ideation"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "Identidade visual e e-book editorial",
-          "en": "Visual identity and editorial e-book"
-        }
-      },
-      "blocos": []
+      "capa": "capas/elainemarcante.webp",
+      "secao": "principal",
+      "endereco": "elainemarcante/"
     },
     {
       "titulo": {
@@ -151,26 +69,9 @@
         "pt": "Projeto acadêmico de Branding para a matéria homônima. Aplicação de conceitos e desenvolvimento da identidade.",
         "en": "Branding academic project for the homonymous course. Application of concepts and identity development."
       },
-      "capa": "images/SKAMBO BRANDBOOK@2x (1).jpg",
-      "tipo": "pagina",
-      "pagina": "SKAMBO",
-      "slug": "SKAMBO",
-      "endereco": "skambo/",
-      "info": {
-        "papel": {
-          "pt": "Idealizador e criador",
-          "en": "Ideation and creation"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "Branding",
-          "en": "Branding"
-        }
-      },
-      "blocos": []
+      "capa": "capas/skambo.jpg",
+      "secao": "principal",
+      "endereco": "skambo/"
     },
     {
       "titulo": {
@@ -191,30 +92,9 @@
         "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
         "en": "Project developed as an exercise during the Apple Developer Academy selection process, completed in just one day. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the “Double Diamond” design process."
       },
-      "capa": "public/images/wyllbrito_tarefa01@2x.jpg",
-      "tipo": "pagina",
-      "pagina": "onboarding",
-      "slug": "tudogostoso",
-      "info": {
-        "papel": {
-          "pt": "Designer de Experiência do Usuário",
-          "en": "UX Designer"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "UX, UI, Onboarding, Double Diamond",
-          "en": "UX, UI, Onboarding, Double Diamond"
-        }
-      },
-      "blocos": [
-        {
-          "bloco": "imagem",
-          "imagem": "public/images/wyllbrito_tarefa01@2x (1).jpg"
-        }
-      ]
+      "capa": "capas/tudogostoso.jpg",
+      "secao": "exploracoes",
+      "endereco": "tudogostoso/"
     },
     {
       "titulo": {
@@ -231,60 +111,9 @@
         "pt": "Projeto universitário de desenvolvimento de mobiliário com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.",
         "en": "University furniture design project based on a brief, research, ergonomic data and other design methodologies."
       },
-      "capa": "https://i.imgur.com/mbCL4Wy.jpg",
-      "tipo": "pagina",
-      "pagina": "solace",
-      "slug": "solace",
-      "info": {
-        "papel": {
-          "pt": "Construção do memorial descritivo e pesquisa",
-          "en": "Descriptive report development and research"
-        },
-        "ano": {
-          "pt": "2026",
-          "en": "2026"
-        },
-        "escopo": {
-          "pt": "Design de mobiliário e ergonomia",
-          "en": "Furniture design and ergonomics"
-        }
-      },
-      "blocos": [
-        {
-          "bloco": "imagem",
-          "titulo": {
-            "pt": "Memorial descritivo",
-            "en": "Descriptive report"
-          },
-          "imagem": "https://i.imgur.com/z2Vzd4A.jpg"
-        },
-        {
-          "bloco": "slides",
-          "titulo": {
-            "pt": "Imagens do mobiliário",
-            "en": "Furniture images"
-          },
-          "imagens": [
-            "https://i.imgur.com/LqoBsgV.jpg",
-            "https://i.imgur.com/iLTXTDp.jpg",
-            "https://i.imgur.com/E5wB6FH.jpg",
-            "https://i.imgur.com/CRiBmaW.jpg",
-            "https://i.imgur.com/FaCd3EL.jpg",
-            "https://i.imgur.com/zSXa04E.jpg",
-            "https://i.imgur.com/WltHSm7.jpg",
-            "https://i.imgur.com/LC3sAna.jpg",
-            "https://i.imgur.com/yfGQ6ir.jpg"
-          ]
-        },
-        {
-          "bloco": "imagem",
-          "titulo": {
-            "pt": "Relatório do projeto",
-            "en": "Project report"
-          },
-          "imagem": "https://i.imgur.com/bUrHstq.jpg"
-        }
-      ]
+      "capa": "capas/solace.webp",
+      "secao": "exploracoes",
+      "endereco": "solace/"
     },
     {
       "titulo": {
@@ -301,36 +130,14 @@
         "pt": "Meu primeiro projeto completo como designer, de 2022. Uma apresentação em tela contínua, feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
         "en": "My first complete project as a designer, from 2022. A presentation on one continuous canvas, made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
       },
-      "capa": "https://i.imgur.com/yavEprd.jpg",
-      "tipo": "pagina",
-      "pagina": "avanca",
       "bonus": {
         "pt": "Onde tudo começou",
         "en": "Where it all began"
       },
-      "slug": "avanca",
-      "info": {
-        "papel": {
-          "pt": "Aprendiz e criador",
-          "en": "Apprentice and creator"
-        },
-        "ano": {
-          "pt": "2022",
-          "en": "2022"
-        },
-        "escopo": {
-          "pt": "Apresentação pessoal em tela contínua",
-          "en": "Personal presentation on a continuous canvas"
-        }
-      },
-      "blocos": [
-        {
-          "bloco": "tela",
-          "pasta": "avanca/",
-          "youtube": "https://www.youtube.com/watch?v=4B6s227A8VI"
-        }
-      ],
-      "capa_ajuste": "preencher"
+      "capa": "capas/avanca.webp",
+      "capa_ajuste": "preencher",
+      "secao": "exploracoes",
+      "endereco": "avanca/"
     }
   ]
 }

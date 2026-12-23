@@ -1,4 +1,4 @@
-// Menu suspenso dos projetos, no cabeçalho do computador. Usado pelo portfólio, pela página da Elaine e pela da SKAMBO.
+// Menu suspenso dos projetos, no cabeçalho do computador. Usado pela página inicial e pelas páginas dos projetos.
 // O link "Projetos" continua levando à lista; passar o mouse (ou apertar a setinha) abre os atalhos.
 (() => {
   'use strict';
@@ -24,24 +24,21 @@
 .mp-lista img{width:72px;height:52px;border-radius:8px;object-fit:cover;background:var(--mp-toque)}
 .mp-lista b{display:block;font:600 17px/1.2 Petrona,Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
 .mp-lista small{display:block;margin-top:3px;font:500 12px/1.3 Satoshi,system-ui,sans-serif;letter-spacing:0;color:var(--mp-apoio)}
+:not(.mp-menor)+.mp-menor{margin-top:8px;padding-top:8px;border-top:1px solid var(--mp-fio)}
 .mp-lista a:hover b,.mp-lista [aria-current] b{color:var(--mp-verde)}
 .mp-lista [aria-current]{background:var(--mp-toque)}
 @media(prefers-reduced-motion:reduce){.mp-caixa,.mp-abre svg{transition:none}}`;
   document.head.append(estilo);
 
-  // Mesmo endereço que os cards da página inicial usam.
-  const endereco = p => /^(pagina|interno)$/.test(p.tipo)
-    ? RAIZ + (/^[\w-]+\/$/.test(p.endereco || '') ? p.endereco : '#/' + encodeURIComponent(p.slug || p.pagina))
-    : p.link;
-  // Miniatura: o Imgur entrega uma versão de 320 px com a letra "m" no fim do código.
-  const capa = u => new URL(String(u || '').replace(/^(https:\/\/i\.imgur\.com\/[A-Za-z0-9]{7})(\.\w+)$/, '$1m$2'), RAIZ).href;
+  // Mesmo endereço que os cards da página inicial usam: uma pasta do site ou um link externo.
+  const pasta = p => /^[\w-]+\/$/.test(p.endereco || '');
+  const endereco = p => pasta(p) ? RAIZ + p.endereco : p.link;
+  // As capas de capas/ têm miniatura própria.
+  const capa = u => new URL(String(u || '').replace(/^(capas\/[\w-]+)\.\w+$/, '$1-mini.webp'), RAIZ).href;
   const buscar = () => pedido ||= fetch(RAIZ + 'projetos.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(j => { projetos = (Array.isArray(j) ? j : j.projetos).filter(p => p && t(p.titulo)); })
     .catch(() => { pedido = null; });
-  const aqui = p => {
-    const a = new URL(endereco(p), RAIZ);
-    return a.hash ? a.pathname === location.pathname && a.hash === location.hash : a.pathname === location.pathname;
-  };
+  const aqui = p => new URL(endereco(p), RAIZ).pathname === location.pathname;
 
   function montar(link) {
     const grupo = document.createElement('span');
@@ -68,9 +65,11 @@
       const li = document.createElement('li'), a = document.createElement('a'), img = document.createElement('img'), txt = document.createElement('span');
       const nome = document.createElement('b'), tipo = document.createElement('small');
       a.href = endereco(p);
-      if (!/^(pagina|interno)$/.test(p.tipo)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      if (!pasta(p)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       if (aqui(p)) a.setAttribute('aria-current', 'page');
+      li.className = p.secao === 'exploracoes' ? 'mp-menor' : '';
       img.alt = '';
+      img.onerror = () => { img.onerror = null; img.src = new URL(p.capa, RAIZ).href; };
       img.src = capa(p.capa);
       nome.textContent = t(p.titulo);
       tipo.textContent = t([].concat(p.tag || [])[0]);

@@ -23,6 +23,16 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
 
+    <!-- Endereços antigos dos projetos (#/nome) levam à página própria de cada um. -->
+    <script>
+        const PASTAS = { 'cafeteria-to-go': 'cafeteria-to-go/', tudogostoso: 'tudogostoso/', onboarding: 'tudogostoso/', solace: 'solace/', avanca: 'avanca/', elaine: 'elainemarcante/', elainemarcante: 'elainemarcante/', skambo: 'skambo/' };
+        const irParaPasta = () => {
+            const pasta = PASTAS[location.hash.replace(/^#\/?/, '').toLowerCase()];
+            if (pasta) location.replace(pasta);
+        };
+        irParaPasta();
+        addEventListener('hashchange', irParaPasta);
+    </script>
     <!-- Análise de visitas (Google Analytics e Microsoft Clarity). -->
     <script src="medicao.js?v=20261222-8"></script>
     <!-- Quem volta pela seta de uma página própria reaparece onde estava, sem ver o topo piscar antes. -->
@@ -39,8 +49,17 @@
             const dark = saved === 'dark';
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            // O HTML vem em português: quem escolheu inglês só vê a página depois da troca.
+            try {
+                if (localStorage.getItem('wyll-lang') === 'en') {
+                    document.documentElement.lang = 'en';
+                    document.documentElement.classList.add('trocando');
+                    setTimeout(() => document.documentElement.classList.remove('trocando'), 2500);
+                }
+            } catch {}
         })();
     </script>
+    <noscript><style>.reveal { opacity: 1; }</style></noscript>
     <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,9 +161,6 @@
 
         /* O cargo fica sempre em uma linha só: a coluna dos cartões tem a largura dele. */
         :is([data-i18n="hero-status-desc"], [data-i18n="hero-avail-desc"]) { white-space: nowrap; }
-        /* Em telas estreitas, o cartão da disponibilidade toma a largura do próprio texto. */
-        @media (max-width: 389px) { #cartao-disponibilidade { flex: 0 0 auto; } }
-        @media (max-width: 349px) { #cartao-disponibilidade [data-i18n="hero-avail-desc"] { font-size: 9.5px; } }
 
         /* Seta única do portfólio (a mesma da página da Elaine): voltar, topo,
            galerias e links externos. No mouse, ela anda para onde aponta. */
@@ -157,12 +173,11 @@
         @media (hover: hover) and (prefers-reduced-motion: no-preference) {
             :is(a, button):hover > .seta-esq { translate: -3px 0; }
             :is(a, button):hover > .seta-dir { translate: 3px 0; }
-            :is(a, button):hover > .seta-cima { translate: 0 -3px; }
             :is(a, button):hover > .seta-fora { translate: 2px -2px; }
         }
         /* Menu no meio exato da barra, igual na página inicial e nos projetos. */
         @media (min-width: 1024px) {
-            #main-nav-links, #project-nav-links { position: absolute; left: 50%; translate: -50% 0; }
+            #main-nav-links { position: absolute; left: 50%; translate: -50% 0; }
         }
 
         .theme-icon-glyph {
@@ -434,7 +449,7 @@
             body.pt-20 { padding-top: var(--mobile-top); padding-bottom: var(--mobile-bottom); }
             html { scroll-padding-bottom: calc(var(--mobile-bottom) + 16px); }
             section[id] { scroll-margin-top: calc(var(--mobile-top) + 16px); }
-            #main-header nav, #project-header nav {
+            #main-header nav {
                 top: 0; bottom: auto;
                 padding-top: env(safe-area-inset-top, 0px);
                 padding-bottom: 0;
@@ -442,15 +457,14 @@
                 background-color: var(--paper);
                 box-shadow: 0 4px 18px rgb(0 0 0 / .04);
             }
-            .dark #main-header nav, .dark #project-header nav { border-bottom-color: #41443e; }
-            #main-header nav > div, #project-header nav > div {
+            .dark #main-header nav { border-bottom-color: #41443e; }
+            #main-header nav > div {
                 display: flex; justify-content: space-between; height: 64px;
                 padding-left: max(12px, env(safe-area-inset-left));
                 padding-right: max(12px, env(safe-area-inset-right));
             }
-            #main-nav-links, #project-nav-links { display: none; }
-            #main-header nav > div > div:last-child,
-            #project-header nav > div > div:last-child { gap: 4px; }
+            #main-nav-links { display: none; }
+            #main-header nav > div > div:last-child { gap: 4px; }
             #mobile-nav {
                 position: fixed; inset: auto 0 0; z-index: 40;
                 display: flex; align-items: center; justify-content: space-between; gap: 4px;
@@ -463,7 +477,6 @@
             .dark #mobile-nav { border-top-color: #41443e; }
             #mobile-nav a { flex: 1; min-height: 44px; padding: 8px 4px; letter-spacing: .015em; display: flex; align-items: center; justify-content: center; }
             button, select { min-height: 44px; }
-            #hero { min-height: calc(100svh - var(--mobile-top) - var(--mobile-bottom)); }
         }
     
         /* Shared motion: short feedback, restrained travel, no layout shift. */
@@ -485,13 +498,13 @@
             border: 1px solid currentColor; border-radius: .6rem; background: transparent; }
         @media (prefers-reduced-motion: no-preference) {
             @media (hover: hover) and (pointer: fine) {
-                :is(#download-cv, .hero-title-container ~ div button, :is(#project-list, #view-dinamica) .project-cta):hover {
+                :is(#download-cv, .hero-title-container ~ div button, #project-list .project-cta):hover {
                     transform: translateY(-2px);
                 }
             }
             :is(button, #download-cv, #project-list a):active { transform: translateY(1px); }
         }
-        :is(#project-list, #view-dinamica) .project-cta {
+        #project-list .project-cta {
             color: var(--accent-text);
             background: transparent;
             border: 0;
@@ -535,15 +548,16 @@
             #project-list .chamada-bonus { font-size: 1.5rem; line-height: 1.25; }
             #project-list > article > .grid > div > * + * { margin-top: .25rem; }
             #project-list h3 { line-height: 1.15; }
+            #project-list .project-title { min-height: 0; }
             #project-list p { font-size: .9375rem; line-height: 1.45; text-wrap: pretty; }
             #project-list .project-cta { justify-content: flex-start; padding-block: 0; margin-bottom: -.5rem; }
         }
-        :is(#project-list, #view-dinamica) .project-cta:focus-visible {
+        #project-list .project-cta:focus-visible {
             color: var(--accent-text); background: transparent;
             text-decoration-thickness: 2px;
         }
         @media (hover: hover) {
-            :is(#project-list, #view-dinamica) .project-cta:hover {
+            #project-list .project-cta:hover {
                 color: var(--accent-text); background: transparent;
                 text-decoration-thickness: 2px;
             }
@@ -559,137 +573,11 @@
             .reveal { opacity: 1 !important; }
         }
 
-        /* One restrained entrance per block, shared with CMS-created cards. */
-        main { overflow-x: clip; container-type: inline-size; }
-        /* Imagens dos projetos: no celular vão de borda a borda; no computador ganham 30% da margem lateral. */
-        #view-dinamica .bleed {
-            width: 100vw; max-width: none; margin-inline: calc(50% - 50vw);
-            border-radius: 0; border-inline: 0; box-shadow: none;
-        }
-        @supports (width: 100cqw) {
-            #view-dinamica .bleed { width: 100cqw; margin-inline: calc(50% - 50cqw); }
-        }
-        @media (min-width: 768px) {
-            #view-dinamica .bleed { width: calc(70vw + 30%); margin-inline: calc(35% - 35vw); }
-            @supports (width: 100cqw) {
-                #view-dinamica .bleed { width: calc(70cqw + 30%); margin-inline: calc(35% - 35cqw); }
-            }
-        }
-        #view-dinamica .zoomable { cursor: zoom-in; }
-        #view-dinamica .zoomable:focus-visible { outline-offset: -4px; }
-        #view-dinamica .zoomable img { transition: opacity .3s ease; }
-        @media (hover: hover) { #view-dinamica .zoomable:hover img { opacity: .94; } }
-
-        .lb-thumb {
-            flex: 0 0 auto; width: 88px; height: 62px; min-width: 0 !important; min-height: 0 !important;
-            padding: 0; overflow: hidden; border-radius: 10px; scroll-snap-align: center;
-            border: 2px solid transparent; opacity: .55; background: rgb(0 0 0 / .06);
-            transition: opacity .2s ease, border-color .2s ease;
-        }
-        .lb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .lb-thumb:hover { opacity: .9; }
-        .lb-thumb.is-active { opacity: 1; border-color: #49A046; }
-        @media (min-width: 768px) { .lb-thumb { width: 104px; height: 72px; } }
-
-        /* Visualizador em tela cheia */
-        #project-open-viewer { min-width: 44px; min-height: 44px; }
-        #project-open-viewer[hidden] { display: none; }
-        .lb {
-            position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
-            margin: 0; padding: 0; border: 0; overflow: hidden;
-            background: #0d0f0c; color: #f0ede5;
-        }
-        .lb[open] {
-            display: grid;
-            grid-template-columns: 1fr;
-            grid-template-rows: auto minmax(0, 1fr) auto;
-        }
-        .lb::backdrop { background: #0d0f0c; }
-        .lb [hidden] { display: none !important; }
-        .lb-top {
-            display: flex; align-items: center; justify-content: space-between; gap: 16px;
-            padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
-            background: linear-gradient(#0d0f0c, rgb(13 15 12 / .85));
-        }
-        .lb-meta { min-width: 0; }
-        .lb-title { margin: 0; font-family: 'Petrona', serif; font-size: 18px; line-height: 1.3;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lb-count { margin: 2px 0 0; font-size: 12px; color: #a9ada2; font-variant-numeric: tabular-nums; }
-        .lb-actions { display: flex; gap: 6px; flex: 0 0 auto; }
-        .lb-btn, .lb-nav {
-            display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-            border-radius: 12px; border: 1px solid rgb(255 255 255 / .14);
-            background: rgb(255 255 255 / .06); color: inherit;
-        }
-        .lb-btn:hover, .lb-nav:hover { background: rgb(255 255 255 / .14); color: #9fd39a; }
-        .lb :is(button):focus-visible { outline: 2px solid #9fd39a; outline-offset: 2px; }
-        .lb-stage {
-            position: relative; overflow: auto; overscroll-behavior: contain;
-            display: flex; align-items: center; justify-content: center;
-            padding: 8px 72px; touch-action: pan-x pan-y pinch-zoom;
-        }
-        .lb-stage:focus-visible { outline: none; }
-        .lb-img {
-            display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
-            object-fit: contain; cursor: zoom-in; user-select: none; -webkit-user-drag: none;
-            transition: opacity .2s ease;
-        }
-        .lb.is-zoomed .lb-stage { display: block; padding: 0; }
-        .lb.is-zoomed .lb-img { max-width: none; max-height: none; margin: 0 auto; cursor: zoom-out; }
-        .lb.is-loading .lb-img { opacity: .35; }
-        .lb-loading {
-            position: absolute; left: calc(50% - 16px); top: calc(50% - 16px); width: 32px; height: 32px;
-            border-radius: 50%; border: 3px solid rgb(255 255 255 / .2); border-top-color: #9fd39a;
-            animation: lb-spin .8s linear infinite; display: none; pointer-events: none;
-        }
-        .lb.is-loading .lb-loading { display: block; }
-        @keyframes lb-spin { to { transform: rotate(360deg); } }
-        /* Aviso de "isto é uma imagem comprida, arraste" — só aparece em imagens scrolláveis e no topo. */
-        .lb-scroll-hint {
-            grid-row: 2; grid-column: 1; place-self: start center; margin-top: 18px;
-            z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 8px;
-            opacity: 0; transform: translateY(-8px); pointer-events: none;
-            transition: opacity .45s cubic-bezier(.4,0,.2,1), transform .45s cubic-bezier(.4,0,.2,1);
-        }
-        .lb-scroll-hint.is-visible { opacity: 1; transform: translateY(0); }
-        .lb-scroll-hint-dot {
-            display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px;
-            background: #49A046; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .35);
-        }
-        .lb-scroll-hint-dot svg { stroke-width: 3; }
-        .lb-scroll-hint-label {
-            font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-            color: #fff; background: rgb(13 15 12 / .85); padding: 5px 10px; border-radius: 999px; white-space: nowrap;
-        }
-        .lb-error { text-align: center; padding: 24px; }
-        .lb-retry { margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 10px;
-            border: 1px solid rgb(255 255 255 / .3); background: transparent; color: inherit; }
-        .lb-nav {
-            position: absolute; top: calc(50% - 26px); z-index: 2; width: 52px; height: 52px; border-radius: 999px;
-            background: rgb(13 15 12 / .7);
-        }
-        .lb-prev { left: max(12px, env(safe-area-inset-left)); }
-        .lb-next { right: max(12px, env(safe-area-inset-right)); }
-        .lb-thumbs {
-            display: flex; gap: 8px; overflow-x: auto; justify-content: safe center;
-            padding: 10px max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
-            background: linear-gradient(rgb(13 15 12 / .85), #0d0f0c); scrollbar-width: thin;
-        }
-        .lb-thumb { width: 64px; height: 46px; background: rgb(255 255 255 / .06); }
-        @media (max-width: 767px) {
-            .lb-stage { padding: 0; }
-            .lb-nav { top: auto; bottom: 76px; width: 46px; height: 46px; }
-            .lb.is-zoomed .lb-nav { opacity: .7; }
-        }
-        /* Em telas de toque, tocar na metade esquerda/direita da imagem já navega: as setas saem do caminho. */
-        @media (pointer: coarse) {
-            .lb-nav { display: none; }
-        }
-        @media (max-height: 520px) { .lb-thumbs { display: none; } }
+        main { overflow-x: clip; }
 
         .footer-analytics-note { text-underline-offset: 3px; text-decoration: underline; }
         footer .footer-analytics-note:hover { color: var(--accent-text) !important; }
-        .voltando main { visibility: hidden; }
+        .voltando main, .trocando :is(main, #main-nav-links, #mobile-nav) { visibility: hidden; }
 
         /* Sistema único de "papel": todo elemento elevado — botão, tag, card de
            info, moldura de projeto — usa a mesma lógica do logo "WB" no canto
@@ -720,11 +608,8 @@
             box-shadow: 3px 3px 0 var(--paper-shadow);
         }
 
-        /* Largura fixa: o botão não muda de tamanho entre "Copiar" e "Copiado". */
-        #contact-copy { min-width: 7.75rem; }
         #contact-copy > span { transition: opacity .2s; }
         #contact-copy.copiado > span { opacity: .55; }
-        @media (pointer: coarse) { #contact-copy { display: none; } }
         /* Só para leitores de tela. */
         .visually-hidden {
             position: absolute !important;
@@ -838,72 +723,10 @@
         @media (max-width: 767px) { .tags-row { gap: 6px; } .tags-row .tag-pill { padding-inline: 10px; font-size: 11px; } }
         @media (max-width: 374px) { .tags-row { gap: 4px; } .tags-row .tag-pill { padding-inline: 8px; } }
 
-        /* Galeria em slides laterais: usada só onde as fotos são bem largas
-           (ex.: SKAMBAL) — faz mais sentido passar o dedo pro lado, como num
-           filme, do que empilhar verticalmente como nos outros projetos. */
-        .slides-rail { position: relative; }
-        .slides-track {
-            display: flex;
-            gap: 1rem;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            align-items: flex-start;
-        }
-        .slides-track::-webkit-scrollbar { display: none; }
-        .slides-track > * { flex: 0 0 auto; scroll-snap-align: center; }
-        /* Mobile: um slide por vez, do tamanho da tela — a própria foto manda
-           a altura (como um carrossel comum), em vez de forçar uma altura fixa
-           que deixava a imagem larga demais e cortada na tela estreita. */
-        .slides-track > * { width: 86vw; }
-        .slides-track img, .slides-track video {
-            width: 100%; height: auto; max-width: none; display: block;
-        }
-        /* Desktop: aí sim vira um filme horizontal — altura fixa, a imagem
-           manda a largura, e dá pra ver mais de um quadro por vez. */
-        @media (min-width: 768px) {
-            .slides-track { height: 58vh; }
-            .slides-track > * { width: auto; height: 100%; }
-            .slides-track img, .slides-track video {
-                width: auto; height: 100%; object-fit: contain;
-            }
-        }
-        .slides-nav {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            width: 2.75rem; height: 2.75rem; border-radius: 9999px;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--ink); z-index: 10;
-        }
-        .slides-nav-prev { left: -.25rem; }
-        .slides-nav-next { right: -.25rem; }
-        @media (max-width: 767px) { .slides-nav { display: none; } }
-
-        /* Prévia das miniaturas logo abaixo da trilha: mesma ideia das
-           miniaturas do visualizador em tela cheia, só que já visível na
-           própria página, sem precisar abrir nada. */
-        .slides-preview {
-            display: flex; gap: 8px; margin-top: .75rem;
-            overflow-x: auto; scrollbar-width: none;
-            padding: 0 4px 4px 0; margin-right: -4px;
-        }
-        .slides-preview::-webkit-scrollbar { display: none; }
-        .slides-preview-thumb {
-            flex: 0 0 auto; width: 72px; height: 50px; padding: 0; overflow: hidden;
-            border-radius: 8px; border: 2px solid transparent; opacity: .55;
-            transition: opacity .2s ease, border-color .2s ease;
-        }
-        .slides-preview-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .slides-preview-thumb:hover { opacity: .85; }
-        .slides-preview-thumb.is-active { opacity: 1; border-color: #49A046; }
-        @media (min-width: 768px) { .slides-preview-thumb { width: 96px; height: 64px; } }
-        .nota-rodape { max-width: 48em; font-size: .8125rem; line-height: 1.5; color: #78716c; text-wrap: balance; }
-        .dark .nota-rodape { color: #a8a29e; }
-        #project-feedback[hidden],
-        #project-feedback:has(+ #project-list[aria-busy="true"]) { display: none !important; }
+        #project-feedback[hidden] { display: none; }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261223-5">
+    <link rel="stylesheet" href="site.css?v=20261223-6">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -917,7 +740,7 @@
 
                 <button
                     type="button"
-                    onclick="switchView('portfolio')"
+                    onclick="irAoInicio()"
                     aria-label="Voltar ao início do portfólio de Wyll Brito"
                     data-i18n-aria="home-label"
                     class="wordmark-abbreviation text-2xl tracking-tight px-2 py-2"
@@ -991,106 +814,6 @@
         </nav>
     </header>
 
-    <!-- Navegação das páginas internas -->
-    <header id="project-header" class="hidden">
-        <nav class="fixed top-0 left-0 right-0 z-40 border-b border-neutral-200/80 dark:border-neutral-800/60 bg-offwhite dark:bg-pureblack">
-            <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between h-20">
-
-                <!-- A seta volta para onde a pessoa estava; o WB vai para o início. -->
-                <div class="flex items-center -ml-3">
-                    <button
-                        type="button"
-                        onclick="voltarAoLugar()"
-                        aria-label="Voltar para onde você estava"
-                        data-i18n-aria="back-label"
-                        class="flex items-center justify-center w-11 h-11 rounded-xl text-neutral-700 dark:text-neutral-300 hover:text-accent dark:hover:text-accent transition-all nav-glow"
-                    >
-                        <svg aria-hidden="true" class="seta seta-esq" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></svg>
-                    </button>
-                    <button
-                        type="button"
-                        onclick="switchView('portfolio')"
-                        aria-label="Voltar ao início do portfólio de Wyll Brito"
-                        data-i18n-aria="home-label"
-                        class="wordmark-abbreviation text-2xl tracking-tight px-2 py-2"
-                    >
-                        WB
-                    </button>
-                </div>
-
-                <div id="project-nav-links" class="hidden md:flex items-center gap-10">
-                    <a
-                        href="#work"
-                        data-i18n="nav-work"
-                        data-menu-projetos
-                        onclick="scrollToSection('work', event)"
-                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
-                    >
-                        Projetos
-                    </a>
-
-                    <a
-                        href="#about"
-                        data-i18n="nav-about"
-                        onclick="scrollToSection('about', event)"
-                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
-                    >
-                        Sobre mim
-                    </a>
-
-                    <a
-                        href="#contact"
-                        data-i18n="nav-contact"
-                        onclick="scrollToSection('contact', event)"
-                        class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
-                    >
-                        Contato
-                    </a>
-                </div>
-
-                <div class="flex items-center gap-4">
-                    <button id="project-open-viewer" type="button" hidden
-                        class="flex items-center justify-center gap-2 px-2 py-2 rounded-xl hover:text-accent transition-colors nav-glow"
-                        aria-label="Abrir imagens em tela cheia" data-i18n-aria="viewer-open">
-                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        <span class="hidden lg:inline text-xs font-semibold" data-i18n="viewer-label">Tela cheia</span>
-                    </button>
-                    <div class="relative group">
-                        <select
-                            aria-label="Selecionar idioma"
-                            data-i18n-aria="language-label"
-                            onchange="changeLang(this.value)"
-                            class="custom-dropdown bg-transparent px-5 py-3 rounded-xl font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 hover:text-accent dark:hover:text-accent transition-all cursor-pointer pr-8 nav-glow"
-                        >
-                            <option value="pt" class="bg-offwhite dark:bg-pureblack text-neutral-900 dark:text-white">PT</option>
-                            <option value="en" class="bg-offwhite dark:bg-pureblack text-neutral-900 dark:text-white">EN</option>
-                        </select>
-
-                        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-2 flex items-center px-1 text-neutral-400 group-hover:text-accent transition-colors">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <button
-                        type="button"
-                        aria-label="Alternar tema"
-                        data-i18n-aria="theme-label"
-                        onclick="toggleTheme()"
-                        class="w-12 h-12 flex items-center justify-center rounded-xl hover:text-accent transition-colors duration-300 bg-transparent nav-glow"
-                    >
-                        <svg id="theme-icon-proj" class="theme-icon-glyph" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <!-- Independente dos cabeçalhos: disponível também nas páginas dos projetos. -->
     <nav id="mobile-nav" aria-label="Navegação principal" data-i18n-aria="mobile-nav-label">
         <a href="#work" onclick="scrollToSection('work', event)" data-i18n="nav-work" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Projetos</a>
         <a href="#about" onclick="scrollToSection('about', event)" data-i18n="nav-about" class="font-sans text-xs font-semibold text-neutral-600 dark:text-neutral-400">Sobre mim</a>
@@ -1098,11 +821,8 @@
     </nav>
 
     <main>
-        <!-- Portfólio -->
-        <div id="view-portfolio">
-
             <!-- Apresentação -->
-            <section id="hero" class="min-h-[calc(100vh-5rem)] flex flex-col justify-between border-b border-neutral-200/80 dark:border-neutral-800/60">
+            <section id="hero">
 
                 <!-- Letreiro superior -->
                 <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
@@ -1129,21 +849,19 @@
                     </div>
                 </div>
 
-                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-10 md:gap-16 lg:gap-12 my-auto py-10 md:py-24 items-center">
+                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-7 md:gap-10 lg:gap-12 pt-6 pb-8 md:py-10 items-center">
                     <div class="min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
-
-                        <div data-i18n="hero-tag" class="font-sans text-xs tracking-widest text-accent mb-6 font-bold"></div>
 
                         <h1
                             id="hero-title-container"
                             aria-label="Wyll Brito"
-                            class="hero-title-container reveal text-[5.5rem] md:text-[8rem] font-bold mb-8 md:mb-16 font-display plantasia-shadow leading-[1.1] tracking-tight"
+                            class="hero-title-container reveal text-[5.5rem] md:text-[8rem] font-bold mb-7 md:mb-11 font-display plantasia-shadow leading-none tracking-tight"
                         >
                             <span id="word-wyll">wyll</span>
                             <span id="word-brito">brito.</span>
                         </h1>
 
-                        <div class="flex flex-wrap items-center gap-5 mt-8 md:mt-12">
+                        <div class="flex flex-wrap items-center gap-4 md:gap-5">
                             <button
                                 type="button"
                                 data-i18n="hero-btn-work"
@@ -1164,28 +882,27 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-row lg:flex-col flex-wrap lg:flex-nowrap justify-center md:mt-10 lg:mt-0 gap-2 md:gap-5">
-                        <div class="paper-plate flex-1 basis-full lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
-                            <div data-i18n="hero-status-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
+                    <!-- No celular ficam só dois cartões, um embaixo do outro. -->
+                    <div class="flex flex-col md:flex-row lg:flex-col md:flex-wrap lg:flex-nowrap gap-2.5 md:gap-4">
+                        <div class="paper-plate md:flex-1 md:basis-full lg:basis-auto min-w-0 rounded-xl md:rounded-2xl px-4 py-3 md:px-5 md:py-4">
+                            <div data-i18n="hero-status-title" class="font-sans text-[11px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1">
                                 Atualmente
                             </div>
-                            <div data-i18n="hero-status-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
+                            <div data-i18n="hero-status-desc" class="font-semibold text-sm leading-snug"><!--texto-->iOS Developer, Apple Developer Academy 2027/28<!--/texto--></div>
                         </div>
 
-                        <div class="paper-plate flex-1 basis-[30%] lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
-                            <div data-i18n="hero-base-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
+                        <div class="paper-plate hidden md:block md:flex-1 min-w-0 rounded-xl md:rounded-2xl px-4 py-3 md:px-5 md:py-4">
+                            <div data-i18n="hero-base-title" class="font-sans text-[11px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1">
                                 Base
                             </div>
-                            <div data-i18n="hero-base-desc" class="font-semibold text-[11px] md:text-sm leading-snug"></div>
+                            <div data-i18n="hero-base-desc" class="font-semibold text-sm leading-snug"><!--texto-->Curitiba, PR - Brasil<!--/texto--></div>
                         </div>
 
-                        <div id="cartao-disponibilidade" class="paper-plate flex-1 basis-[30%] lg:basis-auto min-w-0 rounded-lg md:rounded-2xl px-3 py-2.5 md:p-5">
-                            <div data-i18n="hero-avail-title" class="font-sans text-[10px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1 md:mb-2">
+                        <div class="paper-plate md:flex-1 min-w-0 rounded-xl md:rounded-2xl px-4 py-3 md:px-5 md:py-4">
+                            <div data-i18n="hero-avail-title" class="font-sans text-[11px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1">
                                 Disponibilidade
                             </div>
-                            <div class="flex items-center gap-1.5 md:gap-2.5 mt-1 md:mt-2">
-                                <span data-i18n="hero-avail-desc" class="text-[11px] md:text-sm font-semibold text-accent leading-snug"></span>
-                            </div>
+                            <div data-i18n="hero-avail-desc" class="font-semibold text-sm text-accent leading-snug"><!--texto-->Disponível para projetos<!--/texto--></div>
                         </div>
                     </div>
                 </div>
@@ -1217,23 +934,75 @@
             </section>
 
             <!-- Projetos -->
-            <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32 projetos-juntos">
+            <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 projetos-juntos">
                 <div class="titulo-projetos border-b border-neutral-200/80 dark:border-neutral-800/80">
                     <h2 data-i18n="work-title" class="grain-title-ink titulo-secao font-normal font-display text-balance">
                         Meus projetos
                     </h2>
                 </div>
 
-                <!-- Conteúdo exclusivo de projetos.js, a partir de projetos.json.
-                     Não inserir cards fixos aqui: inclusões, exclusões e ordem vêm do CMS. -->
+                <!-- Os cards abaixo são gerados por _build/estatico.js a partir de projetos.json e atualizados por projetos.js.
+                     Para mudar um projeto, edite projetos.json (ou o Pages CMS), não este trecho. -->
                 <div id="project-feedback" class="project-status" hidden>
                     <p id="project-status" role="status" aria-live="polite" aria-atomic="true"></p>
                     <button id="project-retry" class="project-retry" type="button" hidden>Tentar novamente</button>
                 </div>
-                <div id="project-list" class="space-y-48" aria-busy="true"></div>
-                <noscript>
-                    <p>Ative o JavaScript para visualizar os projetos do portfólio.</p>
-                </noscript>
+                <div id="project-list"><!--projetos-->
+<article class="reveal space-y-6" data-projeto="cafeteria-to-go/" data-molde="principal-destaque">
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap tag-pill-destaque font-extrabold">Destaque</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true" href="cafeteria-to-go/"><img alt="" decoding="async" sizes="(min-width: 768px) 620px, 92vw" srcset="capas/cafeteria-to-go-1024.webp 1024w, capas/cafeteria-to-go.webp 1600w" src="capas/cafeteria-to-go.webp"></a>
+<div class="space-y-6"><h3 class="text-3xl font-display font-bold text-balance md:text-6xl"><a class="project-title font-display block" href="cafeteria-to-go/">Otimizando UX em&nbsp;uma cafeteria to-go</a></h3>
+<p class="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">Como utilizei conhecimentos em arquitetura da informação para redesenhar o aplicativo de autoatendimento da cafeteria e reduzir pela metade um fluxo exaustivo de 12 telas, sob a perspectiva de quem atua na linha de frente do café.</p>
+<a class="project-cta inline-flex min-h-[44px] items-center justify-center gap-2" tabindex="-1" aria-hidden="true" href="cafeteria-to-go/"><span>Ver projeto completo</span></a></div>
+</div></article>
+<article class="reveal space-y-6" data-projeto="elainemarcante/" data-molde="principal">
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Identidade Visual</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Editorial</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true" href="elainemarcante/"><img alt="" decoding="async" sizes="(min-width: 768px) 620px, 92vw" srcset="capas/elainemarcante-1024.webp 1024w, capas/elainemarcante.webp 1600w" loading="lazy" src="capas/elainemarcante.webp"></a>
+<div class="space-y-6"><h3 class="text-3xl font-display font-bold text-balance md:text-5xl"><a class="project-title font-display block" href="elainemarcante/">Elaine Marcante</a></h3>
+<p class="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">E-⁠book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de “Projeto Empreendedor”, na faculdade de Design.</p>
+<a class="project-cta inline-flex min-h-[44px] items-center justify-center gap-2" tabindex="-1" aria-hidden="true" href="elainemarcante/"><span>Ver projeto completo</span></a></div>
+</div></article>
+<article class="reveal space-y-6" data-projeto="skambo/" data-molde="principal">
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Branding</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true" href="skambo/"><img alt="" decoding="async" sizes="(min-width: 768px) 620px, 92vw" srcset="capas/skambo-1024.webp 1024w, capas/skambo.jpg 1600w" loading="lazy" src="capas/skambo.jpg"></a>
+<div class="space-y-6"><h3 class="text-3xl font-display font-bold text-balance md:text-5xl"><a class="project-title font-display block" href="skambo/">SKAMBO</a></h3>
+<p class="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">Projeto acadêmico de Branding para a matéria homônima. Aplicação de conceitos e desenvolvimento da identidade.</p>
+<a class="project-cta inline-flex min-h-[44px] items-center justify-center gap-2" tabindex="-1" aria-hidden="true" href="skambo/"><span>Ver projeto completo</span></a></div>
+</div></article>
+<!--/projetos--></div>
+
+                <div id="exploracoes" class="exploracoes border-t border-neutral-200/80 dark:border-neutral-800/80">
+                    <div class="exploracoes-topo">
+                        <div>
+                            <h3 data-i18n="explora-title" class="font-display">Explorações</h3>
+                            <p data-i18n="explora-desc" class="text-neutral-600 dark:text-neutral-400">Outros trabalhos, de estudos rápidos ao meu primeiro projeto.</p>
+                        </div>
+                        <div class="passa-lados">
+                            <button type="button" class="paper-btn passa-lado text-accent" aria-label="Projetos anteriores" data-i18n-aria="explora-prev"><svg aria-hidden="true" class="seta seta-esq" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></svg></button>
+                            <button type="button" class="paper-btn passa-lado text-accent" aria-label="Próximos projetos" data-i18n-aria="explora-next"><svg aria-hidden="true" class="seta seta-dir" viewBox="0 0 24 24"><path d="M4 12h15.5M13 5.2l6.8 6.8-6.8 6.8"/></svg></button>
+                        </div>
+                    </div>
+                    <div id="explora-list"><!--exploracoes-->
+<article class="reveal" data-projeto="tudogostoso/" data-molde="exploracoes">
+<a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="tudogostoso/"><img alt="" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/tudogostoso-1024.webp 1024w, capas/tudogostoso.jpg 1600w" loading="lazy" src="capas/tudogostoso.jpg"></a>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Onboarding</span></div>
+<h4 class="font-display font-bold"><a class="project-title font-display" href="tudogostoso/">TudoGostoso (Sprint)</a></h4>
+<p class="text-neutral-600 dark:text-neutral-400">Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.</p></article>
+<article class="reveal" data-projeto="solace/" data-molde="exploracoes">
+<a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="solace/"><img alt="" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/solace-1024.webp 1024w, capas/solace.webp 1600w" loading="lazy" src="capas/solace.webp"></a>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Design de Produto</span></div>
+<h4 class="font-display font-bold"><a class="project-title font-display" href="solace/">Solace</a></h4>
+<p class="text-neutral-600 dark:text-neutral-400">Projeto universitário de desenvolvimento de mobiliário com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.</p></article>
+<article class="reveal" data-projeto="avanca/" data-molde="exploracoes">
+<a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="avanca/"><img alt="" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/avanca-1024.webp 1024w, capas/avanca.webp 1600w" loading="lazy" src="capas/avanca.webp" style="object-fit: cover;"></a>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap tag-pill-destaque font-extrabold">Bônus</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Processo de Aprendizagem</span></div>
+<p class="chamada-bonus font-display text-accent">Onde tudo começou</p><h4 class="font-display font-bold"><a class="project-title font-display" href="avanca/">Avança</a></h4>
+<p class="text-neutral-600 dark:text-neutral-400">Meu primeiro projeto completo como designer, de 2022. Uma apresentação em tela contínua, feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.</p></article>
+<!--/exploracoes--></div>
+                </div>
             </section>
 
             <!-- Sobre mim -->
@@ -1250,7 +1019,7 @@
                             <div class="relative w-48 h-48 mx-auto my-8">
                                 <div class="project-cover overflow-hidden rounded-2xl aspect-square w-44 h-44 mx-auto flex items-center justify-center z-10">
                                     <img
-                                        src="https://i.imgur.com/Vvg1TwI.jpg"
+                                        src="images/wyll.webp"
                                         alt="Wyllams Brito"
                                         loading="lazy"
                                         class="w-full h-full object-cover"
@@ -1260,32 +1029,32 @@
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-name-label" class="text-neutral-400">Nome</span>
-                                <span data-i18n="info-name-val" class="font-semibold text-right leading-tight"></span>
+                                <span data-i18n="info-name-val" class="font-semibold text-right leading-tight"><!--texto-->Wyllams (Wyll) Brito<!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-age-label" class="text-neutral-400">Idade</span>
-                                <span data-i18n="info-age-val" class="font-semibold text-right leading-tight"></span>
+                                <span data-i18n="info-age-val" class="font-semibold text-right leading-tight"><!--texto-->24 anos<!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-base-label" class="text-neutral-400">Baseado em</span>
-                                <span data-i18n="info-base-val" class="font-semibold text-right leading-tight"></span>
+                                <span data-i18n="info-base-val" class="font-semibold text-right leading-tight"><!--texto-->Curitiba, PR<!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-lang-label" class="text-neutral-400">Idiomas</span>
-                                <span data-i18n="info-lang-val" class="font-semibold text-right leading-tight"></span>
+                                <span data-i18n="info-lang-val" class="font-semibold text-right leading-tight"><!--texto-->Português do Brasil / Inglês<!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-nat-label" class="text-neutral-400">Nacionalidade</span>
-                                <span data-i18n="info-nat-val" class="font-semibold text-right leading-tight"></span>
+                                <span data-i18n="info-nat-val" class="font-semibold text-right leading-tight"><!--texto-->Brasileiro<!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
                                 <span data-i18n="info-edu-label" class="text-neutral-400">Formação</span>
-                                <span data-i18n="info-edu-val" class="font-semibold text-right leading-tight"></span>
+                                <span data-i18n="info-edu-val" class="font-semibold text-right leading-tight"><!--texto-->Design<br><span class="text-[10px] text-neutral-500 dark:text-neutral-400 font-normal block mt-0.5">Universidade Positivo <span class="whitespace-nowrap">(cursando, 2025 - 2028)</span></span><span class="text-[10px] text-neutral-700 dark:text-neutral-300 font-bold block mt-1">Google UX Design Certificate</span><!--/texto--></span>
                             </div>
 
                             <div class="flex justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
@@ -1325,22 +1094,18 @@
                     </div>
 
                     <div class="md:col-span-8">
-                        <h3 data-i18n="about-title" class="text-4xl md:text-6xl font-normal font-display leading-tight mb-10 text-neutral-900 dark:text-white text-balance"></h3>
+                        <h3 data-i18n="about-title" class="text-4xl md:text-6xl font-normal font-display leading-tight mb-10 text-neutral-900 dark:text-white text-balance"><!--texto-->Design centrado em <span class="text-accent accent-highlight">humanidade, clareza</span> e <span class="text-accent accent-highlight">empatia</span>.<!--/texto--></h3>
 
                         <div class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-[1.8] max-w-3xl font-medium space-y-6">
-                            <p data-i18n="about-p1"></p>
+                            <p data-i18n="about-p1"><!--texto-->Fazer design deve ser, intrinsecamente, um <strong class="font-semibold text-neutral-900 dark:text-white">ato de cuidado</strong> e de responsabilidade. O bom design transcende a estética e se torna ferramenta de clareza.<!--/texto--></p>
 
-                            <p data-i18n="about-p2"></p>
+                            <p data-i18n="about-p2"><!--texto-->Acredito que um design de valor tem tanto a se admirar quanto uma boa maçaneta: funciona silenciosamente, direto ao ponto, sem esforço ou fricção.<!--/texto--></p>
 
-                            <p data-i18n="about-p3"></p>
+                            <p data-i18n="about-p3"><!--texto-->Anos trabalhando com atendimento ao público treinaram meu olhar para <strong class="font-semibold text-neutral-900 dark:text-white">identificar fricções na linha de frente</strong>, observando as dificuldades junto ao usuário real, ideando soluções e fazendo anotações.<!--/texto--></p>
 
-                            <p data-i18n="about-p4"></p>
+                            <p data-i18n="about-p4"><!--texto-->Estou sempre com papel e caneta ao alcance das mãos, nem que seja um guardanapo, anotando ideias. Hoje também <strong class="font-semibold text-neutral-900 dark:text-white">estudo programação</strong> para tirar essas ideias do guardanapo e cuidar da experiência inteira, da pesquisa à interação.<!--/texto--></p>
 
-                            <p data-i18n="about-p5"></p>
-
-                            <p data-i18n="about-p6"></p>
-
-                            <p data-i18n="about-p7"></p>
+                            <p data-i18n="about-p5"><!--texto-->Quando não estou no mundo das ideias, você provavelmente vai me encontrar andando de skate, fazendo crochê, tocando baixo ou guitarra ou experimentando cafés por aí.<!--/texto--></p>
                         </div>
                     </div>
                 </div>
@@ -1353,7 +1118,7 @@
                 >
                     <figure class="border-t border-neutral-200/80 dark:border-neutral-800/60 pt-10 flex flex-col gap-4">
                         <blockquote data-i18n="quote-text" class="italic font-display font-normal">
-                            “Se você não desenha tão bem quanto outra pessoa, não domina o software como ela, não tem tanto dinheiro para materiais nem acesso às mesmas ferramentas, supere-&#8288;a pensando com mais cuidado. O cuidado é de graça e se alimenta de tempo e empatia.”
+                            Se você não desenha tão bem quanto outra pessoa, não domina o software como ela, não tem tanto dinheiro para materiais nem acesso às mesmas ferramentas, supere-&#8288;a pensando com mais cuidado. O cuidado é de graça e se alimenta de tempo e empatia.
                         </blockquote>
 
                         <figcaption class="text-[11px] tracking-widest shrink-0 font-sans text-accent">
@@ -1364,53 +1129,51 @@
             </section>
 
             <!-- Contato -->
-            <section id="contact" class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-32">
-                <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 contato-grade items-start">
-                    <h2 class="md:col-span-4 grain-title-accent titulo-secao font-display font-bold text-accent">
-                        <span data-i18n="contact-label">Contato</span>
+            <section id="contact" class="border-t border-neutral-200/80 dark:border-neutral-800/80">
+                <div class="max-w-7xl mx-auto px-6 md:px-12">
+                    <h2 class="contato-titulo border-b border-neutral-200/80 dark:border-neutral-800/80 font-display font-bold text-accent">
+                        <span data-i18n="contact-label" class="grain-title-accent titulo-secao">Contato</span>
                     </h2>
-                    <div class="md:col-span-8 contato-texto">
-
-                        <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-8 leading-tight text-neutral-900 dark:text-white text-balance"></h3>
-
-                        <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-medium mb-10"></p>
-
-                        <div class="flex flex-wrap items-stretch gap-4">
-                            <a
-                                href="mailto:wyllbrito@outlook.com"
-                                id="contact-email-link"
-                                class="paper-btn paper-btn-primary inline-flex items-center gap-3 text-white px-8 py-4 rounded-xl font-bold text-base md:text-lg"
-                            >
-                                <svg aria-hidden="true" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
-                                wyllbrito@<wbr>outlook.com
-                            </a>
-                            <!-- Só no computador: saída para quem não tem um programa de e-mail configurado. -->
-                            <button
-                                type="button"
-                                id="contact-copy"
-                                onclick="copiarEmail(this)"
-                                aria-label="Copiar e-mail"
-                                data-i18n-aria="contact-copy-label"
-                                class="paper-btn rounded-xl px-6 text-accent text-sm font-bold"
-                            ><span data-i18n="contact-copy">Copiar</span></button>
+                    <div class="contato-grade">
+                        <div>
+                            <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-6 leading-tight text-neutral-900 dark:text-white text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
+                            <p data-i18n="contact-desc" class="text-neutral-600 dark:text-neutral-400 text-lg md:text-xl leading-relaxed font-medium"><!--texto-->Envie uma mensagem para discutir projetos, parcerias, oportunidades ou só para bater papo sobre design. :)<!--/texto--></p>
                         </div>
-                        <span id="contact-feedback" role="status" class="visually-hidden"></span>
+
+                        <div class="contato-acoes">
+                            <div class="contato-email">
+                                <a href="mailto:wyllbrito@outlook.com" id="contact-email-link" class="paper-btn paper-btn-primary text-white">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                                    wyllbrito@outlook.com
+                                </a>
+                                <!-- Só no computador: saída para quem não tem um programa de e-mail configurado. -->
+                                <button type="button" id="contact-copy" onclick="copiarEmail(this)" aria-label="Copiar e-mail" data-i18n-aria="contact-copy-label" class="paper-btn text-accent"><span data-i18n="contact-copy">Copiar</span></button>
+                            </div>
+                            <a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer" class="paper-btn">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 10.5V17M7.5 7.2v.1M11.5 17v-6.5M11.5 13.5c0-1.8 1.2-3 2.7-3s2.5 1.1 2.5 3V17"/></svg>
+                                <span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span>
+                                <svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg>
+                            </a>
+                            <a href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf" class="paper-btn">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>
+                                <span data-i18n="download-cv-label">Baixar currículo (PDF)</span>
+                            </a>
+                        </div>
                     </div>
+                    <span id="contact-feedback" role="status" class="visually-hidden"></span>
                 </div>
             </section>
-        </div>
-
     </main>
 
     <!-- Rodapé -->
     <footer class="border-t border-neutral-200/80 dark:border-neutral-800/80 px-6 md:px-12 py-10 text-neutral-500 font-sans text-xs transition-colors duration-300">
         <div class="max-w-7xl mx-auto flex flex-col items-center justify-center text-center">
             <span data-i18n="footer-rights">
-                © 2026 Wyllams Brito. Todos os direitos reservados.
+                © 2027 Wyllams Brito. Todos os direitos reservados.
             </span>
 
-            <p data-i18n="footer-credit" class="mt-3 max-w-2xl text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.
+            <p data-i18n="footer-credit" class="mt-2 max-w-2xl text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                Idealizado por mim, com apoio de IA no código.
             </p>
 
             <button type="button" data-medicao data-i18n="footer-analytics-summary" class="footer-analytics-note mt-1 min-h-[44px] max-w-md text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
@@ -1420,16 +1183,14 @@
     </footer>
 
     <script>
-        // Desenho único das setas do site: esq, dir, cima, baixo e fora (link externo).
+        // Seta dos links externos que projetos.js acrescenta.
         const SETAS = {
-            esq: 'M20 12H4.5M11 5.2 4.2 12l6.8 6.8', dir: 'M4 12h15.5M13 5.2l6.8 6.8-6.8 6.8',
-            cima: 'M12 20V4.5M5.2 11 12 4.2l6.8 6.8', baixo: 'M12 4v15.5M5.2 13l6.8 6.8 6.8-6.8',
             fora: 'M6.2 17.8 17.6 6.4M8 6.2h9.8V16'
         };
         const seta = lado => `<svg aria-hidden="true" class="seta seta-${lado}" viewBox="0 0 24 24"><path d="${SETAS[lado]}"/></svg>`;
 
         // Textos da interface em português e inglês.
-        // Os 19 campos editoriais de hero, sobre, ficha e contato não têm cópia aqui:
+        // Os campos editoriais (primeira tela, sobre mim, ficha e contato) não ficam aqui:
         // textos.js os acrescenta a translations a partir de textos.json (Pages CMS).
         const translations = {
             pt: {
@@ -1438,163 +1199,84 @@
                 "mobile-nav-label": "Navegação principal",
                 "nav-about": "Sobre mim",
                 "nav-contact": "Contato",
-
-
                 "hero-btn-work": "Ver projetos",
                 "hero-btn-contact": "Contato",
                 "hero-status-title": "Atualmente",
-
                 "hero-base-title": "Base",
-
                 "hero-avail-title": "Disponibilidade",
-
-
                 "work-title": "Meus projetos",
-
-
                 "proj-btn-view": "Ver projeto completo",
-
+                "explora-title": "Explorações",
+                "explora-desc": "Outros trabalhos, de estudos rápidos ao meu primeiro projeto.",
+                "explora-prev": "Projetos anteriores",
+                "explora-next": "Próximos projetos",
+                "new-tab": " (abre em nova aba)",
                 "about-label": "Sobre mim",
-
                 "contact-label": "Contato",
                 "contact-copy": "Copiar",
                 "contact-copy-label": "Copiar e-mail",
                 "contact-copied": "Copiado",
-
-
-                "footer-rights": "© 2026 Wyllams Brito. Todos os direitos reservados.",
-                "footer-credit": "Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.",
-
-                "label-role": "Meu papel",
-                "label-year": "Ano de realização",
-                "label-scope": "Escopo do projeto",
-
+                "footer-rights": "© 2027 Wyllams Brito. Todos os direitos reservados.",
+                "footer-credit": "Idealizado por mim, com apoio de IA no código.",
                 "info-name-label": "Nome",
-
                 "info-age-label": "Idade",
-
                 "info-base-label": "Baseado em",
-
                 "info-lang-label": "Idiomas",
-
                 "info-nat-label": "Nacionalidade",
-
                 "info-edu-label": "Formação",
-
                 "info-linkedin-label": "LinkedIn",
                 "info-email-label": "E-mail",
-
-                "preview-pages": "Pré-visualização das páginas",
-
                 "marquee": "⛤ human-centered designer",
                 "marquee-2": "⛤ curious explorer",
-
-                "back-label": "Voltar para onde você estava",
                 "home-label": "Voltar ao início do portfólio de Wyll Brito",
                 "language-label": "Selecionar idioma",
                 "theme-label": "Alternar tema",
                 "quote-label": "Citação de Frank Chimero",
-                "quote-text": "“Se você não desenha tão bem quanto outra pessoa, não domina o software como ela, não tem tanto dinheiro para materiais nem acesso às mesmas ferramentas, supere-&#8288;a pensando com mais cuidado. O cuidado é de graça e se alimenta de tempo e empatia.”",
+                "quote-text": "Se você não desenha tão bem quanto outra pessoa, não domina o software como ela, não tem tanto dinheiro para materiais nem acesso às mesmas ferramentas, supere-&#8288;a pensando com mais cuidado. O cuidado é de graça e se alimenta de tempo e empatia.",
                 "quote-author": "- Frank Chimero, em tradução livre",
-                "thumbnail-label": "Ver imagem",
-                "slide-label": "Imagem",
-                "viewer-label": "Tela cheia",
-                "back-to-top": "De volta ao topo",
-                "viewer-open": "Abrir imagens em tela cheia",
-                "viewer-enlarge": "Ampliar imagem",
-                "viewer-close": "Fechar (Esc)",
-                "viewer-prev": "Imagem anterior",
-                "viewer-next": "Próxima imagem",
-                "viewer-zoom-in": "Ampliar (Z)",
-                "viewer-zoom-out": "Ajustar à tela (Z)",
-                "viewer-image-error": "Não foi possível carregar esta imagem.",
-                "viewer-retry": "Tentar novamente",
-                "viewer-scroll-hint": "Arraste para visualizar",
-                "demo-label": "demonstração em vídeo",
-                "all-projects": "Todos os projetos",
                 "footer-analytics-summary": "Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais"
             },
-
             en: {
                 "download-cv-label": "Download résumé (PDF)",
                 "mobile-nav-label": "Main navigation",
                 "nav-work": "Projects",
                 "nav-about": "About me",
                 "nav-contact": "Contact",
-
-
                 "hero-btn-work": "View projects",
                 "hero-btn-contact": "Contact",
                 "hero-status-title": "Currently",
-
                 "hero-base-title": "Based in",
-
                 "hero-avail-title": "Availability",
-
-
                 "work-title": "My projects",
-
-
                 "proj-btn-view": "View full project",
-
+                "explora-title": "Explorations",
+                "explora-desc": "Other work, from quick studies to my first project.",
+                "explora-prev": "Previous projects",
+                "explora-next": "Next projects",
+                "new-tab": " (opens in a new tab)",
                 "about-label": "About me",
-
                 "contact-label": "Contact",
                 "contact-copy": "Copy",
                 "contact-copy-label": "Copy email",
                 "contact-copied": "Copied",
-
-
-                "footer-rights": "© 2026 Wyllams Brito. All rights reserved.",
-                "footer-credit": "Carefully coded together with Figma Make, carefully conceived by me.",
-
-                "label-role": "My role",
-                "label-year": "Year of completion",
-                "label-scope": "Project scope",
-
+                "footer-rights": "© 2027 Wyllams Brito. All rights reserved.",
+                "footer-credit": "Designed by me, with AI support on the code.",
                 "info-name-label": "Name",
-
                 "info-age-label": "Age",
-
                 "info-base-label": "Based in",
-
                 "info-lang-label": "Languages",
-
                 "info-nat-label": "Nationality",
-
                 "info-edu-label": "Education",
-
                 "info-linkedin-label": "LinkedIn",
                 "info-email-label": "E-mail",
-
-                "preview-pages": "Page preview",
-
                 "marquee": "⛤ human-centered designer",
                 "marquee-2": "⛤ curious explorer",
-
-                "back-label": "Back to where you were",
                 "home-label": "Return to the beginning of Wyll Brito’s portfolio",
                 "language-label": "Select language",
                 "theme-label": "Toggle theme",
                 "quote-label": "Quote by Frank Chimero",
-                "quote-text": "“If you can't draw as well as someone, or use the software as well, or if you do not have as much money to buy supplies, or if you do not have access to the tools they have, beat them by being more thoughtful. Thoughtfulness is free and burns on time and empathy.”",
+                "quote-text": "If you can't draw as well as someone, or use the software as well, or if you do not have as much money to buy supplies, or if you do not have access to the tools they have, beat them by being more thoughtful. Thoughtfulness is free and burns on time and empathy.",
                 "quote-author": "- Frank Chimero",
-                "thumbnail-label": "View image",
-                "slide-label": "Image",
-                "viewer-label": "Full screen",
-                "back-to-top": "Back to top",
-                "viewer-open": "Open images in full screen",
-                "viewer-enlarge": "Enlarge image",
-                "viewer-close": "Close (Esc)",
-                "viewer-prev": "Previous image",
-                "viewer-next": "Next image",
-                "viewer-zoom-in": "Zoom in (Z)",
-                "viewer-zoom-out": "Fit to screen (Z)",
-                "viewer-image-error": "This image could not be loaded.",
-                "viewer-retry": "Try again",
-                "viewer-scroll-hint": "Drag to view",
-                "demo-label": "video demo",
-                "all-projects": "All projects",
                 "footer-analytics-summary": "I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more"
             }
         };
@@ -1607,6 +1289,10 @@
             } catch {}
             return 'pt';
         })();
+
+        // Em inglês, a página aparece assim que os dois arquivos de conteúdo respondem.
+        Promise.all(['projetos:prontos', 'textos:prontos'].map(e => new Promise(r => document.addEventListener(e, r, { once: true }))))
+            .then(() => document.documentElement.classList.remove('trocando'));
 
         // Copia o endereço e responde no próprio botão, por dois segundos.
         let copiaTimer;
@@ -1629,11 +1315,7 @@
             }, 2000);
         }
 
-        // Atualiza todos os textos e sincroniza os seletores de idioma.
-        // Encolhe o texto até caber numa linha só (mesma ideia usada no título
-        // dos projetos): evita que "Disponibilidade" vaze da borda do cartão ou
-        // que "Curitiba, PR - Brasil" quebre em duas linhas em telas estreitas,
-        // sem depender de adivinhar o tamanho exato da fonte real do visitante.
+        // Encolhe o texto até caber numa linha só, sem depender do tamanho exato da fonte de quem visita.
         function ajustarLinhaUnica(elemento, tamanhoBase, tamanhoMinimo) {
             elemento.style.whiteSpace = 'nowrap';
             elemento.style.fontSize = '';
@@ -1648,15 +1330,11 @@
             }
             if (elemento.scrollWidth > disponivel) { elemento.style.whiteSpace = ''; elemento.style.fontSize = ''; }
         }
+        // Os dois cartões do celular ficam com a mesma letra: a que faz o cargo, o texto mais longo, caber na linha.
         function ajustarEstatisticasHero() {
-            ['hero-status-title', 'hero-base-title', 'hero-avail-title'].forEach(chave => {
-                const el = document.querySelector('[data-i18n="' + chave + '"]');
-                if (el) ajustarLinhaUnica(el, 10, 7.5);
-            });
-            ['hero-status-desc', 'hero-base-desc'].forEach(chave => {
-                const el = document.querySelector('[data-i18n="' + chave + '"]');
-                if (el) ajustarLinhaUnica(el, 11, 8.5);
-            });
+            const [cargo, disponivel] = ['status', 'avail'].map(x => document.querySelector(`[data-i18n="hero-${x}-desc"]`));
+            ajustarLinhaUnica(cargo, 14, 9);
+            disponivel.style.fontSize = cargo.style.fontSize;
         }
         let ajusteHeroTimer;
         window.addEventListener('resize', () => {
@@ -1667,6 +1345,7 @@
         // Palavras com hífen (e-book, to-go) ficam inteiras: um caractere invisível impede a quebra no hífen.
         const semPartir = texto => texto.replace(/([\p{L}\d]-)(?=[\p{L}\d])/gu, '$1\u2060');
 
+        // Atualiza todos os textos e sincroniza o seletor de idioma.
         function changeLang(lang) {
             if (!Object.hasOwn(translations, lang)) return;
 
@@ -1730,58 +1409,22 @@
 
         function scrollToSection(id, event) {
             // Os links de navegação têm href="#id" por padronização e acessibilidade
-            // (abrir em nova aba, copiar o link); num clique comum, o scroll suave
-            // e a troca de view continuam controlados por aqui em vez do salto nativo.
+            // (abrir em nova aba, copiar o link); num clique comum, a rolagem suave vem daqui.
             if (event && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
             } else if (event) {
                 return;
             }
-            const portfolio = document.getElementById('view-portfolio');
-            if (portfolio.classList.contains('hidden')) switchView('portfolio');
             requestAnimationFrame(() => {
                 pararDeFixar();
                 document.getElementById(id)?.scrollIntoView({ behavior: motionBehavior() });
             });
         }
 
-        // Only the portfolio lives in HTML. paginas.js owns every project route.
-        function switchView(view) {
-            if (view !== 'portfolio') {
-                window.location.hash = '#/' + encodeURIComponent(view);
-                return;
-            }
-            // Atualiza a URL na barra de endereços
-            if (window.location.hash !== `#/${view}`) {
-                window.history.pushState(null, null, `#/${view}`);
-            }
-
-            // Esconde todas as seções de visualização
-            document.querySelectorAll('[id^="view-"]').forEach(el => {
-                el.classList.add('hidden');
-            });
-
-            // The only static view is the portfolio.
-            const targetView = document.getElementById(`view-${view}`);
-
-            // Show the portfolio; project pages are rendered separately by the CMS router.
-            if (targetView) {
-                targetView.classList.remove('hidden');
-            } else {
-                document.getElementById('view-portfolio').classList.remove('hidden');
-                view = 'portfolio';
-            }
-
-            // Lógica do cabeçalho
-            const vinhaDeProjeto = document.getElementById('main-header').classList.contains('hidden');
-            const portfolioVisible = view === 'portfolio';
-            document.getElementById('main-header').classList.toggle('hidden', !portfolioVisible);
-            document.getElementById('project-header').classList.toggle('hidden', portfolioVisible);
-
-            // IntersectionObserver reveals each block only when it reaches the viewport.
-
-            if (vinhaDeProjeto) irPara(0);
-            else window.scrollTo({ top: 0, behavior: motionBehavior() });
+        function irAoInicio() {
+            pararDeFixar();
+            window.history.replaceState(null, '', location.pathname);
+            window.scrollTo({ top: 0, behavior: motionBehavior() });
         }
 
         // Vai direto a uma altura e fica nela por um instante: sem isso, o resto de uma rolagem
@@ -1801,17 +1444,11 @@
         }
 
         // Guarda em que altura da página inicial a pessoa estava, para a seta dos projetos devolvê-la ali.
-        const noPortfolio = () => !document.getElementById('view-portfolio').classList.contains('hidden') && !/^#\/(?!portfolio$)./.test(location.hash);
         const lugarSalvo = () => { try { return +sessionStorage.getItem('wyll-lugar') || 0; } catch { return 0; } };
         window.addEventListener('scroll', () => {
-            if (!noPortfolio() || document.documentElement.classList.contains('voltando')) return;
+            if (document.documentElement.classList.contains('voltando')) return;
             try { sessionStorage.setItem('wyll-lugar', Math.round(scrollY)); } catch {}
         }, { passive: true });
-        function voltarAoLugar() {
-            const lugar = lugarSalvo();
-            switchView('portfolio');
-            irPara(lugar);
-        }
         if (CHEGADA === 'lugar') {
             const lugar = lugarSalvo();
             const mostra = () => {
@@ -1822,25 +1459,6 @@
             document.addEventListener('projetos:prontos', () => requestAnimationFrame(mostra), { once: true });
             setTimeout(mostra, 1500);
         }
-
-        // 2. Roteador: Lê a URL (o #) e abre o projeto certo
-        function handleHashChange(evento) {
-            // Project slugs and legacy URLs are resolved exclusively by paginas.js.
-            const raw = window.location.hash.replace(/^#\/?/, '');
-            let route;
-            try { route = decodeURIComponent(raw); } catch { return; }
-            if (!route) {
-                // O "voltar" do navegador faz o mesmo que a seta; ao abrir o site, começa do topo.
-                if (evento) voltarAoLugar(); else switchView('portfolio');
-                return;
-            }
-            if (route === 'portfolio') {
-                switchView(route);
-            }
-        }
-
-        // 3. Fica escutando mudanças na URL
-        window.addEventListener('hashchange', handleHashChange);
 
         function applyTheme(isDark) {
             document.documentElement.classList.toggle('dark', isDark);
@@ -1884,9 +1502,6 @@
             }
             changeLang(currentLang);
 
-            // Lê a URL assim que a página carrega pela primeira vez
-            handleHashChange();
-
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
             const registered = new WeakSet();
             const observer = 'IntersectionObserver' in window
@@ -1919,23 +1534,15 @@
             });
         });
     </script>
-    <!-- Campos editoriais começam vazios e são preenchidos somente por textos.js.
-         Se textos.json falhar ou um campo estiver vazio, não há texto reserva no HTML. -->
-    <!-- Integração Pages CMS: scripts clássicos em ordem; não usar async ou type="module".
-         A base acima fornece translations, currentLang, changeLang e switchView.
-         projetos.js lê projetos.json e emite projetos:prontos.
-         textos.js lê textos.json e atualiza o dicionário.
-         paginas.js monta TODAS as páginas de projeto usando somente projetos.json.
-         Não acrescentar textos, imagens ou páginas fixas de projetos neste HTML.
-         .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
-    <script src="projetos.js?v=20261222-5"></script>
-    <script src="textos.js?v=20261222-2"></script>
-    <script src="paginas.js?v=20261223-6"></script>
-    <script src="menu.js?v=2"></script>
+    <!-- Scripts clássicos, em ordem: o de cima fornece translations, currentLang e changeLang.
+         projetos.js e textos.js atualizam o que já está no HTML com projetos.json e textos.json (Pages CMS). -->
+    <script src="projetos.js?v=20261223-1"></script>
+    <script src="textos.js?v=20261223-1"></script>
+    <script src="menu.js?v=3"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
-        // Recalcula após fontes carregadas, tradução, mudança de página e resize.
+        // Recalcula quando a fonte carrega e quando a tela muda.
         (() => {
             const selector = '#hero-title-container';
             let pending = false;
@@ -1967,13 +1574,6 @@
             window.addEventListener('load', schedule);
             document.fonts.ready.then(schedule);
             document.fonts.addEventListener('loadingdone', schedule);
-            new MutationObserver(records => {
-                if (records.some(record => record.type !== 'attributes' ||
-                    record.target.id?.startsWith('view-'))) schedule();
-            }).observe(document.querySelector('main'), {
-                subtree: true, childList: true, characterData: true,
-                attributes: true, attributeFilter: ['class']
-            });
             schedule();
         })();
     </script>
@@ -1993,78 +1593,13 @@
             if (CHEGADA === 'inicio') girar();
         })();
     </script>
-    <script id="cms-navigation-analytics">
+    <script>
+        // Uma visita à página inicial. As páginas de projeto contam a própria visita.
         (() => {
-            const main = document.querySelector('main');
-            if (!main) return;
-            const siteTitle = document.title;
-            let scheduled = false, previousPage = '', previousTags = '';
-
-            function measure() {
-                scheduled = false;
-                const visible = main.querySelector(':scope > [id^="view-"]:not(.hidden)');
-                const url = new URL(location.href);
-                let type = 'portfolio', slug = '', title = siteTitle;
-                if (visible?.id === 'view-dinamica') {
-                    let route;
-                    try { route = decodeURIComponent(location.hash.slice(2)); } catch { return; }
-                    const project = (window.PROJETOS || []).find(p =>
-                        (p.tipo === 'pagina' || p.tipo === 'interno') && (p.slug === route || p.pagina === route));
-                    const heading = visible.querySelector(':scope > header h1');
-                    // Loading, missing projects and JSON failures are not project page views.
-                    if (!project || !heading) return;
-                    type = 'project';
-                    slug = project.slug || project.pagina;
-                    const projectTitle = heading.textContent.trim();
-                    title = projectTitle ? projectTitle + ' | ' + siteTitle : siteTitle;
-                    url.hash = '/' + encodeURIComponent(slug);
-                } else if (visible?.id === 'view-portfolio') {
-                    // An initial deep link must wait for the CMS router to render its page.
-                    if (location.hash && location.hash !== '#/portfolio' && location.hash !== '#') return;
-                    url.hash = '';
-                } else return;
-
-                document.title = title;
-                const page = url.href;
-                const navigation = page !== previousPage;
-                if (navigation) {
-                    const referrer = previousPage || document.referrer;
-                    previousPage = page;
-                    try {
-                        window.gtag?.('event', 'page_view', {
-                            send_to: 'G-CJ2NC0T4LF', page_location: page,
-                            page_title: title, page_referrer: referrer
-                        });
-                    } catch {} // A blocked analytics script must not interfere with the portfolio.
-                }
-                const tags = {
-                    page_type: type, project_slug: slug,
-                    project_title: type === 'project' ? visible.querySelector(':scope > header h1').textContent.trim() : '',
-                    page_path: url.pathname + url.hash, language: currentLang
-                };
-                const serialized = JSON.stringify(tags);
-                if (serialized !== previousTags) {
-                    previousTags = serialized;
-                    for (const [key, value] of Object.entries(tags)) {
-                        try { window.clarity?.('set', key, String(value).slice(0, 255)); } catch {}
-                    }
-                }
-                if (navigation) {
-                    try { window.clarity?.('event', type === 'project' ? 'project_view' : 'portfolio_view'); } catch {}
-                }
-            }
-            function schedule() {
-                if (scheduled) return;
-                scheduled = true;
-                requestAnimationFrame(measure);
-            }
-            window.addEventListener('hashchange', schedule);
-            window.addEventListener('popstate', schedule);
-            document.addEventListener('projetos:prontos', schedule);
-            new MutationObserver(schedule).observe(main, {
-                childList: true, subtree: true, attributes: true, attributeFilter: ['class']
-            });
-            schedule();
+            const pagina = location.origin + location.pathname;
+            window.gtag?.('event', 'page_view', { send_to: 'G-CJ2NC0T4LF', page_location: pagina, page_title: document.title, page_referrer: document.referrer });
+            for (const [k, v] of [['page_type', 'portfolio'], ['page_path', location.pathname], ['language', currentLang]]) window.clarity?.('set', k, v);
+            window.clarity?.('event', 'portfolio_view');
         })();
     </script>
     <script id="ambient-grid-motion">
@@ -2078,7 +1613,6 @@
             const reduced = matchMedia('(prefers-reduced-motion: reduce)');
             const fine = matchMedia('(hover: hover) and (pointer: fine)');
             const root = document.documentElement;
-            const viewer = document.getElementById('project-image-viewer');
             const waves = [];
             const waveDuration = 2850;
             const target = { x: 0, y: 0, hover: 0, scroll: window.scrollY };
@@ -2322,7 +1856,7 @@
                 resetPointer();
             }
             function updatePause() {
-                paused = Boolean(document.fullscreenElement || viewer?.open);
+                paused = Boolean(document.fullscreenElement);
                 if (paused) { clearTransient(); stop(); }
                 else wake();
             }
@@ -2359,7 +1893,6 @@
                 else wake();
             });
             document.addEventListener('fullscreenchange', updatePause);
-            if (viewer) new MutationObserver(updatePause).observe(viewer, { attributes: true, attributeFilter: ['open'] });
             new MutationObserver(records => {
                 if (records.some(record => (record.oldValue || '').split(/\s+/).includes('dark') !== root.classList.contains('dark'))) {
                     updateColor(); wake();

@@ -1,3 +1,98 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Títulos das seções da página inicial. O espaço embaixo guarda as pernas do "j" e do "p", que o recorte da textura cortava. */
+.titulo-secao { font-size: clamp(2.75rem, 5.1vw, 4.25rem); line-height: 1.02; padding-bottom: .16em; margin-bottom: 1.5rem; }
+.titulo-projetos { margin-bottom: 1.25rem; padding-bottom: .25rem; }
+.titulo-projetos .titulo-secao { font-size: clamp(2.75rem, 5.8vw, 5.5rem); letter-spacing: -.035em; margin: 0 0 0 -.03em; }
+
+/* Primeira tela: curta o bastante para o primeiro projeto já aparecer embaixo, sem rolar. */
+.projetos-juntos { padding-top: 1.75rem; padding-bottom: 5rem; }
+@media (min-width: 1024px) and (max-height: 720px) {
+    #hero #hero-title-container { font-size: 7.5rem; margin-bottom: 1.75rem; }
+    #hero > .grid { padding-block: 1.125rem; }
+    #hero .paper-plate { padding-block: .625rem; }
+    #hero .paper-plate + .paper-plate { margin-top: -.375rem; }
+    .projetos-juntos { padding-top: 1rem; }
+    .titulo-projetos { margin-bottom: 1rem; }
+    .titulo-projetos .titulo-secao { font-size: 4rem; }
+}
+
+@media (max-width: 767px) { .projetos-juntos { padding-top: 1.25rem; } .titulo-projetos { margin-bottom: 1rem; } }
+@media (max-width: 767px) and (max-height: 760px) {
+    #hero > .grid { gap: 1.125rem; padding-block: 1rem 1.25rem; }
+    #hero #hero-title-container { margin-bottom: 1.5rem; }
+    #hero .paper-plate { padding-block: .5rem; }
+    .projetos-juntos { padding-top: .75rem; }
+    .titulo-projetos .titulo-secao { font-size: 2.25rem; }
+}
+
+/* Explorações: os trabalhos menores numa fileira que corre para o lado. */
+.exploracoes { margin-top: 5.5rem; padding-top: 2.5rem; }
+.exploracoes[hidden] { display: none; }
+.exploracoes-topo { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
+.exploracoes-topo h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; }
+.exploracoes-topo p { margin-top: .375rem; font-size: 1.125rem; line-height: 1.45; text-wrap: balance; }
+.passa-lados { display: flex; gap: .75rem; flex: none; }
+.passa-lado { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 9999px; }
+.passa-lado:disabled { opacity: .35; pointer-events: none; }
+#explora-list { display: flex; gap: 1.75rem; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; margin: -4px -8px -8px -4px; padding: 4px 8px 8px 4px; scroll-padding-inline: 4px; }
+#explora-list::-webkit-scrollbar { display: none; }
+#explora-list > article { flex: 0 0 min(500px, 82vw); scroll-snap-align: start; }
+#explora-list .project-cover { aspect-ratio: 16 / 9; }
+#explora-list .project-cover img { width: 100%; height: 100%; object-fit: contain; }
+#explora-list .tags-row { margin-top: 1rem; }
+#explora-list .chamada-bonus { margin-top: .75rem; font-size: 1.125rem; line-height: 1.2; }
+#explora-list h4 { margin-top: .75rem; font-size: 1.75rem; line-height: 1.15; }
+#explora-list .chamada-bonus + h4 { margin-top: .125rem; }
+#explora-list .project-title { transition: color 180ms ease; }
+#explora-list .project-title:hover { color: var(--accent-text); }
+#explora-list p:not(.chamada-bonus) { margin-top: .375rem; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 767px) {
+    .exploracoes { margin-top: 3.5rem; padding-top: 2rem; }
+    .exploracoes-topo { margin-bottom: 1.25rem; }
+    .exploracoes-topo p { font-size: 1rem; }
+    .passa-lados { display: none; }
+    #explora-list { gap: 1rem; margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; }
+    #explora-list .tags-row { margin-top: .75rem; }
+    #explora-list h4 { font-size: 1.5rem; }
+    #explora-list p:not(.chamada-bonus) { font-size: .9375rem; line-height: 1.45; }
+}
+
+/* Contato: o título em cima, com a mesma linha dos projetos; embaixo, o convite e os três caminhos. */
+#contact { padding-block: 6rem; }
+.contato-titulo { margin-bottom: 2.5rem; padding-bottom: .25rem; }
+.contato-titulo .titulo-secao { display: block; margin: 0; }
+.contato-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 2.5rem 5rem; align-items: center; }
+.contato-acoes { display: grid; gap: 1rem; }
+.contato-acoes .paper-btn { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: 0 1.5rem; border-radius: .75rem; font-size: 1.0625rem; font-weight: 700; }
+.contato-acoes .paper-btn > svg:first-child { width: 1.25rem; height: 1.25rem; flex: none; }
+.contato-acoes .paper-btn > .seta-fora { margin-left: auto; }
+.contato-email { display: flex; flex-wrap: wrap; gap: .75rem; }
+@media (pointer: coarse) { .contato-acoes #contact-copy { display: none; } }
+.contato-email a { flex: 1; }
+.contato-acoes .contato-email button { justify-content: center; min-width: 7rem; padding: 0 1rem; font-size: 1rem; }
+@media (max-width: 1023px) { .contato-grade { grid-template-columns: minmax(0, 1fr); } .contato-acoes { max-width: 32rem; } }
+@media (max-width: 767px) { #contact { padding-block: 4rem; } .contato-titulo { margin-bottom: 1.75rem; } .contato-grade { gap: 2rem; } }
+
+/* Projetos no computador: cada projeto é um bloco só (tags, capa e texto encostados) e o seguinte já aparece embaixo. */
+@media (min-width: 768px) {
+    .projetos-juntos { padding-bottom: 6rem; }
+    #project-list > * + * { margin-top: 5.5rem; }
+    #project-list > article > .grid { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 2.5rem; margin-top: .875rem; }
+    #project-list > article > .grid > div > * + * { margin-top: .875rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) { #project-list > article > .grid { align-items: start; } }
+/* Citação: na leitura de um texto, não de uma legenda. */
+#quote-banner blockquote { font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
+@media (min-width: 768px) { #quote-banner blockquote { max-width: 46em; font-size: clamp(1.375rem, 1.5vw, 1.75rem); line-height: 1.42; } }
+/* Textos pequenos em monitor: o mínimo sobe para 13 px, e rótulos e botões para 14 px. */
+@media (min-width: 1024px) {
+    .text-xs:not([class*="md:text-"]) { font-size: .875rem; line-height: 1.4; }
+    .text-sm:not([class*="md:text-"]) { font-size: 1rem; line-height: 1.5; }
+    .md\:text-xs { font-size: .875rem; }
+    .md\:text-sm { font-size: 1rem; }
+    .text-\[10px\]:not([class*="md:text-"]) { font-size: .8125rem; }
+    .text-\[11px\]:not([class*="md:text-"]) { font-size: .875rem; }
+}

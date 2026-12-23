@@ -37,9 +37,9 @@ for(const c of [['set','page_type','project'],['set','project_slug','SKAMBO'],['
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Petrona:wght@700&family=JetBrains+Mono:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Danfo&text=ABDEFGH&display=swap">
 <link rel="preload" href="t/mao.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../projeto.css?v=2">
-<link rel="stylesheet" href="pagina.css?v=12">
-<link rel="stylesheet" href="slides.css?v=2">
+<link rel="stylesheet" href="../projeto.css?v=3">
+<link rel="stylesheet" href="pagina.css?v=13">
+<link rel="stylesheet" href="slides.css?v=3">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
@@ -63,22 +63,20 @@ for(const c of [['set','page_type','project'],['set','project_slug','SKAMBO'],['
   <div class="papel"><div><h2 data-en="My role">Meu papel</h2><p data-en="Ideation and creation">Idealizador e criador</p></div><div><h2 data-en="Year">Ano de realização</h2><p>2026</p></div><div><h2 data-en="Project scope">Escopo do projeto</h2><p>Branding</p></div></div>
 </div></section>
 <section id="hero"><video muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture aria-hidden="true"></video>
-  <div class="cartao"><h2 data-en="build SKAMBO">monte a SKAMBO</h2>
-  <p data-en="Choose a deck and build the skateboard: <b>each part opens a part of the brand</b>.">Escolha um shape e monte o skate: <b>cada peça abre uma parte da marca</b>.</p>
-  <p data-en="Or keep scrolling to see the slides.">Ou siga rolando para ver os slides.</p>
+  <div class="convite"><h2 data-en="SKAMBO:<br>discover by playing">SKAMBO:<br>descubra interagindo</h2>
+  <p data-en="Build your skateboard and get to know the brand along the way. It is the same information, in an interactive, gamified format.">Monte seu skate e conheça a marca ao longo do caminho. São as mesmas informações, em um formato interativo e gamificado.</p>
   <p id="sem3d" hidden data-en="This device can’t open the 3D version.">Este aparelho não abre a versão em 3D.</p>
-  <div class="comeca"><button type="button" class="cheio" data-montar data-en="Build the skateboard">Montar o skate</button><button type="button" data-completo data-en="View everything">Ver completo</button></div></div>
+  <div class="comeca"><button type="button" class="cheio" data-montar><span data-en="Build the skateboard">Montar o skate</span><svg class="ico dir" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button><button type="button" data-completo data-en="View everything">Ver completo</button></div></div>
 </section>
 <div id="ver"></div>
 <section id="fim">
-  <div class="final"><div><p class="lema" data-en="those who don’t&nbsp;have, SKAMBO">quem não&nbsp;tem, faz&nbsp;SKAMBO</p>
+  <div class="final"><div><p class="lema" data-en="those who don’t&nbsp;have, <img class='letras' src='t/letras.svg' alt='SKAMBO' width='511' height='397'>">quem não&nbsp;tem, <span>faz <img class='letras' src='t/letras.svg' alt='SKAMBO' width='511' height='397'></span></p>
    <div class="comeca"><button type="button" class="cheio" data-montar data-en="Build the skateboard">Montar o skate</button><a href="../#work" data-volta="lugar" data-en="All projects">Todos os projetos</a></div></div>
    <div class="shapes" aria-hidden="true"><img src="t/sol-x.png" alt="" width="640" height="2320" loading="lazy"><img src="t/serpentes-x.png" alt="" width="640" height="2320" loading="lazy"><img src="t/ave-x.png" alt="" width="640" height="2320" loading="lazy"></div></div>
-  <p class="creditos" data-en="<span>Brand and identity by Wyllams&nbsp;Brito for the Branding course,&nbsp;2026.</span><span>Interactive version: my concept and creative direction, with code, 3D and mockups supported by&nbsp;AI.</span><span>Imagined stories, with characters from Jet&nbsp;Set&nbsp;Radio.</span><span>Palace surroundings based on open map data, ©&nbsp;OpenStreetMap.</span>"><span>Marca e identidade de Wyllams&nbsp;Brito para a matéria de Branding,&nbsp;2026.</span><span>Versão interativa: ideia e direção criativa minhas, com código, 3D e mockups apoiados por&nbsp;IA.</span><span>Relatos imaginados, com personagens de Jet&nbsp;Set&nbsp;Radio.</span><span>Entorno do Palácio a partir do mapa aberto, ©&nbsp;OpenStreetMap.</span></p>
 </section>
 <footer id="rodape"><button id="volta" type="button"><svg class="ico cima" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg><span data-en="Back to top">De volta ao topo</span></button>
-<p data-en="© 2026 Wyllams Brito. All rights reserved.">© 2026 Wyllams Brito. Todos os direitos reservados.</p>
-<p class="credito" data-en="Carefully coded together with Figma Make, carefully conceived by me.">Codificado cuidadosamente em conjunto com o Figma Make, idealizado cuidadosamente por mim.</p>
+<p data-en="© 2027 Wyllams Brito. All rights reserved.">© 2027 Wyllams Brito. Todos os direitos reservados.</p>
+<p class="credito" data-en="Brand by Wyllams&nbsp;Brito. Code, 3D and mockups made with the support of&nbsp;AI. Imagined stories, with characters from Jet&nbsp;Set&nbsp;Radio. Map ©&nbsp;OpenStreetMap.">Marca de Wyllams&nbsp;Brito. Código, 3D e mockups com apoio de&nbsp;IA. Relatos imaginados, com personagens de Jet&nbsp;Set&nbsp;Radio. Mapa ©&nbsp;OpenStreetMap.</p>
 <button type="button" data-medicao data-en="I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more">Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais</button></footer>
 </main>
 
@@ -108,8 +106,8 @@ for(const c of [['set','page_type','project'],['set','project_slug','SKAMBO'],['
 <header><p><b id="pt"></b><span id="pn" aria-live="polite"></span></p><button id="fecha" type="button" data-en="Close">Fechar</button></header>
 <div class="quadro"><div class="fita" id="fita" tabindex="0" aria-label="Slides"></div><button id="pa" class="seta" type="button" aria-label="Slide anterior" data-en-label="Previous slide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button><button id="pp" class="seta" type="button" aria-label="Próximo slide" data-en-label="Next slide"><svg class="ico dir" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button></div>
 <div id="tira" role="group" aria-label="Slides desta etapa" data-en-label="Slides in this step"></div></dialog>
-<script src="conteudo.js?v=9"></script>
-<script type="module" src="slides.js?v=2"></script>
-<script src="../menu.js?v=2"></script>
+<script src="conteudo.js?v=10"></script>
+<script type="module" src="slides.js?v=3"></script>
+<script src="../menu.js?v=3"></script>
 </body>
 </html>
