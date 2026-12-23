@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WAP Deck | wyll brito</title>
+<meta name="description" content="Um smart speaker para a WAP, da pesquisa com quem usa em casa até o produto, a base e a embalagem apresentados ao cliente.">
+<meta name="author" content="Wyllams Brito">
+<link rel="canonical" href="https://wyllbrito.github.io/wap-deck/">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wyll brito">
+<meta property="og:title" content="WAP Deck | wyll brito">
+<meta property="og:description" content="Um smart speaker para a WAP, da pesquisa com quem usa em casa até o produto, a base e a embalagem apresentados ao cliente.">
+<meta property="og:url" content="https://wyllbrito.github.io/wap-deck/">
+<meta property="og:image" content="https://wyllbrito.github.io/wap-deck/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Mesma análise de visitas do restante do site -->
+<script src="../medicao.js?v=20261222-8"></script>
+<script>
+gtag('event','page_view',{send_to:'G-CJ2NC0T4LF',page_location:location.href,page_title:document.title,page_referrer:document.referrer});
+for(const c of [['set','page_type','project'],['set','project_slug','wap-deck'],['set','project_title','WAP Deck'],['event','project_view']])window.clarity?.(...c);
+</script>
+<!-- Tema e idioma salvos, aplicados antes da primeira pintura -->
+<script>
+        (() => {
+            let tema = null, idioma = null;
+            try { tema = localStorage.getItem('wyll-theme'); idioma = localStorage.getItem('wyll-lang'); } catch {}
+            document.documentElement.classList.toggle('dark', tema === 'dark');
+            if (idioma === 'en') document.documentElement.lang = 'en';
+        })();
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Petrona:wght@700&family=Istok+Web:ital,wght@0,400;0,700;1,400&family=Jersey+10&family=Silkscreen&family=Sofia+Sans+Semi+Condensed:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../projeto.css?v=5">
+<link rel="stylesheet" href="../paginas.css?v=2">
+<link rel="stylesheet" href="deck.css?v=1">
+</head>
+<body class="papel-inteiro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seta" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></symbol></svg>
+<header id="site"><div>
+  <div class="marca"><a class="seta-volta" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a class="wb" href="../" data-volta="inicio" aria-label="WB: voltar ao início do portfólio de Wyll Brito" data-en-label="WB: return to the beginning of Wyll Brito’s portfolio"><b aria-hidden="true">WB</b></a></div>
+  <nav class="elos" aria-label="Portfólio" data-en-label="Portfolio"><a href="../#work" data-menu-projetos data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
+  <div class="ajustes"><select id="idioma" aria-label="Selecionar idioma" data-en-label="Select language"><option value="pt">PT</option><option value="en">EN</option></select>
+  <button id="tema" type="button" aria-label="Alternar tema" data-en-label="Toggle theme"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></button></div>
+</div></header>
+<nav id="site-baixo" class="elos" aria-label="Navegação principal" data-en-label="Main navigation"><a href="../#work" data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
+
+<nav id="partes" aria-label="Partes do projeto" data-en-label="Parts of the project"><a class="sai" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a href="#capa" data-en="Cover">Capa</a><a href="#metodo" data-en="Research">Pesquisa</a><a href="#cenarios" data-en="Scenarios">Cenários</a><a href="#requisitos" data-en="Requirements">Requisitos</a><a href="#jornada" data-en="Product">Produto</a><a href="#embalagem" data-en="Packaging">Embalagem</a></nav>
+<main>
+<section id="abertura"><div>
+  <p class="tags"><span data-en="Product Design">Design de Produto</span><span data-en="Research">Pesquisa</span></p>
+  <h1>WAP Deck</h1>
+  <p class="descricao" data-en="A smart speaker for WAP, with sound signature by WAAW by ALOK. The project starts with how people use smart speakers at home and arrives at the product, the base and the packaging presented to the client.">Um smart speaker para a WAP, com assinatura de som WAAW by ALOK. O projeto parte de como as pessoas usam caixas inteligentes em casa e chega ao produto, à base e à embalagem apresentados ao cliente.</p>
+  <div class="papel"><div><h2 data-en="My role">Meu papel</h2><p data-en="User research, colors and materials, composition of the presentations">Pesquisa com o público, cores e materiais, composição das apresentações</p></div><div><h2 data-en="Year">Ano de realização</h2><p>2026</p></div><div><h2 data-en="Project scope">Escopo do projeto</h2><p data-en="Academic project at Universidade Positivo, presented to WAP">Projeto acadêmico da Universidade Positivo, apresentado à WAP</p></div></div>
+</div></section>
+
+<div class="deck" id="deck">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="poco" clipPathUnits="objectBoundingBox"><path d="M0 -.5H1V.6806H.5855C.5855 .7265 .5452 .764 .4953 .764S.4052 .7265 .4052 .6806H0Z"/></clipPath></svg>
+
+<section class="tela capa" id="capa" aria-label="Capa" data-en-label="Cover">
+  <img src="i/sala.webp" width="1920" height="1080" alt="" decoding="async" class="fundo" aria-hidden="true">
+  <img src="i/sala.webp" width="1920" height="1080" alt="WAP Deck sobre uma mesa de madeira, em uma sala à noite, com o anel de luz magenta aceso." data-en-alt="WAP Deck on a wooden table, in a living room at night, with its magenta light ring on." decoding="async" class="foto">
+  <div class="vidro" aria-hidden="true"></div><svg class="neon" aria-hidden="true"><rect class="halo" width="100%" height="100%" rx="44" pathLength="1"/><rect class="fio" width="100%" height="100%" rx="44" pathLength="1"/></svg>
+  <p class="lema"><span class="so-leitor">Wap mônica deck</span><img class="branco" src="i/marca-b.webp" width="1027" height="450" alt=""><img class="rosa" src="i/marca-m.webp" width="1027" height="450" alt=""></p>
+  <p class="antes" aria-hidden="true"><i>Soluções em Design: Visionar</i><i>2026</i></p>
+  <p class="produto"><span data-en="A product by">Um produto</span> <img src="i/wap.webp" width="545" height="302" alt="Wap"></p>
+  <p class="som"><span data-en="With <b>sound</b> signature by">Com assinatura de <b>som</b></span> <img src="i/waaw.webp" width="280" height="106" alt="WAAW by ALOK"></p>
+</section>
+
+<section class="tela fase1 metodo" id="metodo"><svg class="angulos" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 230 175 0 500 226 325 480 560 560 420 900M200 900V852L345 900M1130 0V330L1430 420 1600 170"/></svg>
+  <h2 data-e data-en="Our <b>method</b>:">Nosso <b>método</b>:</h2>
+  <ul class="numeros">
+    <li class="cada" style="--b:0.2"><strong data-conta="16">16</strong><h3 data-en="Interviews conducted">Entrevistas realizadas</h3><p data-en="Script with 9 questions">Roteiro com 9 perguntas</p></li>
+    <li class="cada" style="--b:0.55"><strong data-conta="37">37</strong><h3 data-en="Answers collected">Respostas obtidas</h3><p data-en="In an online form">Em formulário online</p></li>
+    <li class="cada" style="--b:0.9"><strong data-conta="3">3</strong><h3 data-en="Scenarios built">Cenários construídos</h3><p data-en="Based on the results">A partir dos resultados</p></li>
+  </ul>
+  <p class="rodape-f" data-e style="--d:1.3"><span data-en="Understanding the audience">Entendimento do público</span></p>
+</section>
+
+<section class="tela fase1 habitos" id="habitos"><svg class="angulos" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 230 175 0 500 226 325 480 560 560 420 900M200 900V852L345 900M1130 0V330L1430 420 1600 170"/></svg>
+  <h2 data-e data-en="What the data <b>guides</b>:">O que os dados <b>orientam</b>:</h2>
+  <div class="graficos">
+    <article class="cada" style="--b:0.2">
+      <h3 data-en="Bedroom and living room make up <b>80%</b> of the answers">Quarto e sala concentram <b>80%</b> das respostas</h3>
+      <p class="pergunta" data-en="In which room of the house do you use it most?">Em que ambiente da casa você mais usa?</p>
+      <dl><div class="alto" style="--v:48.6;--i:0"><dt data-en="Bedroom">Quarto</dt><dd><i></i><span data-en="48.6%">48,6%</span></dd></div><div class="alto" style="--v:31.4;--i:1"><dt data-en="Living room">Sala de estar</dt><dd><i></i><span data-en="31.4%">31,4%</span></dd></div><div class="" style="--v:14.3;--i:2"><dt data-en="Kitchen">Cozinha</dt><dd><i></i><span data-en="14.3%">14,3%</span></dd></div><div class="" style="--v:5.7;--i:3"><dt data-en="Home office">Escritório</dt><dd><i></i><span data-en="5.7%">5,7%</span></dd></div></dl>
+      <p class="orienta"><b data-en="What to do:">O que fazer:</b> <span data-en="Explore situations in the rooms of the house.">Explorar situações nos ambientes da casa.</span></p>
+    </article>
+    <article class="cada" style="--b:0.7">
+      <h3 data-en="Music is the main use for <b>half</b> of the sample">Música é o principal uso para <b>metade</b> da amostra</h3>
+      <p class="pergunta" data-en="Which feature do you use most?">Qual funcionalidade você mais usa?</p>
+      <dl><div class="alto" style="--v:50;--i:0"><dt data-en="Music">Música</dt><dd><i></i><span data-en="50%">50%</span></dd></div><div class="" style="--v:17.6;--i:1"><dt data-en="Alarm">Alarme</dt><dd><i></i><span data-en="17.6%">17,6%</span></dd></div><div class="" style="--v:14.7;--i:2"><dt data-en="Smart home">Smart home</dt><dd><i></i><span data-en="14.7%">14,7%</span></dd></div><div class="" style="--v:11.8;--i:3"><dt data-en="Timer">Timer</dt><dd><i></i><span data-en="11.8%">11,8%</span></dd></div><div class="" style="--v:5.9;--i:4"><dt data-en="Other">Outros</dt><dd><i></i><span data-en="5.9%">5,9%</span></dd></div></dl>
+      <p class="orienta"><b data-en="What to do:">O que fazer:</b> <span data-en="Investigate possibilities beyond the basic functions.">Investigar possibilidades além das funções básicas.</span></p>
+    </article>
+    <article class="cada" style="--b:1.2">
+      <h3 data-en="<b>Half</b> use it while doing housework"><b>Metade</b> usa durante tarefas domésticas</h3>
+      <p class="pergunta" data-en="At what times of the day do you use it most?">Em quais momentos do dia você mais usa?</p>
+      <dl><div class="alto" style="--v:50;--i:0"><dt data-en="Housework">Tarefas domésticas</dt><dd><i></i><span data-en="50%">50%</span></dd></div><div class="" style="--v:26.7;--i:1"><dt data-en="Waking up">Ao acordar</dt><dd><i></i><span data-en="26.7%">26,7%</span></dd></div><div class="" style="--v:13.3;--i:2"><dt data-en="Work and study">Trabalho e estudo</dt><dd><i></i><span data-en="13.3%">13,3%</span></dd></div><div class="" style="--v:10;--i:3"><dt data-en="Cooking">Cozinhando</dt><dd><i></i><span data-en="10%">10%</span></dd></div></dl>
+      <p class="orienta"><b data-en="What to do:">O que fazer:</b> <span data-en="Show the activity happening along with the use.">Mostrar a atividade acontecendo junto ao uso.</span></p>
+    </article>
+  </div>
+  <p class="rodape-f" data-e style="--d:2.2" data-en="Small sample. The results indicate trends and do not represent the whole population.">Amostra pequena. Os resultados indicam tendências e não representam toda a população.</p>
+</section>
+
+<section class="tela fase1 cenarios" id="cenarios"><svg class="angulos" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 230 175 0 500 226 325 480 560 560 420 900M200 900V852L345 900M1130 0V330L1430 420 1600 170"/></svg>
+  <div class="cabeca" data-e><h2 data-en="Building the <b>scenarios</b>:">Construção dos <b>cenários</b>:</h2><p data-en="our research reflected in real scenarios of use.">nossa pesquisa refletida em cenários reais de uso.</p></div>
+  <ul class="fases">
+    <li class="cada" style="--b:0.5"><p class="n"><span data-en="Scenario">Cenário</span> 01</p>
+      <div class="trava" aria-hidden="true"><img src="i/cadeado.webp" width="300" height="417" alt="" loading="lazy" decoding="async"><b data-en="Locked">Bloqueado</b><span data-en="keep up your progress...">continue seu progresso...</span></div>
+      <div class="carga" aria-hidden="true"><i></i><span>Loading...</span><b data-en="Selected">Selecionado</b><span data-en="in progress">em andamento</span></div>
+      <div class="ficha"><img src="i/marina.webp" width="461" height="455" alt="Desenho de Marina acenando, com a bolsa no ombro." data-en-alt="Drawing of Marina waving, bag on her shoulder." loading="lazy" decoding="async">
+        <h3>Marina</h3><p class="quem" data-en="the busy one">a ocupada</p><p class="onde" data-en="37, in the kitchen">37 anos, na cozinha</p>
+        <blockquote data-en="Uses the speaker now and then, just to make everyday life easier.">Usa o speaker de vez em quando, só para facilitar o dia a dia.</blockquote>
+        <p class="voz" data-en="“WAAW, set a 12-minute timer.”">“WAAW, coloca um timer de 12 minutos.”</p>
+        <button type="button" data-amplia="hq-marina" data-src="i/hq-marina.webp" class=ler><span data-en="Read the comic">Ler o quadrinho</span><img src="i/hq-marina.webp" width="800" height="450" alt="Quadrinho da Marina: na cozinha, ela pergunta à caixa quanto falta para a carne, a previsão do tempo e os compromissos do dia." data-en-alt="Marina’s comic: in the kitchen, she asks the speaker how long until the meat is done, the weather forecast and the day’s appointments." loading="lazy" decoding="async"></button></div></li>
+    <li class="cada" style="--b:1.8"><p class="n"><span data-en="Scenario">Cenário</span> 02</p>
+      <div class="trava" aria-hidden="true"><img src="i/cadeado.webp" width="300" height="417" alt="" loading="lazy" decoding="async"><b data-en="Locked">Bloqueado</b><span data-en="keep up your progress...">continue seu progresso...</span></div>
+      <div class="carga" aria-hidden="true"><i></i><span>Loading...</span><b data-en="Selected">Selecionado</b><span data-en="in progress">em andamento</span></div>
+      <div class="ficha"><img src="i/caio-p.webp" width="461" height="455" alt="Desenho de Caio, de óculos e barba, espiando pela porta." data-en-alt="Drawing of Caio, with glasses and a beard, peeking through the door." loading="lazy" decoding="async">
+        <h3>Caio</h3><p class="quem" data-en="the gamer">o gamer</p><p class="onde" data-en="32, in the living room">32 anos, na sala de estar</p>
+        <blockquote data-en="Connects the home to the rhythm of his own life.">Conecta sua casa ao ritmo da própria vida.</blockquote>
+        <p class="voz" data-en="“WAAW, turn on gamer mode.”">“WAAW, ativar modo gamer.”</p>
+        <button type="button" data-amplia="hq-caio" data-src="i/hq-caio-1.webp" class=ler><span data-en="Read the comic">Ler o quadrinho</span><img src="i/hq-caio-1.webp" width="640" height="640" alt="Quadrinho do Caio, página 1 de 5." data-en-alt="Caio’s comic, page 1 of 5." loading="lazy" decoding="async"></button><button type="button" data-amplia="hq-caio" data-src="i/hq-caio-2.webp" class=pg hidden><img src="i/hq-caio-2.webp" width="640" height="640" alt="Quadrinho do Caio, página 2 de 5." data-en-alt="Caio’s comic, page 2 of 5." loading="lazy" decoding="async"></button><button type="button" data-amplia="hq-caio" data-src="i/hq-caio-3.webp" class=pg hidden><img src="i/hq-caio-3.webp" width="640" height="640" alt="Quadrinho do Caio, página 3 de 5." data-en-alt="Caio’s comic, page 3 of 5." loading="lazy" decoding="async"></button><button type="button" data-amplia="hq-caio" data-src="i/hq-caio-4.webp" class=pg hidden><img src="i/hq-caio-4.webp" width="640" height="640" alt="Quadrinho do Caio, página 4 de 5." data-en-alt="Caio’s comic, page 4 of 5." loading="lazy" decoding="async"></button><button type="button" data-amplia="hq-caio" data-src="i/hq-caio-5.webp" class=pg hidden><img src="i/hq-caio-5.webp" width="640" height="640" alt="Quadrinho do Caio, página 5 de 5." data-en-alt="Caio’s comic, page 5 of 5." loading="lazy" decoding="async"></button></div></li>
+    <li class="cada" style="--b:3.1"><p class="n"><span data-en="Scenario">Cenário</span> 03</p>
+      <div class="trava" aria-hidden="true"><img src="i/cadeado.webp" width="300" height="417" alt="" loading="lazy" decoding="async"><b data-en="Locked">Bloqueado</b><span data-en="keep up your progress...">continue seu progresso...</span></div>
+      <div class="carga" aria-hidden="true"><i></i><span>Loading...</span><b data-en="Selected">Selecionado</b><span data-en="in progress">em andamento</span></div>
+      <div class="ficha"><img src="i/julia.webp" width="461" height="455" alt="Desenho de Júlia estudando, com o rosto apoiado na mão." data-en-alt="Drawing of Júlia studying, with her face resting on her hand." loading="lazy" decoding="async">
+        <h3>Júlia</h3><p class="quem" data-en="the student">a estudante</p><p class="onde" data-en="21, in the home office">21 anos, no escritório</p>
+        <blockquote data-en="Makes everything happen without stopping what she is doing.">Faz tudo acontecer sem parar o que está fazendo.</blockquote>
+        <p class="voz" data-en="“WAAW, I’m going to study for 25 minutes.”">“WAAW, vou estudar por 25 minutos.”</p>
+        <button type="button" data-amplia="hq-julia" data-src="i/hq-julia-1.webp" class=ler><span data-en="Read the comic">Ler o quadrinho</span><img src="i/hq-julia-1.webp" width="720" height="720" alt="Quadrinho da Júlia, página 1 de 3." data-en-alt="Júlia’s comic, page 1 of 3." loading="lazy" decoding="async"></button><button type="button" data-amplia="hq-julia" data-src="i/hq-julia-2.webp" class=pg hidden><img src="i/hq-julia-2.webp" width="720" height="720" alt="Quadrinho da Júlia, página 2 de 3." data-en-alt="Júlia’s comic, page 2 of 3." loading="lazy" decoding="async"></button><button type="button" data-amplia="hq-julia" data-src="i/hq-julia-3.webp" class=pg hidden><img src="i/hq-julia-3.webp" width="720" height="720" alt="Quadrinho da Júlia, página 3 de 3." data-en-alt="Júlia’s comic, page 3 of 3." loading="lazy" decoding="async"></button></div></li>
+  </ul>
+</section>
+
+<section class="tela roxo selecao" id="caio"><svg class="onda" viewBox="0 0 1600 700" preserveAspectRatio="none" aria-hidden="true"><path class="halo" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/><path class="fio" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/></svg>
+  <div class="painel esq" aria-hidden="true"></div><div class="painel dir" aria-hidden="true"></div>
+  <h2 data-e data-en="SCENARIO">CENÁRIO</h2>
+  <div class="carta-caio"><svg class="neon" aria-hidden="true"><rect class="halo" width="100%" height="100%" rx="44" pathLength="1"/><rect class="fio" width="100%" height="100%" rx="44" pathLength="1"/></svg>
+    <p class="nome">Caio</p><p class="tipo" data-en="the gamer">o gamer</p>
+    <p class="nivel"><span>level</span> <b data-conta="32">32</b></p><i class="est3" aria-hidden="true"></i>
+    <img src="i/gamer-caio.webp" width="492" height="573" alt="Desenho de Caio com gorro verde e uma espada, fazendo sinal de positivo." data-en-alt="Drawing of Caio with a green cap and a sword, giving a thumbs up." loading="lazy" decoding="async">
+    <a class="comeca" href="#historia" data-en="start?">começar?</a>
+    <svg class="cursor" viewBox="0 0 12 18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a0216" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2H8v1h1v2h1v2H9v1H7v-1H6v-2H5v-2H4v1H3v1H2v1H0z"/><path fill="#fff" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2h1v2H7v-2H6v-2H5v-1H4v1H3v1H2v1H1z"/></svg>
+  </div><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span>
+</section>
+
+<section class="tela historia" id="historia">
+  <h2 data-e data-en="Caio, the gamer">Caio, o gamer</h2>
+  <ol class="hq">
+    <li class="cada q1" style="--b:0.2"><div role="img" aria-label="Caio trabalha no computador, no escuro. A luz do ambiente acende." data-en-label="Caio works at the computer, in the dark. The lights come on."><img src="i/q1a.webp" width="900" height="586" alt="" class="a" loading="lazy" decoding="async"><img src="i/q1b.webp" width="900" height="631" alt="" class="b" loading="lazy" decoding="async"></div></li>
+    <li class="cada q2" style="--b:1.5"><div role="img" aria-label="Ao lado dele, o speaker acende junto." data-en-label="Beside him, the speaker lights up too."><img src="i/q2a.webp" width="543" height="806" alt="" class="a" loading="lazy" decoding="async"><img src="i/q2b.webp" width="560" height="715" alt="" class="b" loading="lazy" decoding="async"></div></li>
+    <li class="cada q3" style="--b:2.7"><div role="img" aria-label="Caio levanta da mesa, surpreso com a hora." data-en-label="Caio gets up from the desk, surprised by the time."><img src="i/q3.webp" width="640" height="699" alt="" class="" loading="lazy" decoding="async"></div></li>
+    <li class="cada q4" style="--b:3.7"><div role="img" aria-label="Close no rosto dele: Eu tô atrasado!" data-en-label="Close-up of his face: I’m late!"><img src="i/q4.webp" width="800" height="385" alt="" class="" loading="lazy" decoding="async"></div></li>
+    <li class="cada q5" style="--b:4.9"><div role="img" aria-label="A mão dele pega o speaker pela parte de cima e o levanta da mesa." data-en-label="His hand grabs the speaker by the top and lifts it off the desk."><img src="i/mesa.webp" width="778" height="494" alt="" class="mesa" loading="lazy" decoding="async"><img src="i/solo.webp" width="390" height="610" alt="" class="solo" loading="lazy" decoding="async"><img src="i/mao.webp" width="668" height="376" alt="" class="mao" loading="lazy" decoding="async"><img src="i/pega.webp" width="418" height="730" alt="" class="pega" loading="lazy" decoding="async"></div></li>
+    <li class="cada q6" style="--b:6.9"><div role="img" aria-label="Em outro cômodo, ele encaixa o speaker na base de carregamento." data-en-label="In another room, he docks the speaker on the charging base."><img src="i/q6a.webp" width="700" height="838" alt="" class="a" loading="lazy" decoding="async"><img src="i/q6b.webp" width="700" height="838" alt="" class="b" loading="lazy" decoding="async"></div></li>
+    <li class="cada q7" style="--b:8.1"><div role="img" aria-label="Diante da TV, o ambiente inteiro entra no modo gamer." data-en-label="In front of the TV, the whole room switches to gamer mode."><img src="i/q7a.webp" width="1100" height="643" alt="" class="a" loading="lazy" decoding="async"><img src="i/q7b.webp" width="1100" height="655" alt="" class="b" loading="lazy" decoding="async"></div></li>
+    <li class="cada q8" style="--b:9.4"><div role="img" aria-label="Caio chega à sala com o controle na mão." data-en-label="Caio arrives in the living room, controller in hand."><img src="i/q8a.webp" width="700" height="661" alt="" class="" loading="lazy" decoding="async"></div></li>
+    <li class="cada q9" style="--b:10.4"><div role="img" aria-label="Caio senta no sofá e joga." data-en-label="Caio sits on the couch and plays."><img src="i/q8b.webp" width="700" height="686" alt="" class="" loading="lazy" decoding="async"></div><b class="fim" data-en="the end.">fim.</b></li>
+  </ol>
+</section>
+
+<section class="tela roxo requisitos" id="requisitos"><svg class="onda" viewBox="0 0 1600 700" preserveAspectRatio="none" aria-hidden="true"><path class="halo" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/><path class="fio" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/></svg>
+  <div class="lado"><h2 data-e data-en="REQUIREMENTS">REQUISITOS</h2>
+    <div class="legenda" data-e style="--d:.3"><p data-en="legend:">legenda:</p><ul><li><i class="est n1 de3" aria-hidden="true"></i><b data-en="common">comum</b></li><li><i class="est n2 de3" aria-hidden="true"></i><b data-en="improvement">melhoria</b></li><li><i class="est n3 de3" aria-hidden="true"></i><b data-en="distinctive">diferencial</b></li></ul></div></div>
+  <ul class="cartas">
+    <li class="cada comum" style="--b:0.9;--k:0"><div class="gira"><div class="frente"><div class="dentro-c">
+      <p class="topo-c"><b data-en="Common">Comum</b><span data-en="Standard">Padrão</span><i aria-hidden="true"><u></u><u class="v"></u></i></p>
+      <h3 data-en="Essential requirements">Requisitos essenciais</h3><h4 data-en="Aesthetic and formal">Estético-formal</h4><ul><li data-en="Neutral language for home environments.">Linguagem neutra para ambientes domésticos.</li></ul><h4 data-en="Function">Função</h4><ul><li data-en="Integrated audio and voice assistant.">Áudio e assistente de voz integrado.</li><li data-en="Wi-Fi and Bluetooth connection.">Conexão por Wi-Fi e Bluetooth.</li><li data-en="Compatibility with streaming services.">Compatibilidade com serviços de streaming.</li></ul><h4 data-en="Interaction">Interação</h4><ul><li data-en="Essential physical controls.">Controles físicos essenciais.</li><li data-en="Physical button to mute the microphone.">Botão físico para silenciar o microfone.</li><li data-en="Setup and control app.">Aplicativo de configuração e controle.</li></ul><h4 data-en="Technological components">Componentes tecnológicos</h4><ul><li data-en="Power supply input.">Entrada para fonte de energia.</li><li data-en="Built-in microphones.">Microfones integrados.</li></ul>
+      <p class="barra-c" aria-hidden="true"><u></u><u class="v"></u><u class="v"></u></p></div></div>
+      <img class="verso" src="i/verso.webp" width="460" height="644" alt="" loading="lazy" decoding="async"></div></li>
+    <li class="cada rara" style="--b:1.7;--k:1"><div class="gira"><div class="frente"><div class="dentro-c">
+      <p class="topo-c"><b data-en="Rare">Rara</b><span data-en="Improvement">Melhoria</span><i aria-hidden="true"><u></u><u></u><u></u></i></p>
+      <h3 data-en="Evolution based on research">Evolução a partir da pesquisa</h3><h4 data-en="Aesthetic and formal">Estético-formal</h4><ul><li data-en="Takes up less space without compromising acoustic performance.">Ocupa menos espaço sem comprometer o desempenho acústico.</li><li data-en="Allows aesthetic customization.">Permite personalização estética.</li></ul><h4 data-en="Function">Função</h4><ul><li data-en="Commands better understood in noisy environments.">Comandos mais compreensíveis em ambientes ruidosos.</li></ul><h4 data-en="Physical interaction">Interação física</h4><ul><li data-en="Weight and dimensions make it easier to carry and grip.">Peso e dimensões facilitam transporte e pega.</li></ul><h4 data-en="Cognitive interaction">Interação cognitiva</h4><ul><li data-en="Intuitive app.">Aplicativo intuitivo.</li><li data-en="Visual and sound feedback.">Feedback visual e sonoro.</li></ul>
+      <p class="barra-c" aria-hidden="true"><u></u><u></u><u class="v"></u></p></div></div>
+      <img class="verso" src="i/verso.webp" width="460" height="644" alt="" loading="lazy" decoding="async"></div></li>
+    <li class="cada lendaria" style="--b:2.5;--k:2"><div class="gira"><div class="frente"><div class="dentro-c">
+      <p class="topo-c"><b data-en="Legendary">Lendária</b><span data-en="Distinctive">Diferencial</span><i aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i></p>
+      <h3 data-en="Requirements that set it apart">Requisitos de diferenciação</h3><h4 data-en="Aesthetic and formal">Estético-formal</h4><ul><li data-en="Acoustic fabric protected against splashes and dust.">Tecido acústico protegido contra respingos e poeira.</li><li data-en="Diffuse lighting integrated into the material.">Iluminação difusa integrada ao material.</li></ul><h4 data-en="Function">Função</h4><ul><li data-en="More fluid, human answers.">Respostas mais fluidas e humanas.</li><li data-en="Routines and automations processed locally.">Rotinas e automações processadas localmente.</li></ul><h4 data-en="Cognitive interaction">Interação cognitiva</h4><ul><li data-en="Custom wake word.">Palavra de ativação personalizada.</li><li data-en="Dynamic voice profiles.">Perfis de voz dinâmicos.</li></ul><h4 data-en="Technological components">Componentes tecnológicos</h4><ul><li data-en="Charging base or internal battery.">Base de carregamento ou bateria interna.</li><li data-en="Auracast for multiple devices.">Auracast para múltiplos dispositivos.</li></ul>
+      <p class="barra-c" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></p></div></div>
+      <img class="verso" src="i/verso.webp" width="460" height="644" alt="" loading="lazy" decoding="async"></div></li>
+  </ul>
+</section>
+
+<section class="tela roxo jornada" id="jornada"><svg class="onda" viewBox="0 0 1600 700" preserveAspectRatio="none" aria-hidden="true"><path class="halo" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/><path class="fio" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/></svg>
+  <h2 data-e data-en="THE JOURNEY:">A JORNADA:</h2>
+  <p class="sub" data-e style="--d:.15" data-en="Hand drawings and sketches until we found the ideal aesthetic and formal solution.">Desenhos manuais e rascunhos até encontrarmos a solução estético-formal ideal.</p>
+  <div class="fotos">
+    <img src="i/r1.webp" width="450" height="655" alt="Folhas com esboços do speaker em caneta vermelha e verde, espalhadas na mesa." data-en-alt="Sheets with sketches of the speaker in red and green pen, spread on the table." loading="lazy" decoding="async" class="cada f1" style="--b:.5;--g:-9deg">
+    <img src="i/r3.webp" width="506" height="394" alt="Quatro folhas com variações de forma, lado a lado na mesa." data-en-alt="Four sheets with shape variations, side by side on the table." loading="lazy" decoding="async" class="cada f3" style="--b:1.1;--g:7deg">
+    <img src="i/r4.webp" width="506" height="263" alt="Páginas de caderno com dezenas de rascunhos pequenos." data-en-alt="Notebook pages with dozens of small sketches." loading="lazy" decoding="async" class="cada f4" style="--b:1.7;--g:-6deg">
+    <img src="i/r2.webp" width="550" height="655" alt="Dois desenhos a lápis do speaker encaixado na base, já próximos da forma final." data-en-alt="Two pencil drawings of the speaker docked on its base, already close to the final shape." loading="lazy" decoding="async" class="cada f2" style="--b:2.3;--g:8deg">
+  </div>
+</section>
+
+<section class="tela cinza atributos" id="atributos">
+  <header class="faixa lisa"><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span><h2 data-en="VALUE ATTRIBUTES">ATRIBUTOS DE VALOR</h2></header>
+  <div class="cena"><div class="palco p169"><img src="i/atributos.webp" width="1920" height="1080" alt="WAP Deck visto de frente, encaixado na base." data-en-alt="WAP Deck seen from the front, docked on its base." loading="lazy" decoding="async" class="base"></div>
+  <ul class="valores"><li class="res" data-en="RESILIENT">RESILIENTE</li><li class="geo" data-letras data-en="GEOMETRIC">GEOMÉTRICO</li><li class="sut" data-en="SUBTLE">SUTIL</li></ul></div>
+</section>
+
+<section class="tela cinza vista frontal" id="frontal">
+  <header class="faixa"><h2 data-en="front view">vista frontal</h2><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span></header>
+  <div class="cena"><div class="palco"><img src="i/frontal.webp" width="1920" height="879" alt="WAP Deck visto de frente: corpo preto de malha em relevo, anel de luz e base metálica com o logotipo Wap." data-en-alt="WAP Deck seen from the front: black body in embossed mesh, light ring and metal base with the Wap logo." loading="lazy" decoding="async" class="base">
+    <i class="anel af"></i><i class="gota" style="--x:43.4;--y:52;--t:0;--l:-1;--m:1"></i><i class="gota" style="--x:52;--y:38;--t:0.18;--l:1;--m:0.8"></i><i class="gota" style="--x:57.5;--y:60;--t:0.34;--l:1;--m:1.15"></i><i class="gota" style="--x:46.8;--y:69;--t:0.5;--l:-1;--m:0.9"></i><i class="gota" style="--x:54.4;--y:49;--t:0.72;--l:1;--m:0.7"></i><i class="gota" style="--x:44.6;--y:41;--t:0.86;--l:-1;--m:0.75"></i><i class="gota" style="--x:50.2;--y:63;--t:1.05;--l:-1;--m:1.05"></i><i class="gota" style="--x:56;--y:74;--t:1.2;--l:1;--m:0.85"></i>
+    <svg class="linhas" viewBox="0 0 1920 880" aria-hidden="true"><path class="" pathLength="1" d="M629 416L928 318"/><path class="" pathLength="1" d="M1259 207L1453 286"/></svg></div>
+  <ul class="notas">
+    <li class="cada n-malha" style="--b:.5"><span class="lupa"><img src="i/d-malha.webp" width="346" height="114" alt="" class="" loading="lazy" decoding="async"></span><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><div><b data-en="Coating protects from splashes and dust">Revestimento protege de respingos e poeira</b><small data-en="Steel plate + thin polyester/non-woven mesh">Chapa de aço + tela fina de poliéster/non-woven (tecido não tecido)</small></div></li>
+    <li class="cada n-luz" style="--b:.9"><span class="lupa"><img src="i/d-luz.webp" width="254" height="176" alt="" class="" loading="lazy" decoding="async"><i class="anel ad"></i></span><p><span class="est n2" role="img" aria-label="Melhoria" data-en-label="Improvement"></span><b data-en="Customizable light (via app)">Luz personalizável (via app)</b></p><span class="cores" aria-hidden="true"><i></i></span><p><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><b data-en="Dynamic lighting">Iluminação dinâmica</b></p></li>
+  </ul></div>
+</section>
+
+<section class="tela cinza vista traseira" id="traseira">
+  <header class="faixa"><h2 data-en="back view">vista traseira</h2><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span></header>
+  <div class="cena"><div class="palco"><img src="i/traseira.webp" width="1920" height="881" alt="WAP Deck visto de trás: chave do microfone na malha e entrada de energia na base." data-en-alt="WAP Deck seen from the back: microphone switch on the mesh and power input on the base." loading="lazy" decoding="async" class="base">
+    <i class="anel at"></i><i class="chave"><i></i></i>
+    <svg class="linhas" viewBox="0 0 1920 881" aria-hidden="true"><path class="verm" pathLength="1" d="M623 277L768 218"/><path class="" pathLength="1" d="M1013 262L1350 254"/><path class="" pathLength="1" d="M501 678L979 774"/></svg></div>
+  <ul class="notas">
+    <li class="cada n-verm" style="--b:.5"><b data-en="Visual feedback (red light showing the microphone is muted).">Feedback visual (luz vermelha indicando microfone silenciado).</b></li>
+    <li class="cada n-chave" style="--b:.8"><span class="lupa"><img src="i/d-tecido.webp" width="300" height="184" alt="" class="" loading="lazy" decoding="async"><i class="chave"><i></i></i></span><span class="est n1" role="img" aria-label="Comum" data-en-label="Common"></span><b data-en="Manual SWITCH to mute the microphone">SWITCH manual para silenciar microfone</b></li>
+    <li class="cada n-tomada" style="--b:1.1"><span class="lupa"><img src="i/d-tomada.webp" width="234" height="228" alt="" class="" loading="lazy" decoding="async"></span><span class="est n1" role="img" aria-label="Comum" data-en-label="Common"></span><b data-en="Power supply input">Entrada para fonte de energia</b></li>
+  </ul></div>
+</section>
+
+<section class="tela cinza vista explodida" id="explodida">
+  <header class="faixa"><h2 data-en="exploded view">vista explodida</h2><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span></header>
+  <div class="cena"><div class="palco p911"><img src="i/base.webp" width="1920" height="911" alt="" loading="lazy" decoding="async" class="base"><i class="clarao"></i>
+    <div class="poco"><div class="sobe" role="img" aria-label="Botão, corpo e base do WAP Deck separados. O corpo desce e se encaixa sozinho na base de carregamento." data-en-label="Knob, body and base of the WAP Deck taken apart. The body comes down and docks by itself on the charging base."><img src="i/corpo.webp" width="387" height="526" alt="" class="corpo-p" loading="lazy" decoding="async"><i class="anel ae"></i><img src="i/botao.webp" width="72" height="32" alt="" class="botao-p" loading="lazy" decoding="async"></div></div>
+    <svg class="linhas" viewBox="0 0 1920 911" aria-hidden="true"><path class="lb" pathLength="1" d="M550 260L924 81"/><path class="lp" pathLength="1" d="M1378 378L1090 668"/></svg></div>
+  <ul class="notas">
+    <li class="cada n-botao" style="--b:1.6"><span class="lupa"><span class="volume"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trilho" cx="50" cy="50" r="46" pathLength="100"/><circle class="nivel-v" cx="50" cy="50" r="46" pathLength="100"/></svg><img src="i/d-giro.webp" width="260" height="260" alt="" class="giro" loading="lazy" decoding="async"><img src="i/d-liga.webp" width="260" height="260" alt="" class="liga" loading="lazy" decoding="async"></span><img src="i/d-botao.webp" width="234" height="189" alt="" class="persp" loading="lazy" decoding="async"></span><span class="est n1" role="img" aria-label="Comum" data-en-label="Common"></span><div><b data-en="Rotating volume knob + power button">Botão de volume giratório + botão liga/desliga</b><small data-en="Physically isolated. One does not interfere with the other.">Fisicamente isolados. Um não interfere no outro.</small></div></li>
+    <li class="cada n-pogo" style="--b:2"><span class="lupa" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><div><b data-en="Charging base with a simple connector">Base de carregamento com conector simples</b><small data-en="Metal contacts (pogo pins) with neodymium magnets to <b>dock by itself</b>">Contatos metálicos (pogo pins) com ímãs de neodímio para <b>encaixar sozinho</b></small></div></li>
+  </ul></div>
+</section>
+
+<section class="tela cinza vista habilidades" id="habilidades">
+  <header class="faixa"><h2 data-en="passive skills <small>(technological requirements)</small>">habilidades passivas <small>(requisitos tecnológicos)</small></h2><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span></header>
+  <div class="cena"><div class="palco"><img src="i/lateral.webp" width="1920" height="881" alt="WAP Deck visto de lado, encaixado na base, com o anel de luz aceso." data-en-alt="WAP Deck seen from the side, docked on its base, with the light ring on." loading="lazy" decoding="async" class="base">
+    <i class="anel al"></i><svg class="ondinhas" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 22q16 28 0 56M36 12q24 38 0 76M52 2q34 48 0 96"/></svg></div>
+  <ul class="notas">
+    <li class="cada h1" style="--b:.5"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14h20v20H14zM18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/><path d="m18.500 29 3.500-10 3.500 10M19.700 26h4.600M29.500 19v10"/></svg><div><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><p data-en="<em>mônica</em>, an artificial intelligence that is <b>really</b> intelligent"><em>mônica</em>, uma inteligência artificial <b>realmente</b> inteligente</p></div></li>
+    <li class="cada h2" style="--b:1.5"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 11v12c0 10-7 17-16 20C15 40 8 33 8 23V11z"/><path d="M17.500 22.500h13v10h-13zM20 22.500V19a4 4 0 0 1 8 0v3.500M24 26.500v2.500"/></svg><div><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><p data-en="Routines and automations are processed locally to protect your <b>sensitive data</b>.">Rotinas e automações são processadas localmente para proteger seus <b>dados sensíveis</b>.</p></div></li>
+    <li class="cada h3" style="--b:2.5"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 16v14M18.500 20v7M29.500 20v7M13 36a16 16 0 1 1 22 0M17.500 31.500a9.700 9.700 0 1 1 13 0"/></svg><div><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><p data-en="Connects speakers between friends, with <b>auracast</b>.">Permite conexão entre speakers de amigos, com <b>auracast</b>.</p></div></li>
+    <li class="cada h4" style="--b:3.5"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="24" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14"/></svg><div><span class="est n2" role="img" aria-label="Melhoria" data-en-label="Improvement"></span><p data-en="<b>Strategically positioned</b> microphones understand voice commands more easily">Microfones <b>estrategicamente posicionados</b> entendem comandos de voz mais facilmente</p></div></li>
+    <li class="cada h5" style="--b:4.5"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M20 43v-7h-5a4 4 0 0 1-4-4v-5l-4-2 4-7C11 10 17 5 24 5s12 5 12 11"/><path class="v1" d="M33 23c2 2 2 6 0 8"/><path class="v2" d="M37.500 20c4 4 4 10 0 14"/><path class="v3" d="M42 17c5.500 5.500 5.500 14.500 0 20"/></svg><div><span class="est n3" role="img" aria-label="Diferencial" data-en-label="Distinctive"></span><p data-en="Customizable wake word.">Palavra de ativação customizável.</p></div><span class="chama" aria-hidden="true"><i>“mônica”</i><i>“WAAW”</i><i>“radinho”</i></span></li>
+  </ul></div>
+</section>
+
+<section class="tela modo-gamer" id="modo-gamer">
+  <img src="i/gamer.webp" width="1920" height="1080" alt="WAP Deck aceso sobre a mesa de um computador, com um jogo de naves na tela e luzes magenta no ambiente." data-en-alt="WAP Deck lit on a computer desk, with a spaceship game on the screen and magenta lights in the room." loading="lazy" decoding="async" class="fundo">
+  <div class="noite" aria-hidden="true"></div><svg class="neon" aria-hidden="true"><rect class="halo" width="100%" height="100%" rx="44" pathLength="1"/><rect class="fio" width="100%" height="100%" rx="44" pathLength="1"/></svg>
+  <h2 class="so-leitor" data-en="Gamer mode">Modo gamer</h2>
+  <p class="comando" data-en="“WAAW, turn on gamer mode.”">“WAAW, ativar modo gamer.”</p>
+  <img src="i/caio.webp" width="440" height="687" alt="Desenho de Caio de jaqueta verde, com as mãos juntas." data-en-alt="Drawing of Caio in a green jacket, hands together." loading="lazy" decoding="async" class="caio">
+  <p class="balao"><b>Caio:</b> <i data-en="I approve.">Eu aprovo.</i></p><span class="marca-p" aria-hidden="true"><img src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></span>
+</section>
+
+<section class="tela roxo embalagem" id="embalagem"><svg class="onda" viewBox="0 0 1600 700" preserveAspectRatio="none" aria-hidden="true"><path class="halo" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/><path class="fio" d="M-10 470C230 260 330 160 500 170S760 470 930 330 1180 40 1610 420"/></svg><svg class="neon" aria-hidden="true"><rect class="halo" width="100%" height="100%" rx="44" pathLength="1"/><rect class="fio" width="100%" height="100%" rx="44" pathLength="1"/></svg>
+  <h2 data-e data-en="packaging">embalagem</h2>
+  <div class="vao"><div class="mundo" role="img" aria-label="A planificação da embalagem se dobra e vira a caixa do WAP Deck." data-en-label="The flat packaging folds up and becomes the WAP Deck box."><div class="caixa">
+    <div class="face l3"><img src="i/cx-l3.webp" width="381" height="509" alt="" loading="lazy" decoding="async"><i class="aba c3"><img src="i/cx-t3.webp" width="381" height="124" alt="" loading="lazy" decoding="async"></i><i class="aba b3"></i>
+      <div class="face l4"><img src="i/cx-l4.webp" width="510" height="509" alt="" loading="lazy" decoding="async"><i class="aba c4"><img src="i/wap.webp" width="545" height="302" alt="" loading="lazy" decoding="async"></i><i class="aba b4"></i></div>
+      <div class="face l2"><img src="i/cx-l2.webp" width="509" height="509" alt="" loading="lazy" decoding="async"><i class="aba c2"></i><i class="aba b2"><img src="i/cx-b2.webp" width="509" height="188" alt="" loading="lazy" decoding="async"></i>
+        <div class="face l1"><img src="i/cx-l1.webp" width="383" height="509" alt="" loading="lazy" decoding="async"><i class="aba c1"></i><i class="aba b1"></i></div></div></div>
+  </div></div></div>
+  <img src="i/recorte.webp" width="897" height="645" alt="WAP Deck encaixado na base, ao lado da caixa." data-en-alt="WAP Deck docked on its base, beside the box." loading="lazy" decoding="async" class="ao-lado">
+</section>
+
+<section class="tela cinza final" id="final">
+  <div class="cena"><div class="palco p169"><img src="i/azul.webp" width="1920" height="1080" alt="WAP Deck sob luz azul e rosa, com o corpo flutuando acima da base." data-en-alt="WAP Deck under blue and pink light, with the body floating above the base." loading="lazy" decoding="async" class="base"></div></div><svg class="neon" aria-hidden="true"><rect class="halo" width="100%" height="100%" rx="44" pathLength="1"/><rect class="fio" width="100%" height="100%" rx="44" pathLength="1"/></svg>
+  <p class="lema" aria-hidden="true"><img class="branco" src="i/marca-b.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"><img class="rosa" src="i/marca-m.webp" width="1027" height="450" alt="" loading="lazy" decoding="async"></p>
+  <p class="slogan" data-en="<span>at your</span> <span><b>rhythm</b>,</span> <span>your <b>way</b>.</span>"><span>no seu</span> <span><b>ritmo</b>, do</span> <span>seu <b>jeito</b>.</span></p>
+</section>
+
+<div class="equipe" id="equipe"><h2 data-en="Made together by">Feito em grupo por</h2><ul><li>André Meireles</li><li>Eloisa Borsatto</li><li>Gustavo Moreira</li><li>Hadhija Hayd</li><li>Victor Maruo</li><li>Wyllams Brito</li></ul>
+<p data-en="Interactive page directed by Wyllams&nbsp;Brito, with code and animation made with AI&nbsp;support.">Página interativa com direção de Wyllams&nbsp;Brito, código e animação com apoio de&nbsp;IA.</p></div>
+</div>
+</main>
+
+<footer id="rodape"><button id="volta" type="button"><svg class="ico cima" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg><span data-en="Back to top">De volta ao topo</span></button>
+<p data-en="© 2027 Wyllams Brito. All rights reserved.">© 2027 Wyllams Brito. Todos os direitos reservados.</p>
+<button type="button" data-medicao data-en="I use analytics to improve this portfolio's browsing experience. Learn&nbsp;more">Uso analytics para aprimorar a navegação deste portfólio. Saiba&nbsp;mais</button></footer>
+<script src="deck.js?v=1"></script>
+<script src="../paginas.js?v=3"></script>
+<script src="../menu.js?v=3"></script>
+</body>
+</html>

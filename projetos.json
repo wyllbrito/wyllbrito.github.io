@@ -52,6 +52,29 @@
     },
     {
       "titulo": {
+        "pt": "WAP Deck",
+        "en": "WAP Deck"
+      },
+      "tag": [
+        {
+          "pt": "Design de Produto",
+          "en": "Product Design"
+        },
+        {
+          "pt": "Pesquisa",
+          "en": "Research"
+        }
+      ],
+      "descricao": {
+        "pt": "Um smart speaker para a WAP, com assinatura de som WAAW by ALOK. Da pesquisa com quem usa em casa até o produto, a base e a embalagem, apresentados à empresa. Projeto acadêmico em grupo.",
+        "en": "A smart speaker for WAP, with sound signature by WAAW by ALOK. From research with people who use one at home to the product, the base and the packaging, presented to the company. Academic group project."
+      },
+      "capa": "capas/wap-deck.webp",
+      "secao": "principal",
+      "endereco": "wap-deck/"
+    },
+    {
+      "titulo": {
         "pt": "SKAMBO",
         "en": "SKAMBO"
       },
