@@ -20,8 +20,8 @@
   const T = k => (translations[currentLang] || translations.pt)[k] || translations.pt[k] || '';
   const t = c => typeof c === 'string' ? c : (c ? (c[currentLang] || c.pt || '') : '');
   const mensagens = {
-    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.', youtube: 'Ver no YouTube', novaAba: ' (abre em nova aba)' },
-    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.', youtube: 'Watch on YouTube', novaAba: ' (opens in a new tab)' }
+    pt: { ausente: 'Projeto não encontrado.', erro: 'Não foi possível carregar este projeto.', repetir: 'Tentar novamente', bloco: 'Não foi possível exibir este bloco.', youtube: 'Ver no YouTube', novaAba: ' (abre em nova aba)', de: ' de ', capitulos: 'Capítulos' },
+    en: { ausente: 'Project not found.', erro: 'This project could not be loaded.', repetir: 'Try again', bloco: 'This block could not be displayed.', youtube: 'Watch on YouTube', novaAba: ' (opens in a new tab)', de: ' of ', capitulos: 'Chapters' }
   };
   const el = (tag, cls, txt) => {
     const e = document.createElement(tag);
@@ -301,6 +301,109 @@
     return s;
   }
 
+  // Leitor: os slides de um documento, um por vez, com atalhos para cada capítulo (como o e-book da Elaine).
+  function blocoLivro(b) {
+    const caps = (Array.isArray(b.capitulos) ? b.capitulos : [])
+      .map(c => ({ nome: t(c && c.nome), imagens: [].concat((c && c.imagens) || []).filter(u => typeof u === 'string' && u) }))
+      .filter(c => c.nome && c.imagens.length);
+    if (!caps.length) return null;
+    const titulo = t(b.titulo) || t(atual.titulo);
+    const s = el('section', 'livro mb-20');
+    s.setAttribute('aria-label', titulo);
+    const paginas = caps.flatMap((c, k) => c.imagens.map((url, j) => ({ url, k, nome: c.nome + (c.imagens.length > 1 ? ' ' + (j + 1) : '') })));
+    const total = paginas.length;
+
+    const cabeca = el('div', 'livro-cabeca');
+    const conta = el('span', 'livro-conta');
+    conta.setAttribute('aria-live', 'polite');
+    const lupa = el('button', 'paper-btn livro-lupa text-accent');
+    lupa.type = 'button';
+    lupa.innerHTML = ICONES.zoomMais;
+    lupa.setAttribute('aria-label', T('viewer-enlarge'));
+    const lado = el('div', 'livro-lado');
+    lado.append(conta, lupa);
+    cabeca.append(el('h2', H2, titulo), lado);
+
+    const faixa = el('div', 'livro-caps');
+    faixa.setAttribute('role', 'group');
+    faixa.setAttribute('aria-label', mensagens[currentLang].capitulos);
+    const primeira = caps.map((c, k) => paginas.findIndex(x => x.k === k));
+    faixa.append(...caps.map((c, k) => {
+      const chip = el('button', 'livro-cap', c.nome);
+      chip.type = 'button';
+      chip.addEventListener('click', () => ir(primeira[k], 'auto'));
+      return chip;
+    }));
+
+    const quadro = el('div', 'slides-rail livro-quadro');
+    const fita = el('div', 'livro-fita');
+    fita.tabIndex = 0;
+    fita.setAttribute('role', 'group');
+    fita.setAttribute('aria-label', titulo);
+    const indices = [];
+    paginas.forEach((x, n) => {
+      const alt = titulo + ': ' + x.nome;
+      indices.push(registrar(x.url, alt, titulo + ' · ' + caps[x.k].nome, n + 1, total));
+      imagens[indices[n]].segue = () => ir(n, 'auto');
+      const folha = el('div', 'zoomable');
+      const img = el('img');
+      img.src = x.url;
+      img.alt = alt;
+      img.width = 1390;
+      img.height = 782;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('click', () => visualizador.abrir(indices[n], lupa));
+      folha.appendChild(img);
+      fita.appendChild(folha);
+    });
+
+    const onde = () => Math.max(0, Math.min(total - 1, Math.round(fita.scrollLeft / (fita.clientWidth || 1))));
+    const ir = (n, modo = movimento()) => fita.scrollTo({ left: Math.max(0, Math.min(total - 1, n)) * fita.clientWidth, behavior: modo === 'auto' ? 'instant' : modo });
+    const botao = (lado, dir, rotulo) => {
+      const x = el('button', 'livro-seta livro-seta-' + lado + ' paper-btn text-accent');
+      x.type = 'button';
+      x.innerHTML = seta(lado);
+      x.setAttribute('aria-label', T(rotulo));
+      x.addEventListener('click', () => ir(onde() + dir));
+      return x;
+    };
+    const ant = botao('esq', -1, 'viewer-prev'), prox = botao('dir', 1, 'viewer-next');
+    let n = -1;
+    const marcar = () => {
+      if (!fita.clientWidth || onde() === n) return;
+      n = onde();
+      conta.textContent = (n + 1) + mensagens[currentLang].de + total;
+      ant.disabled = n === 0;
+      prox.disabled = n === total - 1;
+      [...faixa.children].forEach((c, k) => {
+        const ativo = k === paginas[n].k;
+        if (ativo && !c.classList.contains('is-active')) faixa.scrollTo({ left: c.offsetLeft - (faixa.clientWidth - c.offsetWidth) / 2, behavior: movimento() });
+        c.classList.toggle('is-active', ativo);
+        c.setAttribute('aria-pressed', String(ativo));
+      });
+    };
+    fita.addEventListener('scroll', marcar, { passive: true });
+    // Girar o celular muda a largura de cada slide: o leitor continua no mesmo.
+    let largura = 0;
+    new ResizeObserver(() => {
+      if (fita.clientWidth === largura) return;
+      const mesmo = Math.max(0, n);
+      largura = fita.clientWidth;
+      ir(mesmo, 'auto');
+      n = -1;
+      marcar();
+    }).observe(fita);
+    lupa.addEventListener('click', () => visualizador.abrir(indices[Math.max(0, n)], lupa));
+
+    quadro.append(fita, ant, prox);
+    s.append(cabeca);
+    if (t(b.texto)) s.append(el('p', 'livro-linha text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed', semPartir(t(b.texto))));
+    s.append(faixa, quadro);
+    s.deslocar = dir => ir(onde() + dir);
+    return s;
+  }
+
   const codigoYoutube = v => (String(v || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})|^([\w-]{11})$/) || []).slice(1).find(Boolean);
 
   function blocoVideo(b) {
@@ -322,7 +425,7 @@
 
   // Tela contínua: um projeto inteiro numa imagem só, montada por uma pasta própria do site
   // (tela.js e tela.css). Os arquivos só são baixados quando a página é aberta.
-  const VERSAO_TELA = '1';
+  const VERSAO_TELA = '2';
   const telas = {};
   function blocoTela(b) {
     const pasta = String(b.pasta || '');
@@ -500,7 +603,7 @@
 
     (Array.isArray(p.blocos) ? p.blocos : []).forEach((b, i) => {
       if (!b || typeof b !== 'object') return;
-      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, video: blocoVideo, tela: blocoTela, texto: blocoTexto }[b.bloco];
+      const fabrica = { imagem: blocoImagem, sequencia: blocoSequencia, slides: blocoSlides, livro: blocoLivro, video: blocoVideo, tela: blocoTela, texto: blocoTexto }[b.bloco];
       try {
         const secaoPronta = fabrica && fabrica(b, i);
         if (secaoPronta) view.appendChild(secaoPronta);
@@ -748,6 +851,7 @@
       dica.classList.remove('is-visible');
       img.removeAttribute('src');
       pedido++;
+      lista[i]?.segue?.();
       origem?.focus?.({ preventScroll: true });
       origem = null;
     });

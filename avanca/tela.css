@@ -44,7 +44,8 @@
 @keyframes av-canal{to{opacity:0;visibility:hidden}}
 
 .av .bola{aspect-ratio:1;border-radius:50%;background:#04ad00;display:grid;place-items:center;box-shadow:0 .3em 1em rgb(0 40 0/.28)}
-.av .bola img{width:80%;height:auto}
+.av .bola img{width:78%;height:auto;transition:transform .25s}
+@media(hover:hover){.av .bola:hover img{transform:scale(1.06)}}
 .av .baixo img{width:100%;filter:drop-shadow(.9em .3em .7em rgb(20 50 0/.4))}
 .av .foto{box-shadow:.25em .3em .6em rgb(20 40 0/.4)}
 
@@ -73,6 +74,9 @@
 
 .av a{color:inherit;text-decoration:none}
 .av a:focus-visible{outline:3px solid var(--azul);outline-offset:6px;border-radius:8px}
+
+/* No computador a tela é um painel do tamanho dos slides dos outros projetos: cada trecho da arte cabe na altura da janela */
+@media(min-width:1000px){.av{width:min(max(62rem,(100svh - 5rem)*1.25),74rem,100cqw - 6rem);margin-inline:calc(50% - min(max(62rem,(100svh - 5rem)*1.25),74rem,100cqw - 6rem)/2);border-radius:1.25rem;box-shadow:0 20px 44px -12px rgb(0 0 0/.32)}}
 
 /* ---------- Computador ---------- */
 @container (min-width:760px){
@@ -109,7 +113,6 @@
 .av .barra span{font-size:46em;left:1.8%;top:20%;line-height:1}
 .av .barra svg{right:.8%;top:14%;height:60%;width:auto}
 .av .player{font-size:calc(100cqw/1999)}
-@media (min-width:1441px){.av{width:1440px;margin-inline:calc(50% - 720px);border-radius:1.5rem}}
 
 /* ---------- Celular ---------- */
 @container (max-width:759.9px){

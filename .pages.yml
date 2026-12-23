@@ -111,6 +111,17 @@ content:
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }
                   - { name: imagens, label: Imagens dos slides (a ordem daqui é a ordem no site), type: image, list: true }
+              - name: livro
+                fields:
+                  - { name: titulo, label: Título da seção, component: curto }
+                  - { name: texto, label: Frase abaixo do título, component: longo }
+                  - name: capitulos
+                    label: Capítulos (cada um vira um atalho)
+                    type: object
+                    list: true
+                    fields:
+                      - { name: nome, label: Nome do capítulo, component: curto }
+                      - { name: imagens, label: Slides do capítulo, type: image, list: true }
               - name: video
                 fields:
                   - { name: titulo, label: Título da seção, component: curto }

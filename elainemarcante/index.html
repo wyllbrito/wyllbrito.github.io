@@ -35,13 +35,13 @@ for(const c of [['set','page_type','project'],['set','project_slug','elainemarca
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=Petrona:wght@700&family=Poppins:ital,wght@0,400;0,600;1,700&display=swap">
-<link rel="stylesheet" href="pagina.css?v=20261222-11">
+<link rel="stylesheet" href="pagina.css?v=20261223-1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="seta" viewBox="0 0 24 24"><path d="M20 12H4.5M11 5.2 4.2 12l6.8 6.8"/></symbol></svg>
 <header id="site"><div>
   <div class="marca"><a class="seta-volta" href="../" data-volta="lugar" aria-label="Voltar para onde você estava" data-en-label="Back to where you were"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></a><a class="wb" href="../" data-volta="inicio" aria-label="Voltar ao início do portfólio de Wyll Brito" data-en-label="Return to the beginning of Wyll Brito’s portfolio"><b aria-hidden="true">WB</b></a></div>
-  <nav class="elos" aria-label="Portfólio" data-en-label="Portfolio"><a href="../#work" data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
+  <nav class="elos" aria-label="Portfólio" data-en-label="Portfolio"><a href="../#work" data-menu-projetos data-en="Projects">Projetos</a><a href="../#about" data-en="About me">Sobre mim</a><a href="../#contact" data-en="Contact">Contato</a></nav>
   <div class="ajustes"><select id="idioma" aria-label="Selecionar idioma" data-en-label="Select language"><option value="pt">PT</option><option value="en">EN</option></select>
   <button id="tema" type="button" aria-label="Alternar tema" data-en-label="Toggle theme"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></button></div>
 </div></header>
@@ -82,6 +82,7 @@ for(const c of [['set','page_type','project'],['set','project_slug','elainemarca
   <article class="et" data-n="Cores" data-n-en="Colors" data-e="cores" data-g="m-cores">
     <h2 data-en="Colors and variations">Cores e variações</h2>
     <p data-en="Red strengthens the link with Christmas, standing for tradition, celebration and warmth.">A cor vermelha fortalece a associação com o Natal, simbolizando tradição, celebração e acolhimento.</p>
+    <p data-en="Green comes from the Christmas tree itself, a sign of hope and renewal, and balances the red.">O verde vem da própria árvore de Natal, sinal de esperança e renovação, e equilibra o vermelho.</p>
     <ul class="cores"><li><i style="background:#5d0108"></i>#5D0108</li><li><i style="background:#245513"></i>#245513</li></ul>
   </article>
   <article class="et" data-n="Fontes" data-n-en="Fonts" data-e="letras" data-g="m-fontes">
@@ -146,5 +147,6 @@ for(const c of [['set','page_type','project'],['set','project_slug','elainemarca
 <script src="traco.js"></script>
 <script src="enfeites.js"></script>
 <script src="arvore.js?v=20261222-9"></script>
+<script src="../menu.js?v=1"></script>
 </body>
 </html>

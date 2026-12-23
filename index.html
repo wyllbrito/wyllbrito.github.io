@@ -955,7 +955,7 @@
         #project-feedback:has(+ #project-list[aria-busy="true"]) { display: none !important; }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261223-1">
+    <link rel="stylesheet" href="site.css?v=20261223-4">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -981,6 +981,7 @@
                     <a
                         href="#work"
                         data-i18n="nav-work"
+                        data-menu-projetos
                         onclick="scrollToSection('work', event)"
                         class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
@@ -1073,6 +1074,7 @@
                     <a
                         href="#work"
                         data-i18n="nav-work"
+                        data-menu-projetos
                         onclick="scrollToSection('work', event)"
                         class="font-sans text-xs tracking-widest font-semibold text-neutral-600 dark:text-neutral-400 nav-glow nav-underline p-2"
                     >
@@ -1267,9 +1269,9 @@
             </section>
 
             <!-- Projetos -->
-            <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32">
-                <div class="mb-10 md:mb-24 border-b border-neutral-200/80 dark:border-neutral-800/80 pb-6">
-                    <h2 data-i18n="work-title" class="grain-title-ink text-5xl md:text-6xl font-normal font-display text-balance">
+            <section id="work" class="max-w-7xl mx-auto px-6 md:px-12 py-32 projetos-juntos">
+                <div class="titulo-projetos border-b border-neutral-200/80 dark:border-neutral-800/80">
+                    <h2 data-i18n="work-title" class="grain-title-ink titulo-secao font-normal font-display text-balance">
                         Meus projetos
                     </h2>
                 </div>
@@ -1291,7 +1293,7 @@
                 <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-16 items-start">
 
                     <div class="md:col-span-4 sticky top-32">
-                        <h2 class="grain-title-accent font-display text-3xl md:text-4xl font-bold text-accent mb-8">
+                        <h2 class="grain-title-accent titulo-secao font-display font-bold text-accent">
                             <span data-i18n="about-label">Sobre mim</span>
                         </h2>
 
@@ -1401,8 +1403,8 @@
                     data-i18n-aria="quote-label"
                     class="max-w-7xl mx-auto px-6 md:px-12 mt-16"
                 >
-                    <figure class="border-t border-neutral-200/80 dark:border-neutral-800/60 pt-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                        <blockquote data-i18n="quote-text" class="text-xs md:text-sm leading-relaxed italic max-w-4xl font-display font-normal">
+                    <figure class="border-t border-neutral-200/80 dark:border-neutral-800/60 pt-10 flex flex-col gap-4">
+                        <blockquote data-i18n="quote-text" class="italic font-display font-normal">
                             “Se você não desenha tão bem quanto outra pessoa, não domina o software como ela, não tem tanto dinheiro para materiais nem acesso às mesmas ferramentas, supere-&#8288;a pensando com mais cuidado. O cuidado é de graça e se alimenta de tempo e empatia.”
                         </blockquote>
 
@@ -1415,11 +1417,11 @@
 
             <!-- Contato -->
             <section id="contact" class="border-t border-neutral-200/80 dark:border-neutral-800/80 py-32">
-                <div class="max-w-7xl mx-auto px-6 md:px-12">
-                    <div class="max-w-2xl">
-                        <h2 class="grain-title-accent font-display text-3xl md:text-4xl font-bold text-accent mb-8">
-                            <span data-i18n="contact-label">Contato</span>
-                        </h2>
+                <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 contato-grade items-start">
+                    <h2 class="md:col-span-4 grain-title-accent titulo-secao font-display font-bold text-accent">
+                        <span data-i18n="contact-label">Contato</span>
+                    </h2>
+                    <div class="md:col-span-8 contato-texto">
 
                         <h3 data-i18n="contact-title" class="text-4xl md:text-6xl font-normal font-display mb-8 leading-tight text-neutral-900 dark:text-white text-balance"></h3>
 
@@ -1978,7 +1980,8 @@
          .pages.yml pertence ao repositório; não é carregado pelo navegador. -->
     <script src="projetos.js?v=20261222-5"></script>
     <script src="textos.js?v=20261222-2"></script>
-    <script src="paginas.js?v=20261223-2"></script>
+    <script src="paginas.js?v=20261223-5"></script>
+    <script src="menu.js?v=1"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

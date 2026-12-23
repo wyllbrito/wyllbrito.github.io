@@ -12,7 +12,7 @@
       apresentacao: 'Apresentação', eu: 'Percepção do eu', admiracoes: 'Inspirações & admirações', bandeira: 'Bandeira & país', hino: 'Hino',
       expectativa: 'Expectativa', realidade: 'Realidade', cotidiano: 'Cotidiano na empresa', registros: 'Registros',
       aprimorando: 'Aprimorando processos na empresa', valorizacao: 'Valorização pessoal', futuro: 'Construindo meu futuro', conclusao: 'Conclusão', agradecimentos: 'Agradecimentos',
-      retrato: 'Autorretrato de Wyll em 2022, numa moldura de filme', baixo: 'Contrabaixo elétrico de madeira clara', codigo: 'Código de uma música no Spotify',
+      retrato: 'Autorretrato de Wyll em 2022, numa moldura de filme', baixo: 'Contrabaixo elétrico de madeira clara', codigo: 'Perfil de Wyll no Spotify (abre em nova aba)',
       sobre1: ['tenho 19 anos, nasci em Pernambuco mas moro no Paraná desde os 4 anos de idade.', 'atualmente curso o primeiro período de Design na PUCPR.', 'dentre as minhas maiores qualidades estão a criatividade, a paciência e a empatia.', 'meu maior sucesso foi comprar um baixo.', 'o que tenho dificuldade em fazer sozinho e preciso de ajuda é tomar decisões que não afetam só a mim.'],
       sobre2: ['gosto de aprender um pouco sobre tudo mas os assuntos que mais me despertam interesse são relacionados a arte, música e entretenimento.', 'gosto de ensinar as pessoas a serem mais gentis.<br>não gostaria de ser superficial.<br>maior orgulho é a minha evolução pessoal.'],
       mae: 'minha maior admiração pertence à minha mãe. todos os dias percebo sua fé, determinação e resiliência. não seria nada sem o apoio dela.',
@@ -43,7 +43,7 @@
       apresentacao: 'Introduction', eu: 'Self-perception', admiracoes: 'Inspirations & admirations', bandeira: 'Flag & country', hino: 'Anthem',
       expectativa: 'Expectation', realidade: 'Reality', cotidiano: 'Daily life at the company', registros: 'Snapshots',
       aprimorando: 'Improving company processes', valorizacao: 'Personal growth', futuro: 'Building my future', conclusao: 'Conclusion', agradecimentos: 'Acknowledgements',
-      retrato: 'Self-portrait of Wyll in 2022, inside a film frame', baixo: 'Light wood electric bass', codigo: 'Spotify song code',
+      retrato: 'Self-portrait of Wyll in 2022, inside a film frame', baixo: 'Light wood electric bass', codigo: 'Wyll’s Spotify profile (opens in a new tab)',
       sobre1: ['i’m 19, born in Pernambuco but living in Paraná since i was 4.', 'i’m currently in my first semester of Design at PUCPR.', 'among my best qualities are creativity, patience and empathy.', 'my greatest success was buying a bass.', 'what i find hard to do alone, and need help with, is making decisions that don’t affect only me.'],
       sobre2: ['i like learning a little about everything, but the subjects that interest me most are art, music and entertainment.', 'i like teaching people to be kinder.<br>i wouldn’t want to be superficial.<br>my greatest pride is my personal growth.'],
       mae: 'my greatest admiration belongs to my mother. every day i see her faith, strength and resilience. i’d be nothing without her support.',
@@ -106,7 +106,7 @@ ${s(1690, 'abre', `<div class="trave"></div>${fio(E, T.apresentacao, 141, '7%')}
   </div>
   ${txt('azul it', 803, 308, 790, 41.5, 45.4, T.sobre1.map((p, i) => i === 3 ? p + `<span class="seta">${img('seta-baixo.svg')}</span>` : p))}
   ${txt('azul it', 155, 1090, 1420, 43, 55, T.sobre2)}
-  <div class="q bola" ${pos(1520, 1200, 440, '--m:46%')}>${img('codigo.svg', T.codigo)}</div>`)}
+  <a class="q bola" href="https://open.spotify.com/user/wiiccann?si=cd83ae78763345c2" target="_blank" rel="noopener noreferrer" aria-label="${T.codigo}" ${pos(1520, 1200, 440, '--m:46%')}>${img('perfil.svg')}</a>`)}
 ${s(1590, '', fio(E, T.admiracoes, 187) + fio(D, T.eu, 570, '50%'), `
   ${q('flor-dir.webp', 1530, 20, 378, '', '', 'so-pc')}
   ${q('flor-meio.webp', 720, 22, 702, '', '88%')}
