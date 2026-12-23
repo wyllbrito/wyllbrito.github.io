@@ -37,7 +37,7 @@ for(const c of [['set','page_type','project'],['set','project_slug','skambo-inte
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&family=JetBrains+Mono:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Danfo&text=ABDEFGH&display=swap">
 <link rel="preload" href="t/mao.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="pagina.css?v=6">
+<link rel="stylesheet" href="pagina.css?v=7">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
@@ -70,6 +70,7 @@ for(const c of [['set','page_type','project'],['set','project_slug','skambo-inte
 <p id="aviso"><span data-en="Laying out the parts">Separando as peças</span></p>
 <noscript><p id="aviso">Esta página precisa de JavaScript. <a href="../">Ver o portfólio</a></p></noscript>
 
+<button id="mexe" type="button" hidden aria-pressed="false"><span></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.6" y="4" width="8.8" height="16" rx="2.2" transform="rotate(-14 12 12)"/><path d="M3.4 8.6a9.6 9.6 0 0 0-.2 6.4M20.6 15.4a9.6 9.6 0 0 0 .2-6.4"/></svg></button>
 <div id="guia"><button id="desce" type="button" aria-label="Etapa anterior" data-en-label="Previous step"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button><button id="onde" type="button" popovertarget="mapa"><span id="nome"></span><span id="passos" aria-hidden="true"></span></button><button id="sobe" type="button" ><span class="so-leitor" data-en="Next:">Próximo:</span><span id="prox"></span><svg class="ico dir" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button></div>
 <div id="mapa" popover role="dialog" aria-label="Etapas da montagem" data-en-label="Assembly steps"></div>
 <p id="fala" class="so-leitor" role="status"></p>
@@ -78,7 +79,7 @@ for(const c of [['set','page_type','project'],['set','project_slug','skambo-inte
 <header><p><b id="pt"></b><span id="pn" aria-live="polite"></span></p><button id="fecha" type="button" data-en="Close">Fechar</button></header>
 <div class="quadro"><div class="fita" id="fita" tabindex="0" aria-label="Slides"></div><button id="pa" class="seta" type="button" aria-label="Slide anterior" data-en-label="Previous slide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button><button id="pp" class="seta" type="button" aria-label="Próximo slide" data-en-label="Next slide"><svg class="ico dir" viewBox="0 0 24 24" aria-hidden="true"><use href="#seta"/></svg></button></div>
 <div id="tira" role="group" aria-label="Slides desta etapa" data-en-label="Slides in this step"></div></dialog>
-<script src="conteudo.js?v=6"></script>
-<script type="module" src="cena.js?v=6"></script>
+<script src="conteudo.js?v=7"></script>
+<script type="module" src="cena.js?v=7"></script>
 </body>
 </html>

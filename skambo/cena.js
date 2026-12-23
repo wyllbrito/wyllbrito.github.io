@@ -17,10 +17,11 @@ const tela=$('#tela'),R=(()=>{try{return new T.WebGLRenderer({canvas:tela,antial
 // Nitidez que se adapta: aparelho que não dá conta dos quadros desenha menos pontos, em vez de engasgar
 const TOQUE=matchMedia('(pointer:coarse)').matches,NITIDEZ=[2,1.6,1.25,1],q={nivel:0,trava:false,antes:0,t:[]};
 try{q.nivel=+(sessionStorage.getItem('sk-nivel')??(TOQUE?(navigator.deviceMemory||8)<=4?2:1:0))}catch{}
-const nitidez=()=>R.setPixelRatio(Math.min(devicePixelRatio,NITIDEZ[q.nivel]));nitidez();R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+const nitidez=()=>R.setPixelRatio(Math.min(devicePixelRatio,NITIDEZ[q.nivel]));nitidez();R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
 R.shadowMap.enabled=true;R.shadowMap.type=TOQUE?T.PCFShadowMap:T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.setClearColor(VERDE);
+const SOL_COR='#ffbf8c',SOL_LUZ=4.7,AMB=1.7,NEVOA='#8d6c60'; // fim de tarde: sol baixo e quente, sombra fria do céu
 const cena=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.5,90);
-const sol=new T.DirectionalLight('#ffa55c',6.2);sol.castShadow=true;sol.shadow.mapSize.setScalar(TOQUE?1024:2048);sol.shadow.radius=TOQUE?4:7;sol.shadow.bias=-.0006;sol.shadow.normalBias=.03;
+const sol=new T.DirectionalLight(SOL_COR,SOL_LUZ);sol.castShadow=true;sol.shadow.mapSize.setScalar(TOQUE?1024:2048);sol.shadow.radius=TOQUE?4:7;sol.shadow.bias=-.0006;sol.shadow.normalBias=.03;
 Object.assign(sol.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});cena.add(sol,sol.target);
 const varal=new T.DirectionalLight('#ffbe78',0);varal.position.set(6,20,5);cena.add(varal); // a luz das lâmpadas sobre os skates
 const U={uFlat:{value:0},uM:{value:0},uT:{value:0},uClip:{value:9},uLima:{value:rgb(LIMA)},uPapel:{value:null},uPx:{value:new T.Vector2(1,1)}},NOITE={uNoite:{value:0},uAcende:{value:0},uAltura:{value:1}};
@@ -167,7 +168,7 @@ const textoLogo=new T.Mesh(new T.PlaneGeometry(600*K,460*K),basico('#fff',{trans
 textoLogo.material.map=quadro(1800,1380,c=>{c.scale(3,3);c.translate(300,230);c.fillStyle=LIMA;c.fill(palavra,'evenodd')},1);textoLogo.renderOrder=9;textoLogo.position.z=.3;cena.add(textoLogo);
 
 /* ---------- fundos ---------- */
-let rua=null,tira=()=>false;cena.fog=new T.Fog('#cf9a72',260,3400); // o estacionamento e as quedas chegam com realista()
+let rua=null,tira=()=>false;cena.fog=new T.Fog(NEVOA,260,3400); // o estacionamento e as quedas chegam com realista()
 // sombra de contato: o escuro curto que prende o skate ao chão
 const contato=(()=>{const t=quadro(512,256,(c,w,h)=>{const b=(x,y,rx,ry,a)=>{c.save();c.translate(w/2+x*46,h/2+y*46);c.scale(rx*46,ry*46);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.45,`rgba(0,0,0,${a*.6})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
  b(0,0,4.6,1.7,.42);b(0,0,3.4,1.1,.3);for(const x of[-TRUCK,TRUCK])for(const y of[-RZ,RZ])b(x,y,.42,.34,.85)});
@@ -196,13 +197,13 @@ ceuReal.frustumCulled=false;ceuReal.renderOrder=-9;ceuReal.visible=false;cena.ad
 let pronto=false;
 const baixa=(u,s)=>new Promise(r=>carrega.load('t/'+u,t=>{t.anisotropy=R.capabilities.getMaxAnisotropy();if(s)t.colorSpace=T.SRGBColorSpace;r(t)},undefined,()=>r(null)));
 const baixaArte=i=>faces[i].foto??=baixa(NOMES[i]+'.webp',1).then(t=>{faces[i].r.map=t;faces[i].r.needsUpdate=true;suja=9});
-const realista=()=>realista.p??=(async()=>{const[m,c,piso,cidade,fachada]=await Promise.all([import('./rua.js?v=5'),baixa('ceu.webp'),baixa('piso.webp'),baixa('cidade.webp',1),baixa('fachada.webp',1),...[0,1,2].map(baixaArte)]);
- rua=m.estacionamento({piso,cidade,fachada},SOL,NOITE);rua.visible=false;cena.add(rua);tira=m.tira;
+const realista=()=>realista.p??=(async()=>{const[m,c,piso,cidade,fachada,arvores]=await Promise.all([import('./rua.js?v=7'),baixa('ceu.webp'),baixa('piso.webp'),baixa('cidade.webp',1),baixa('fachada.webp',1),baixa('arvores.webp'),...[0,1,2].map(baixaArte)]);
+ rua=m.estacionamento({piso,cidade,fachada,arvores},SOL,NOITE);rua.visible=false;cena.add(rua);tira=m.tira;
  if(c){c.wrapS=T.RepeatWrapping;c.generateMipmaps=false;c.minFilter=T.LinearFilter;ceuReal.material.uniforms.uCeu.value=c;ceuReal.material.uniforms.uSol.value.set(SOL.x,SOL.z).normalize();
   // o céu guardado em 8 bits volta a ser luz: abre a curva e gera o ambiente que ilumina o metal e a madeira
   const k=document.createElement('canvas');k.width=256;k.height=128;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(c.image,0,0,256,128);const p=g.getImageData(0,0,256,128).data,f=new Float32Array(256*128*4);
   for(let y=0;y<128;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4,o=((127-y)*256+x)*4;const v=[0,1,2].map(j=>{const v=Math.min(.955,Math.pow(p[i+j]/255,2.2));return v/(1-v)}),m=(v[0]+v[1]+v[2])/3;for(let j=0;j<3;j++)f[o+j]=m+(v[j]-m)*.36;f[o+3]=1}
-  const d=new T.DataTexture(f,256,128,T.RGBAFormat,T.FloatType);d.mapping=T.EquirectangularReflectionMapping;d.minFilter=d.magFilter=T.LinearFilter;d.needsUpdate=true;const pm=new T.PMREMGenerator(R);cena.environment=pm.fromEquirectangular(d).texture;cena.environmentIntensity=.95;pm.dispose();d.dispose()}
+  const d=new T.DataTexture(f,256,128,T.RGBAFormat,T.FloatType);d.mapping=T.EquirectangularReflectionMapping;d.minFilter=d.magFilter=T.LinearFilter;d.needsUpdate=true;const pm=new T.PMREMGenerator(R);cena.environment=pm.fromEquirectangular(d).texture;cena.environmentIntensity=AMB;pm.dispose();d.dispose()}
  await aquece(true);pronto=true;suja=9})();
 // Tudo o que ainda vai aparecer é compilado e enviado antes, com um ponto de tela só: nada trava no meio da animação
 async function aquece(r){while(anim)await new Promise(f=>setTimeout(f,120));
@@ -242,20 +243,20 @@ const de=(b,x,y,z)=>Q(x,y,z).multiply(b),lado=new T.Quaternion();
 const POSES=[[de(base,0,0,0),0,4.15,4.35],[de(base,-10,-24,-38),0,3.5,3.9],[de(base,-14,24,34),-.3,3.4,3.75],[de(topo,-16,-16,24),0,4.2,2.9],[de(topo,16,20,-28),0,2.7,2],[de(base,-24,34,-58),TRUCK,2.7,2.5],[de(base,-20,-36,-112),-TRUCK,2.7,2.5],[de(base,-34,20,-62),0,4.2,3.5],[de(base,-30,-30,-122),.9,4.1,3.95],[lado,0,5,3.95],
  [lado,0,5,3.95],[lado,0,5,3.95],[lado,0,5,3.95],[lado,0,5,3.95],[lado,0,5,3.95]];
 // Na SKAMBAL o skate fica no chão e quem anda é a câmera: volta (graus), altura (graus), ponto olhado, meia-largura e meia-altura que precisam caber
-const EV=[[13,4.5,[0,.9,0],4.9,2.6],[10,43,[-.1,0,.85],4.6,3.6],[-27,11.5,[-.35,.6,-.7],5.2,2.7],[33,6,[0,.75,0],5,2.5],[7,3.6,[0,1.5,0],6.4,3.2],[50,9,[0,.75,0],5.2,2.8],[83,11.5,[-9,.4,0],8.6,5]];
+const EV=[[13,2.6,[0,1,0],4.9,2.3],[10,43,[-.1,0,.85],4.6,3.6],[-27,11.5,[-.35,.6,-.7],5.2,2.7],[33,6,[0,.75,0],5,2.5],[7,3.6,[0,1.5,0],6.4,3.2],[50,9,[0,.75,0],5.2,2.8],[83,11.5,[-9,.4,0],8.6,5]];
 const T15=4.05,T16=5.6,T17=2.3,DUR=[1500,1300,2800,1400,2700,2500,3400,2400,4600,800,800,800,800,1900,T15*1e3,T16*1e3,T17*1e3,1800,1800,8200],N=PARADAS.length-1;
 const RAIO=[1,1,1,1,1,1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1];
 let W0=1,H0=1,quadros=[],suja=9;
-const est={t:0,alvo:0,fica:0,sel:1,visto:new Set,corte:0,px:0,py:0,sobre:-1,roda:-1,rk:[0,0,0,0],km:0,vel:0,aba:PARADAS.map(()=>0)};
+const est={t:0,alvo:0,fica:0,sel:1,visto:new Set,corte:0,px:0,py:0,sobre:-1,roda:-1,rk:[0,0,0,0],km:0,vel:0,andou:0,aba:PARADAS.map(()=>0)};
 function mede(){W0=innerWidth;H0=innerHeight;const largo=W0>820;R.setSize(W0,H0,false);U.uPx.value.set(2/W0,2/H0);
  const teto=largo?20:66,pe=20;
  $$('.folha').forEach(f=>{f.classList.remove('rola');if(f.id!=='f-fim'&&f.scrollHeight>f.clientHeight+1)f.classList.add('rola')});
- quadros=$$('.folha').map((f,i)=>{const r=f.getBoundingClientRect(),cab=i?teto:largo?92:74;const q=i===N?{x:0,y:H0*(largo?.56:.47),w:W0,h:H0*(largo?.34:.38)}:largo?{x:r.right,y:cab,w:W0-r.right,h:H0-cab-pe}:{x:0,y:cab,w:W0,h:Math.max(120,r.top-cab-pe-8)};if(i===14){q.letreiro={...q,h:q.h*(largo?.34:.36)};q.y+=q.letreiro.h*(largo?.86:1);q.h*=largo?.7:.64}return q});
+ quadros=$$('.folha').map((f,i)=>{const r=f.getBoundingClientRect(),cab=i?teto:largo?92:74;const topo=r.top,q=i===N?{x:0,y:H0*(largo?.56:.47),w:W0,h:H0*(largo?.34:.38)}:largo?{x:r.right,y:cab,w:W0-r.right,h:H0-cab-pe}:{x:0,y:cab,w:W0,h:Math.max(i===14?215:120,r.top-cab-pe-8)};if(i===14){q.letreiro={...q,h:q.h*(largo?.31:.34)};q.y+=q.letreiro.h*(largo?1.5:1.62);q.h*=largo?.56:.54}q.topo=topo;return q});
  const poe=(e,q,m=.06)=>{const g=q.w*m;Object.assign(e.style,{left:q.x+g+'px',top:q.y+'px',width:q.w-2*g+'px',height:q.h+'px'})};
  poe($('#p-fontes'),quadros[11]);$('#p-fontes').style.fontSize=Math.min(quadros[11].w*.88/6.1,quadros[11].h/4.6)+'px';
  poe($('#p-aplicacoes'),quadros[13],.04);const n=largo?2.15:2.2;$('#p-aplicacoes').style.setProperty('--fh',Math.min(quadros[13].h*.86,quadros[13].w*.92/n*1.18)+'px');
- {const q=quadros[14].letreiro,w=Math.min(q.w*.86,q.h*3.1);Object.assign($('#p-skambal').style,{width:w+'px',left:q.x+(q.w-w)/2+'px',top:q.y+(q.h-w*.3)/2+8+'px'})}suja=9}
-const v1=V(),v2=V(),cn=new T.Color();
+ {const q=quadros[14].letreiro,w=Math.min(q.w*(largo?.86:.94),q.h*(largo?3.3:3));Object.assign($('#p-skambal').style,{width:w+'px',left:q.x+(q.w-w)/2+'px',top:q.y+(W0>820?(q.h-w*.3)/2+8:4)+'px'})}beira();suja=9}
+const v1=V(),v2=V(),cn=new T.Color(),movel={on:false};
 // Peças no lugar: o skate montado e parado
 function repouso(o){o.shape.position.set(0,0,0);o.lixa.position.set(0,0,0);o.shape.quaternion.identity();o.lixa.quaternion.identity();o.shape.visible=o.lixa.visible=true;
  o.eixos.forEach((e,n)=>{e.visible=true;e.position.set((n?-1:1)*TRUCK,0,0);e.rotation.set(0,0,0);e.scale.setScalar(1)});
@@ -291,12 +292,12 @@ function monta(tempo){
  cam.fov=evento?mix(62,33,lim((W0/H0-.5)/.9)):26; // em pé, lente aberta: cabe o skate e cabe o palácio
  cam.aspect=W0/H0;const tg=Math.tan(cam.fov*Math.PI/360),cabe=(pw,ph)=>Math.max(ph*H0/h,pw*H0/w)/tg;
  const e1=P(0),vivo=calmo?0:evento?.5:fase(e1,.3,1)*(1-fase(fim,0,.2));
- if(evento){const a=EV[i===13?0:i-14],b=EV[i-13],k=i===14?fase(p,.06,.42):i===15?fase(p,.02,.3):i===19?fase(p,.02,.62):fase(p,0,.85),m=(n)=>mix(a[n],b[n],k),o=v1.set(...a[2]).lerp(v2.set(...b[2]),k),az=(m(0)+est.px*7*vivo)*Math.PI/180,el=(m(1)+est.py*3*vivo)*Math.PI/180;
+ if(evento){const a=EV[i===13?0:i-14],b=EV[i-13],k=i===14?fase(p,.06,.42):i===15?fase(p,.02,.3):i===19?fase(p,.02,.62):fase(p,0,.85),m=(n)=>mix(a[n],b[n],k),o=v1.set(...a[2]).lerp(v2.set(...b[2]),k),ol=calmo?0:movel.on?2:1,az=(m(0)+est.px*7*ol)*Math.PI/180,el=(m(1)+est.py*2*ol)*Math.PI/180;
   cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(cabe(m(3),m(4))*(i===13?mix(.82,1,fase(p,.1,1)):1)).add(o);cam.position.y=Math.max(.7,cam.position.y);cam.lookAt(o);cam.near=1;cam.far=5200}
  else{const a=POSES[i],b=POSES[i+1],k=i===8?fase(p,0,.34):i===2?fase(p,0,.5):fase(p,0,.62),kz=i===8?fase(p,.05,.5):k,d=cabe(mix(a[2],b[2],kz),mix(a[3],b[3],kz));A.quaternion.copy(a[0]).slerp(b[0],k);
   cam.position.set(0,0,d);cam.quaternion.identity();cam.near=Math.max(.5,d-24);cam.far=d+70;if(vivo)A.quaternion.premultiply(Q(est.py*7*vivo,est.px*11*vivo,0));A.position.set(mix(a[1],b[1],k),0,0).applyQuaternion(A.quaternion).negate()}
  cam.setViewOffset(W0,H0,W0/2-cx,H0/2-cy,W0,H0);cam.updateProjectionMatrix();
- if(evento){cam.updateMatrixWorld();const c=ceuReal.material.uniforms;c.uK.value=Math.min(1,33/cam.fov);c.uInv.value.extractRotation(cam.matrixWorld).multiply(cam.projectionMatrixInverse);NOITE.uAltura.value=R.domElement.height/2/tg}
+ if(evento){cam.updateMatrixWorld();const c=ceuReal.material.uniforms;c.uK.value=Math.min(1,58/cam.fov);c.uInv.value.extractRotation(cam.matrixWorld).multiply(cam.projectionMatrixInverse);NOITE.uAltura.value=R.domElement.height/2/tg}
  const c=ceu.material.uniforms;c.uC.value.set(cx/W0,1-cy/H0);c.uA.value=W0/H0;c.uV.value=mix(RAIO[i],RAIO[i+1],i===8?fase(p,.45,.75):fase(p,0,1));c.uG.value=kq*.24+i*.24;
  {const m=$('#marca'),e=Math.min(w/10,h/7.9)*K*(t>9?mix(1,.86,Math.min(1,t-9)):1);m.style.transform=`translate(${cx}px,${cy}px) scale(${e})`}
  est.corte=pronto||t>=14?fase(P(13),.05,.85):0;
@@ -312,13 +313,13 @@ function monta(tempo){
   if(t>16.7){ // rodando: cada junta do piso passa primeiro nas rodinhas da frente, depois nas de trás
    const tac=x=>{const d=((est.km+x+25)%50+75)%50-25;return.035*est.vel*Math.exp(-d*d*7)},f=tac(-TRUCK),r=tac(TRUCK),z=calmo?0:est.vel*.004*Math.sin(est.km*5.1);A.position.y+=(f+r)/2+z;A.rotation.z+=(r-f)/(2*TRUCK)}
   // o final: o sol se põe, o bonde alcança o skate e o varal acende do fundo para perto
-  const n=fase(sf,1.1,5.2);NOITE.uNoite.value=n;NOITE.uAcende.value=lim((sf-2.6)/4.6);sol.intensity=mix(6.2,.32,n);sol.color.set('#ffa55c').lerp(cn.set('#ff7a3c'),n);varal.intensity=1.7*fase(sf,4,6.6);cena.environmentIntensity=mix(.95,.13,n);cena.fog.color.set('#cf9a72').lerp(cn.set('#2a2f22'),n);rua?.noite(n);
+  const n=fase(sf,1.1,5.2);NOITE.uNoite.value=n;NOITE.uAcende.value=lim((sf-2.6)/4.6);sol.intensity=mix(SOL_LUZ,.32,n);sol.color.set(SOL_COR).lerp(cn.set('#ff7a3c'),n);varal.intensity=1.7*fase(sf,4,6.6);cena.environmentIntensity=mix(AMB,.22,n);cena.fog.color.set(NEVOA).lerp(cn.set('#2a2f22'),n);rua?.noite(n);
   if(sf>0&&!calmo){const[x,z]=meu(sf);A.position.x+=x;A.position.z+=z}bando.p?.anda(sf);
   // das peças que caem no “leve” em diante, uma rodinha é de outro skate
   trocada.color.set(t>14&&s15>=1.12?LM:'#e9e4d2');trocada.emissive.copy(trocada.color).multiplyScalar(.3*n);
   A.rodas.forEach(r=>{if(chao||t>=16)r.rotation.z=-(est.km+A.position.x)/RD});
   contato.visible=chao>0;contato.position.x=A.position.x;contato.position.z=A.position.z;contato.material.opacity=chao*.9;
-  sol.target.position.set(A.position.x,0,0);sol.position.copy(SOL).multiplyScalar(24).add(sol.target.position);rua?.anda(est.km,calmo?0:tempo,n);return}
+  sol.target.position.set(A.position.x,0,0);sol.position.copy(SOL).multiplyScalar(24).add(sol.target.position);rua?.anda(est.km,calmo?0:tempo,n,est.andou);return}
  if(bando.p)bando.p.visible=false;
  if(t>9)return;
  // escolha do shape
@@ -350,7 +351,7 @@ function monta(tempo){
  U.uT.value=calmo?0:Math.floor(tempo/170)%5}
 let modo;
 function acabamento(r){if(modo!==r){modo=r;for(const p of pares)p.m.material=r?p.r:p.x;for(const b of bordas)b.visible=!r}else for(const p of pares)if(p.m===A.shape||p.m===soltos[0].m||p.m===soltos[1].m)p.m.material=r?p.r:p.x;
- R.setClearColor(r?'#cf9a72':'#024128');ceu.visible=!r;ceuReal.visible=r;if(est.t>13){if(rua)rua.visible=r;A.visible=r;if(!r)contato.visible=chave.visible=false}}
+ R.setClearColor(r?NEVOA:'#024128');ceu.visible=!r;ceuReal.visible=r;if(est.t>13){if(rua)rua.visible=r;A.visible=r;if(!r)contato.visible=chave.visible=false}}
 let sombra=true;
 function desenha(){const px=Math.round(est.corte*W0);R.setScissorTest(true);
  for(const r of[true,false]){const w=r?px:W0-px;if(w<1)continue;R.setScissor(r?W0-px:0,0,w,H0);acabamento(r);if(r&&sombra)R.shadowMap.needsUpdate=true;R.render(cena,cam)}}
@@ -376,12 +377,13 @@ function textos(){const n=est.alvo,s=PARADAS[n];$$('.folha').forEach((f,i)=>f.cl
  const d=proximo(1);$('#prox').textContent=d?L_(d[0]===n?s.abas[d[1]][0]:PARADAS[d[0]].nome):'';$('#sobe').hidden=!d;$('#guia').classList.toggle('acaba',!d);
  $$('#mapa button').forEach(b=>{const i=+b.dataset.ir;b.classList.toggle('aqui',i===n);b.classList.toggle('visto',est.aba.some((_,j)=>est.visto.has(i+'-'+j)))});$('#desce').disabled=n===0;const aba=s.abas?', '+L_(s.abas[est.aba[n]][0]):'';
  $('#onde').setAttribute('aria-label',`${L_(s.nome)}${aba}. ${$('#nome').textContent}. ${en()?'Open all steps':'Abrir todas as etapas'}`);$('#fala').textContent=n?`${L_(s.nome)}${aba}, ${$('#nome').textContent}`:'';palcos()}
+const beira=()=>{const q=quadros[est.alvo];if(q)$('#mexe').style.translate=`0 ${Math.round(W0>820?H0-68:q.topo-50)}px`;$('#mexe').classList.toggle('plano',est.alvo>8&&est.alvo<14)};
 // O que fica por cima da cena: a logo em vetor, as fontes, as fotos e o letreiro
 function palcos(){const n=est.alvo,t=est.t,m=$('#marca'),nele=t>=9&&t<13;
  m.classList.toggle('ja',n===9&&t===9);m.classList.toggle('on',nele&&[9,10,12].includes(n));
  m.classList.toggle('v1',n===9&&est.aba[9]===1);m.classList.toggle('v2',n===9&&est.aba[9]===2);
  const f=$('#fundo'),c=est.aba[10];f.classList.toggle('on',(n===10||n===12)&&nele||n===9&&t===9);f.classList.toggle('papelado',n===12);f.style.background=n===10?['#024128','#e2f7bb','#e5e5e5'][c]:'';m.style.fill=n===12||n===10&&c?'#024128':'';m.classList.toggle('gasta',n===9);
- $('#p-fontes').classList.toggle('on',n===11&&t>10&&t<12);$('#p-aplicacoes').classList.toggle('on',n===13&&t>12&&t<=13);$('#p-skambal').classList.toggle('on',n===14&&t>13.7&&t<14.4);if(n!==12)marcaErro('')}
+ $('#p-fontes').classList.toggle('on',n===11&&t>10&&t<12);$('#p-aplicacoes').classList.toggle('on',n===13&&t>12&&t<=13);$('#p-skambal').classList.toggle('on',n===14&&t>13.7&&t<14.4);if(n&&n<N&&(n<9||n>13))movel.passa?.(n>13?2:0);beira();if(n!==12)marcaErro('')}
 /* ---------- caderno: o item atual ganha um laço a lápis, o que já foi visto é riscado ---------- */
 function rabisca(){for(const b of $$('.abas button,.chips button,#mapa button,#partes [data-cap]')){const w=b.offsetWidth,h=b.offsetHeight,tm=w+'x'+h;if(!w||b.dataset.tm===tm)continue;b.dataset.tm=tm;
  let n=2166136261;for(const c of b.textContent)n=Math.imul(n^c.charCodeAt(0),16777619);const al=(a,z)=>{n=Math.imul(n^n>>>15,2246822507)+1;return a+(z-a)*((n>>>0)%9973/9973)};
@@ -399,7 +401,7 @@ function vai(n){n=lim(n,0,N);if(n===est.alvo&&!anim)return;const de=est.t,longe=
  const cena14=n<de&&(de>14&&de<17.01||de>19); // de trás para a frente as peças cairiam para cima: melhor cortar
  if(calmo||longe>1.001||cena14){anim=null;cortando=performance.now();tela.classList.add('corta');const eu=cortando;palcosSai();setTimeout(async()=>{if(eu!==cortando)return;if(n>=14)await realista();if(eu!==cortando)return;
   // o final sempre acontece inteiro, venha a pessoa de onde vier
-  const f=n===N&&!calmo;est.t=f?n-1:n;est.fica=0;if(f)anim={de:n-1,ate:n,ini:performance.now(),dur:DUR[n-1]};suja=9;textos();tela.classList.remove('corta')},calmo?0:230);textos();return}
+  const f=n===N&&!calmo;est.t=f?n-1:n;est.fica=0;est.andou=n>=19&&est.a19||0;if(f)anim={de:n-1,ate:n,ini:performance.now(),dur:DUR[n-1]};suja=9;textos();tela.classList.remove('corta')},calmo?0:230);textos();return}
  cortando=0;tela.classList.remove('corta');if(!longe)return;anim={de,ate:n,ini:performance.now(),dur:Math.max(1,DUR[Math.min(N-1,Math.floor(Math.min(de,n)+.001))]*longe*(n<de?.55:1))};
  // a cena assume o lugar da logo em vetor antes de ela se desmontar
  textos()}
@@ -436,6 +438,25 @@ addEventListener('pointercancel',()=>toque=null);
 const calaClique=()=>{const f=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',f,{capture:true,once:true});setTimeout(()=>removeEventListener('click',f,true),60)};
 tela.onpointermove=e=>{if(e.pointerType!=='mouse')return;const s=qual(e);tela.style.cursor=s<0?'':'pointer';est.sobre=s;est.ax=(e.clientX/W0-.5)*2;est.ay=(e.clientY/H0-.5)*2;suja=30};
 
+/* ---------- olhar em volta com o celular ---------- */
+// A pose de quando ligou vira o centro. Vale o quanto a tela apontou para o lado e para cima, com o aparelho em pé ou deitado na mão.
+if(TOQUE&&!calmo&&window.DeviceOrientationEvent){
+ const bt=$('#mexe'),rot=bt.querySelector('span'),pede=DeviceOrientationEvent.requestPermission,e0=new T.Euler(),b0=new T.Quaternion(),qn=new T.Quaternion(),f=V(),G=Math.PI/180;let base=false,ox=0,oy=0,vx=0,vy=0,some,escolheu=false;
+ const diz=(pt,eng,ms)=>{clearTimeout(some);rot.innerHTML=en()?eng:pt;bt.classList.add('fala');if(ms)some=setTimeout(()=>bt.classList.remove('fala'),ms)};
+ const estado=v=>{movel.on=v;base=false;ox=oy=0;if(!v)est.ax=est.ay=0;bt.setAttribute('aria-pressed',v);bt.setAttribute('aria-label',en()?'Look around by moving the phone':'Olhar em volta mexendo o celular');suja=30;v?diz('mexa o celular','move your phone',4200):diz('olhe em volta','look around',2600)};
+ const sente=e=>{if(e.beta===null||e.gamma===null)return;if(!escolheu){escolheu=true;bt.hidden=false;estado(true)}if(!movel.on)return;
+  qn.setFromEuler(e0.set(e.beta*G,e.gamma*G,(e.alpha||0)*G,'ZXY'));if(!base){b0.copy(qn).invert();base=true;ox=-vx;oy=-vy}
+  f.set(0,0,-1).applyQuaternion(qn).applyQuaternion(b0);if(f.z>-.5){ox=-vx;oy=-vy;b0.copy(qn).invert();f.set(0,0,-1)}
+  const a=-(screen.orientation?.angle||0)*G,x=f.x*Math.cos(a)-f.y*Math.sin(a),y=f.x*Math.sin(a)+f.y*Math.cos(a),S=2.4;
+  vx=x*S-ox;vy=y*S-oy;ox+=vx*.0012;oy+=vy*.0012;if(Math.abs(vx)>1){ox+=vx-Math.sign(vx);vx=Math.sign(vx)}if(Math.abs(vy)>1){oy+=vy-Math.sign(vy);vy=Math.sign(vy)}
+  if(Math.abs(-vx-(est.ax||0))+Math.abs(-vy-(est.ay||0))>.014){est.ax=-vx;est.ay=-vy}};
+ bt.onclick=async()=>{escolheu=true;if(movel.on)return estado(false);if(pede)try{if(await pede.call(DeviceOrientationEvent)!=='granted'){diz('o celular não liberou','your phone said no',3200);return}}catch{return}estado(true)};
+ // no iPhone o sistema pede licença, e só depois de um toque: o botão espera por ele
+ if(pede){bt.hidden=false;bt.setAttribute('aria-pressed',false);bt.setAttribute('aria-label',en()?'Look around by moving the phone':'Olhar em volta mexendo o celular');rot.textContent=en()?'look around':'olhe em volta'}
+ // a frase aparece quando a pessoa entra na montagem e de novo na SKAMBAL; depois fica só o ícone
+ const visto={};movel.passa=c=>{if(bt.hidden||visto[c])return;visto[c]=1;movel.on?diz('mexa o celular','move your phone',4200):diz('olhe em volta','look around',6000)};
+ addEventListener('deviceorientation',sente);screen.orientation?.addEventListener?.('change',()=>base=false)}
+
 /* ---------- slides originais ---------- */
 const arq=n=>SLIDES[n][2]?`../public/images/${SLIDES[n][2]}.jpg`:`b/${n}.jpg`;let lista=[];
 const fita=$('#fita'),em=()=>Math.round(fita.scrollLeft/fita.clientWidth)||0,ate=(n,s)=>fita.scrollTo({left:n*fita.clientWidth,behavior:s&&!calmo?'smooth':'instant'});
@@ -464,7 +485,8 @@ function laco(a){requestAnimationFrame(laco);if(!quadros.length)return;const cru
  if(est.roda>=0&&est.rk[est.roda]<1){est.rk[est.roda]=Math.min(1,est.rk[est.roda]+dt/1200);mexe=true}
  est.vel=est.t>16?fase(est.t-16,.78,1)*(1-fase(est.t-17,.1,.95)):0;
  if(est.t>19){est.fica=est.t===N?est.fica+dt/1000:0;est.vel=fase((est.t-19)*DUR[19]/1000,.2,2.4)*(1-fase(est.fica,PARA[0]-8.2,PARA[1]-8.2))}else est.fica=0;
- if(est.vel>0&&!calmo&&est.corte===1){est.km-=dt/1000*21*est.vel;mexe=true}
+ if(est.vel>0&&!calmo&&est.corte===1){const d=dt/1000*21*est.vel;est.km-=d;if(!anim||anim.ate>anim.de)est.andou+=d;mexe=true}
+ if(est.t===19)est.a19=est.andou;else if(est.t<16.5)est.andou=0; // quanto o skate já avançou pela praça
  const dx=(est.ax||0)-est.px,dy=(est.ay||0)-est.py;if(Math.abs(dx)+Math.abs(dy)>.004){est.px+=dx*.08;est.py+=dy*.08;mexe=true}
  if(document.hidden||$('#album').open||!mexe&&(calmo||est.corte===1||a-idle<170)){seguido=false;return}if(seguido&&!document.hidden)mede_(cru);seguido=mexe;idle=a;monta(a);desenha()}
 arte(A,1);arte(B,2);
