@@ -682,6 +682,22 @@
         }
         html.dark .paper-plate { background: #171510; }
 
+        /* Abertura no celular: o nome grande, uma linha sobre mim, a disponibilidade e um botão.
+           Contato já está no menu de baixo; os rótulos continuam para leitores de tela. */
+        @media (max-width: 767px) {
+            #hero { display: flex; flex-direction: column; min-height: calc(100svh - var(--mobile-top) - var(--mobile-bottom)); }
+            #hero .so-largo { display: none; }
+            #hero .hero-miolo { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-block: 2.5rem 3rem; }
+            #hero .hero-nome { display: contents; }
+            #hero-title-container { width: 100%; margin: 0 0 clamp(1.75rem, 5svh, 2.75rem); font-size: min(29vw, 20svh); line-height: .93; }
+            #hero-title-container > span { display: table; }
+            #word-brito { margin-left: 1.15em; } /* o rabo do y encaixa antes do b */
+            #hero .hero-dados { width: 100%; gap: .375rem; }
+            #hero .hero-botoes { order: 1; margin-top: clamp(1.75rem, 5svh, 2.75rem); }
+            #hero .paper-plate { padding: 0; background: none; border: 0 !important; border-radius: 0; box-shadow: none; }
+            #hero .paper-plate > [data-i18n$="-title"] { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+        }
+
         /* Capas de projeto: a foto também é um recorte pregado no papel — mesma
            sombra sólida da família toda, e levanta ao passar o mouse porque o
            quadro inteiro é um link. */
@@ -724,7 +740,7 @@
         #project-feedback[hidden] { display: none; }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261223-8">
+    <link rel="stylesheet" href="site.css?v=20261223-9">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -822,8 +838,8 @@
             <!-- Apresentação -->
             <section id="hero">
 
-                <!-- Letreiro superior -->
-                <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
+                <!-- Letreiro superior (no celular fica só o de baixo) -->
+                <div class="so-largo relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
                     <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
                         <span data-i18n="marquee" class="font-display text-xs tracking-widest px-8 text-accent">⛤ human-centered designer</span>
                         <span data-i18n="marquee-2" class="font-display text-xs tracking-widest px-8 text-accent">⛤ curious explorer</span>
@@ -847,8 +863,8 @@
                     </div>
                 </div>
 
-                <div class="max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-7 md:gap-10 lg:gap-12 pt-6 pb-8 md:py-10 items-center">
-                    <div class="min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
+                <div class="hero-miolo max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-7 md:gap-10 lg:gap-12 pt-6 pb-8 md:py-10 items-center">
+                    <div class="hero-nome min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
 
                         <h1
                             id="hero-title-container"
@@ -859,7 +875,7 @@
                             <span id="word-brito">brito.</span>
                         </h1>
 
-                        <div class="flex flex-wrap items-center gap-4 md:gap-5">
+                        <div class="hero-botoes flex flex-wrap items-center gap-4 md:gap-5">
                             <button
                                 type="button"
                                 data-i18n="hero-btn-work"
@@ -873,15 +889,15 @@
                                 type="button"
                                 data-i18n="hero-btn-contact"
                                 onclick="scrollToSection('contact')"
-                                class="paper-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent rounded-xl"
+                                class="so-largo paper-btn text-neutral-700 dark:text-neutral-300 px-8 py-4 font-semibold text-xs tracking-widest hover:text-accent rounded-xl"
                             >
                                 Contato
                             </button>
                         </div>
                     </div>
 
-                    <!-- No celular ficam só dois cartões, um embaixo do outro. -->
-                    <div class="flex flex-col md:flex-row lg:flex-col md:flex-wrap lg:flex-nowrap gap-2.5 md:gap-4">
+                    <!-- No celular são duas linhas de texto, sem cartão. -->
+                    <div class="hero-dados flex flex-col md:flex-row lg:flex-col md:flex-wrap lg:flex-nowrap gap-2.5 md:gap-4">
                         <div class="paper-plate md:flex-1 md:basis-full lg:basis-auto min-w-0 rounded-xl md:rounded-2xl px-4 py-3 md:px-5 md:py-4">
                             <div data-i18n="hero-status-title" class="font-sans text-[11px] md:text-xs tracking-widest font-bold text-neutral-400 mb-1">
                                 Atualmente
@@ -947,7 +963,7 @@
                 </div>
                 <div id="project-list"><!--projetos-->
 <article class="reveal space-y-6" data-projeto="cafeteria-to-go/" data-molde="principal-destaque">
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap tag-pill-destaque font-extrabold">Destaque</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap tag-pill-destaque font-extrabold">Destaque</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span></div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
 <a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true" href="cafeteria-to-go/"><img alt="Capa do projeto Otimizando UX em&nbsp;uma cafeteria to-go" decoding="async" sizes="(min-width: 768px) 620px, 92vw" srcset="capas/cafeteria-to-go-1024.webp 1024w, capas/cafeteria-to-go.webp 1600w" src="capas/cafeteria-to-go.webp"></a>
 <div class="space-y-6"><h3 class="text-3xl font-display font-bold text-balance md:text-6xl"><a class="project-title font-display block" href="cafeteria-to-go/">Otimizando UX em&nbsp;uma cafeteria to-go</a></h3>
@@ -980,12 +996,12 @@
                     <div id="explora-list"><!--exploracoes-->
 <article class="reveal" data-projeto="tudogostoso/" data-molde="exploracoes">
 <a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="tudogostoso/"><img alt="Capa do projeto TudoGostoso (Sprint)" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/tudogostoso-1024.webp 1024w, capas/tudogostoso.jpg 1600w" loading="lazy" src="capas/tudogostoso.jpg"></a>
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Onboarding</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Estudo de caso em UX</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Onboarding</span></div>
 <h4 class="font-display font-bold"><a class="project-title font-display" href="tudogostoso/">TudoGostoso (Sprint)</a></h4>
 <p class="text-neutral-600 dark:text-neutral-400">Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, <strong class="font-semibold text-neutral-900 dark:text-white">feito em apenas 1 dia</strong>. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.</p></article>
 <article class="reveal" data-projeto="solace/" data-molde="exploracoes">
 <a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true" href="solace/"><img alt="Capa do projeto Solace" decoding="async" sizes="(min-width: 768px) 500px, 82vw" srcset="capas/solace-1024.webp 1024w, capas/solace.webp 1600w" loading="lazy" src="capas/solace.webp"></a>
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Design de Produto</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Design de Produto</span></div>
 <h4 class="font-display font-bold"><a class="project-title font-display" href="solace/">Solace</a></h4>
 <p class="text-neutral-600 dark:text-neutral-400">Projeto universitário de <strong class="font-semibold text-neutral-900 dark:text-white">desenvolvimento de mobiliário</strong> com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.</p></article>
 <article class="reveal" data-projeto="avanca/" data-molde="exploracoes">
@@ -1261,10 +1277,10 @@
             }
             if (elemento.scrollWidth > disponivel) { elemento.style.whiteSpace = ''; elemento.style.fontSize = ''; }
         }
-        // Os dois cartões do celular ficam com a mesma letra: a que faz o cargo, o texto mais longo, caber na linha.
+        // As duas linhas da abertura ficam com a mesma letra: a que faz o cargo, o texto mais longo, caber na linha.
         function ajustarEstatisticasHero() {
             const [cargo, disponivel] = ['status', 'avail'].map(x => document.querySelector(`[data-i18n="hero-${x}-desc"]`));
-            ajustarLinhaUnica(cargo, 14, 9);
+            ajustarLinhaUnica(cargo, matchMedia('(max-width: 767px)').matches ? 17 : 14, 9);
             disponivel.style.fontSize = cargo.style.fontSize;
         }
         let ajusteHeroTimer;
