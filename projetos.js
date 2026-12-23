@@ -69,15 +69,22 @@
             if (!destaque) image.loading = 'lazy';
             image.src = p.capa;
         }
+        image.alt = 'Capa do projeto ' + t(p.titulo); // o link da capa é oculto para leitores de tela: isto serve a quem lê o HTML
         image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : '';
         return { p, card, destaque, heading: card.querySelector('h3, h4') };
     }
     // Só mexe no que mudou: o card que já estava certo no HTML não pisca.
     const escrever = (node, texto) => { if (node && node.textContent !== texto) node.textContent = texto; };
+    // *entre asteriscos* vira negrito, como nos textos do Sobre mim.
+    function destacar(node, texto) {
+        const partes = texto.split('*');
+        if (!node || node.textContent === partes.join('') && node.querySelectorAll('strong').length === partes.length >> 1) return;
+        node.replaceChildren(...partes.map((x, i) => i % 2 ? Object.assign(document.createElement('strong'), { className: 'font-semibold text-neutral-900 dark:text-white', textContent: x }) : x));
+    }
     function vestir({ p, card, destaque, heading }) {
         const T = messages[currentLang] || messages.pt, bonus = t(p.bonus);
         escrever(card.querySelector('.project-title'), t(p.titulo));
-        escrever(card.querySelector('p:not(.chamada-bonus)'), semPartir(t(p.descricao)));
+        destacar(card.querySelector('p:not(.chamada-bonus)'), semPartir(t(p.descricao)));
         const tags = [destaque && T.destaque, bonus && T.bonus].filter(Boolean).map(x => [x, PILULA + 'tag-pill-destaque font-extrabold'])
             .concat([].concat(p.tag || []).map(t).filter(Boolean).map(x => [x, PILULA + 'border-accent/30 font-semibold']));
         const linha = card.querySelector('.tags-row');

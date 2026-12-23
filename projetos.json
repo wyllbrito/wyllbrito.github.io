@@ -16,8 +16,8 @@
         }
       ],
       "descricao": {
-        "pt": "Como utilizei conhecimentos em arquitetura da informação para redesenhar o aplicativo de autoatendimento da cafeteria e reduzir pela metade um fluxo exaustivo de 12 telas, sob a perspectiva de quem atua na linha de frente do café.",
-        "en": "How I applied information architecture to redesign a coffee shop self-service app, cutting an exhausting 12-screen flow in half, from the perspective of a front-line barista."
+        "pt": "Como utilizei conhecimentos em arquitetura da informação para redesenhar o aplicativo de autoatendimento da cafeteria e *reduzir pela metade um fluxo exaustivo de 12 telas*, sob a perspectiva de quem atua na linha de frente do café.",
+        "en": "How I applied information architecture to redesign a coffee shop self-service app, *cutting an exhausting 12-screen flow in half*, from the perspective of a front-line barista."
       },
       "capa": "capas/cafeteria-to-go.webp",
       "secao": "principal",
@@ -43,8 +43,8 @@
         }
       ],
       "descricao": {
-        "pt": "E-book real e identidade visual com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de “Projeto Empreendedor”, na faculdade de Design.",
-        "en": "Real e-book and visual identity including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the “Entrepreneurial Project” course in the Design program."
+        "pt": "*E-book real e identidade visual* com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de “Projeto Empreendedor”, na faculdade de Design.",
+        "en": "*Real e-book and visual identity* including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the “Entrepreneurial Project” course in the Design program."
       },
       "capa": "capas/elainemarcante.webp",
       "secao": "principal",
@@ -66,8 +66,8 @@
         }
       ],
       "descricao": {
-        "pt": "Projeto acadêmico de Branding para a matéria homônima. Aplicação de conceitos e desenvolvimento da identidade.",
-        "en": "Branding academic project for the homonymous course. Application of concepts and identity development."
+        "pt": "Marca de skate com arte brasileira: *nome, logotipo, aplicações e um evento próprio*. Projeto acadêmico de Branding para a matéria homônima.",
+        "en": "Skateboarding brand built on Brazilian art: *name, logo, applications and an event of its own*. Academic Branding project for the course of the same name."
       },
       "capa": "capas/skambo.jpg",
       "secao": "principal",
@@ -93,8 +93,8 @@
         }
       ],
       "descricao": {
-        "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, feito em apenas 1 dia. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
-        "en": "Project developed as an exercise during the Apple Developer Academy selection process, completed in just one day. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the “Double Diamond” design process."
+        "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, *feito em apenas 1 dia*. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
+        "en": "Project developed as an exercise during the Apple Developer Academy selection process, *completed in just one day*. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the “Double Diamond” design process."
       },
       "capa": "capas/tudogostoso.jpg",
       "secao": "exploracoes",
@@ -116,8 +116,8 @@
         }
       ],
       "descricao": {
-        "pt": "Projeto universitário de desenvolvimento de mobiliário com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.",
-        "en": "University furniture design project based on a brief, research, ergonomic data and other design methodologies."
+        "pt": "Projeto universitário de *desenvolvimento de mobiliário* com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.",
+        "en": "University *furniture design project* based on a brief, research, ergonomic data and other design methodologies."
       },
       "capa": "capas/solace.webp",
       "secao": "exploracoes",
@@ -135,8 +135,8 @@
         }
       ],
       "descricao": {
-        "pt": "Meu primeiro projeto completo como designer, de 2022. Uma apresentação em tela contínua, feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
-        "en": "My first complete project as a designer, from 2022. A presentation on one continuous canvas, made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
+        "pt": "Meu *primeiro projeto completo como designer*, de 2022. Uma apresentação em tela contínua, feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
+        "en": "My *first complete project as a designer*, from 2022. A presentation on one continuous canvas, made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
       },
       "bonus": {
         "pt": "Onde tudo começou",

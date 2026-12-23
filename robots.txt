@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wyllbrito.github.io/sitemap.xml

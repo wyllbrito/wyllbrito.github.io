@@ -37,6 +37,7 @@ h1,h2,p,dl,ul,dd{margin:0;padding:0}
 .descricao{max-width:768px;font-size:clamp(18px,1.6vw,20px);line-height:1.4;color:#525252}.dark .descricao{color:#a3a3a3}
 #abertura .papel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:64px;padding:32px;border:1px solid rgb(36 38 34/.22);border-radius:16px;background:var(--cartolina);box-shadow:3px 3px 0 #242622}
 #abertura .papel h2{margin:0 0 8px;font:700 12px/16px Satoshi,system-ui,sans-serif;letter-spacing:.1em;color:var(--acento)}#abertura .papel p{font-weight:600;line-height:1.5}
+#abertura .papel .resultado{grid-column:1/-1}#abertura .papel .resultado p{max-width:34em;font:700 clamp(20px,1.7vw,24px)/1.3 Petrona,serif;text-wrap:pretty}
 .dark #abertura :is(.papel,.tags span){border-color:rgb(240 237 229/.2);box-shadow:3px 3px 0 #000}
 .dentro:not(.mostra-topo) #site{translate:0 -101%;visibility:hidden}
 :is(#site,#site-baixo,#rodape) :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
@@ -48,3 +49,5 @@ h1,h2,p,dl,ul,dd{margin:0;padding:0}
 @media(min-width:1024px){.elos a,#rodape,.tags span,#rodape [data-medicao],#site :is(select,button){font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:480px){.tags{gap:6px}.tags span{padding-inline:clamp(9px,2.9vw,16px);font-size:11px}}
+/* Versão em texto, só sem JavaScript (_build/leitura.js) */
+.leitura{max-width:720px;margin:0 auto;padding:48px 24px 96px;font:16px/1.6 Satoshi,system-ui,sans-serif}.leitura h2{margin:40px 0 8px;font:700 28px/1.2 Petrona,serif}.leitura h3{margin:20px 0 4px;font-weight:700}.leitura :is(p,ul){margin:0 0 10px}.leitura ul{padding-left:1.2em;list-style:disc}

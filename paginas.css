@@ -17,6 +17,8 @@ main :is(a,button):focus-visible,#partes a:focus-visible{outline:3px solid var(-
 #partes .aqui{background:var(--p-aqui,var(--acento));color:var(--p-aqui-letra,var(--cartolina))}
 body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -84px;visibility:hidden}
 #partes .aqui:focus-visible{outline-offset:-3px}
+/* Menu discreto: some ao descer, para não cobrir o conteúdo, e volta junto com o cabeçalho ao rolar para cima */
+.discreto.dentro:not(.mostra-topo) #partes{translate:0 -84px;visibility:hidden}.discreto.dentro.mostra-topo #partes{top:calc(var(--alto,72px) + 10px);translate:0;visibility:visible}
 
 /* Conteúdo */
 .corpo{padding:80px 24px 96px;font-family:Satoshi,system-ui,sans-serif;color:var(--cinza)}
