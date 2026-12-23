@@ -122,6 +122,9 @@ blockquote .forte{max-width:100%;padding:14px 18px 17px;white-space:nowrap;font-
 .equipe h3{font-size:16px;font-weight:600;color:var(--luz)}
 .equipe ul{display:flex;flex-wrap:wrap;gap:4px clamp(18px,2.6vw,38px);margin:10px 0 22px;padding:0;list-style:none;font-size:clamp(19px,1.9vw,26px);font-style:italic;font-weight:700;line-height:1.35}
 .equipe p{font-size:13px;color:#e8cdb8;opacity:.8;text-wrap:balance}
+/* nomes alinhados em colunas quando não cabem numa linha só; no celular, um por linha */
+@media(max-width:1023px){.equipe ul{display:grid;grid-template-columns:repeat(3,max-content)}}
+@media(max-width:639px){.equipe ul{grid-template-columns:1fr;gap:6px}}
 
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#240004;color:var(--creme);overscroll-behavior:contain}
 dialog[open]{display:flex;flex-direction:column}dialog .fita{flex:1}dialog .fita>*{padding:12px}
