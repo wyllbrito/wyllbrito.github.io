@@ -83,8 +83,8 @@ function peca(g,ms,pai,borda=true,morfa){const l=Array.isArray(ms),m=new T.Mesh(
  if(borda){if(!g.attributes.aN)normaisLisas(g);const b=new T.Mesh(g,morfa?FORAM:FORA);b.visible=false;m.add(b);bordas.push(b);m.borda=b}return m}
 
 /* ---------- shape ---------- */
-// 1 unidade = 10 cm: shape de 80 x 21 cm, eixos a 37 cm um do outro, rodinhas de 53 mm
-const W=1.05,ESP=.115,K=8/786,TRUCK=1.86,EY=-.62,RD=.27,RZ=.86,APOIO=RD-EY;
+// 1 unidade = 10 cm: shape de 80 x 21 cm, eixos a 42 cm um do outro, rodinhas de 53 mm
+const W=1.05,ESP=.115,K=8/786,TRUCK=2.09,EY=-.62,RD=.27,RZ=.86,APOIO=RD-EY;
 function geoShape(){
  // perfil de lado (vira o colchete da logo) x contorno de cima
  const xs=[];for(let i=0;i<=26;i++)xs.push(-4+.0+1.16*(1-Math.cos(i/26*Math.PI/2)));for(let i=1;i<40;i++)xs.push(-2.84+5.68*i/40);for(let i=26;i>=0;i--)xs.push(4-1.16*(1-Math.cos(i/26*Math.PI/2)));
@@ -249,9 +249,9 @@ const RAIO=[1,1,1,1,1,1,1,1,1,0,0,1,0,1,1,1,1,1,1,1,1];
 let W0=1,H0=1,quadros=[],suja=9;
 const est={t:0,alvo:0,fica:0,sel:1,visto:new Set,corte:0,px:0,py:0,sobre:-1,roda:-1,rk:[0,0,0,0],km:0,vel:0,andou:0,aba:PARADAS.map(()=>0)};
 function mede(){W0=innerWidth;H0=innerHeight;const largo=W0>820;R.setSize(W0,H0,false);U.uPx.value.set(2/W0,2/H0);
- const teto=largo?20:66,pe=20;
+ const teto=largo?20:66,pe=20;EV[0][0]=largo?7:13;EV[4][0]=largo?2:7; // no computador o texto fica à direita: a câmera gira para as bandeiras caberem ao lado dele
  $$('.folha').forEach(f=>{f.classList.remove('rola');if(f.id!=='f-fim'&&f.scrollHeight>f.clientHeight+1)f.classList.add('rola')});
- quadros=$$('.folha').map((f,i)=>{const r=f.getBoundingClientRect(),cab=i?teto:largo?92:74;const topo=r.top,q=i===N?{x:0,y:H0*(largo?.56:.47),w:W0,h:H0*(largo?.34:.38)}:largo?{x:r.right,y:cab,w:W0-r.right,h:H0-cab-pe}:{x:0,y:cab,w:W0,h:Math.max(i===14?215:120,r.top-cab-pe-8)};if(i===14){q.letreiro={...q,h:q.h*(largo?.31:.34)};q.y+=q.letreiro.h*(largo?1.5:1.62);q.h*=largo?.56:.54}q.topo=topo;return q});
+ quadros=$$('.folha').map((f,i)=>{const r=f.getBoundingClientRect(),cab=i?teto:largo?92:74;const topo=r.top,q=i===N?{x:0,y:H0*(largo?.56:.47),w:W0,h:H0*(largo?.34:.38)}:largo?{x:0,y:cab,w:r.left-16,h:H0-cab-pe}:{x:0,y:cab,w:W0,h:Math.max(i===14?215:120,r.top-cab-pe-8)};if(i===14){q.letreiro={...q,h:q.h*(largo?.31:.34)};q.y+=q.letreiro.h*(largo?1.5:1.62);q.h*=largo?.56:.54}q.topo=topo;return q});
  const poe=(e,q,m=.06)=>{const g=q.w*m;Object.assign(e.style,{left:q.x+g+'px',top:q.y+'px',width:q.w-2*g+'px',height:q.h+'px'})};
  poe($('#p-fontes'),quadros[11]);$('#p-fontes').style.fontSize=Math.min(quadros[11].w*.88/6.1,quadros[11].h/4.6)+'px';
  poe($('#p-aplicacoes'),quadros[13],.04);const n=largo?2.15:2.2;$('#p-aplicacoes').style.setProperty('--fh',Math.min(quadros[13].h*.86,quadros[13].w*.92/n*1.18)+'px');
