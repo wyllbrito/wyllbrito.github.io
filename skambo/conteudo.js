@@ -1,9 +1,9 @@
 // Conteúdo da montagem, na ordem das paradas. Cada texto vem dos slides do projeto: [português, inglês].
 // cap: capítulo do menu (0 Skate, 1 Logo, 2 SKAMBAL) · sub: linha de apoio · abas: [rótulo, conteúdo] · slides: miniaturas que abrem o slide original
-// Os relatos são posts, como nos slides. Curtir e repostar funcionam; as contas são as do slide.
+// Os relatos são posts, como nos slides. São um print: nada ali é botão, e as contas são as do slide.
 const IC={fala:'M20.5 11.6a8.3 8.3 0 0 1-12 7.4L3.6 20.4 5 15.8a8.3 8.3 0 1 1 15.5-4.2Z',volta:'M4 9.5 7.5 6 11 9.5M7.5 6.4v8.1a3 3 0 0 0 3 3h3M20 14.5 16.5 18 13 14.5M16.5 17.6V9.5a3 3 0 0 0-3-3h-3',gosto:'M12 20.3S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 11-8.4 11Z'};
-const post=(foto,nome,arroba,hora,contas,falas)=>falas.map((f,l)=>{const n=v=>v<1000?v:(v/1000).toFixed(1).replace('.',l?'.':',')+(l?'K':' mil'),ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
- return`<article class="post"><header><img src="t/${foto}.webp" alt="" width="44" height="44"><p><b>${nome}</b><span>${arroba}</span></p></header><p class="fala">${f}</p><p class="hora">${hora[l]}</p><footer><span aria-label="${contas[0]} ${l?'quotes':'citações'}">${ico('fala')}<i>${n(contas[0])}</i></span><button type="button" data-reage="volta" data-n="${contas[1]}" aria-pressed="false" aria-label="${l?'Repost':'Repostar'}">${ico('volta')}<i>${n(contas[1])}</i></button><button type="button" data-reage="gosto" data-n="${contas[2]}" aria-pressed="false" aria-label="${l?'Like':'Curtir'}">${ico('gosto')}<i>${n(contas[2])}</i></button></footer></article>`});
+const post=(foto,nome,arroba,hora,contas,falas)=>falas.map((f,l)=>{const n=v=>v<1000?v:(v/1000).toFixed(1).replace('.',l?'.':',')+(l?'K':' mil'),conta=(i,k,o)=>`<span role="img" aria-label="${n(contas[i])} ${o[l]}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg><i>${n(contas[i])}</i></span>`;
+ return`<article class="post"><header><img src="t/${foto}.webp" alt="" width="44" height="44"><p><b>${nome}</b><span>${arroba}</span></p></header><p class="fala">${f}</p><p class="hora">${hora[l]}</p><footer>${conta(0,'fala',['citações','quotes'])}${conta(1,'volta',['republicações','reposts'])}${conta(2,'gosto',['curtidas','likes'])}</footer></article>`});
 const relato=(p,textos)=>p.map((h,l)=>h+textos[l]);
 const PARADAS=[
 {id:'inicio',cap:0,nome:['Escolha','Choose'],titulo:['escolha um shape','choose a deck'],

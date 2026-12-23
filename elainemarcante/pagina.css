@@ -12,7 +12,7 @@ button:disabled{cursor:default}
 #partes{position:fixed;top:12px;left:0;right:0;z-index:5;width:max-content;margin:auto;display:flex;gap:2px;padding:4px;border-radius:26px;background:var(--fundo);color:var(--creme);transition:translate .45s cubic-bezier(.4,0,.2,1),visibility .45s}
 #partes a{display:grid;place-items:center;min-height:44px;padding:0 20px;border-radius:22px;color:inherit;text-decoration:none;font-weight:600;font-size:15px;line-height:1}
 #partes .sai{padding:0 13px}#partes a:not(.aqui):hover{background:#6d1a1f}#partes .aqui{background:var(--creme);color:var(--vinho)}
-body:not(.dentro) #partes{translate:0 -80px;visibility:hidden}
+body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -80px;visibility:hidden}
 
 /* A árvore */
 #trilho{background:#1c0106}#palco{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#26020a}#sonda{position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden}

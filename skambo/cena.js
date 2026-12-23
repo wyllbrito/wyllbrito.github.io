@@ -2,7 +2,7 @@
 // Tudo é função de est.t, a parada atual com fração: cada quadro pode ser desenhado em qualquer ordem.
 import * as T from 'three';
 import{TRAJETOS,PARA,pose,meu}from'./bonde.js?v=6';
-import{$,$$,calmo,raiz,corpo,en,L_,trocas,lista,conta_,rabisca,abre}from'./comum.js?v=2';
+import{$,$$,calmo,raiz,corpo,en,L_,trocas,lista,rabisca,abre}from'./comum.js?v=3';
 const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k;
 const suave=x=>x*x*x*(x*(x*6-15)+10);
 const fase=(p,a,b)=>suave(lim((p-a)/(b-a)));
@@ -167,6 +167,8 @@ const estoura=(j,onde,k,tam)=>{const m=raios[j];if(k<=0||k>=1||calmo)return;m.vi
 const textoLogo=new T.Mesh(new T.PlaneGeometry(600*K,460*K),basico('#fff',{transparent:true,depthTest:false}));
 textoLogo.material.map=quadro(1800,1380,c=>{c.scale(3,3);c.translate(300,230);c.fillStyle=LIMA;c.fill(palavra,'evenodd')},1);textoLogo.renderOrder=9;textoLogo.position.z=.3;cena.add(textoLogo);
 
+const BATE=.8;let luz=0; // quando o carimbo encosta, na virada da logo
+
 /* ---------- fundos ---------- */
 let rua=null,tira=()=>false;cena.fog=new T.Fog(NEVOA,260,3400); // o estacionamento e as quedas chegam com realista()
 // sombra de contato: o escuro curto que prende o skate ao chão
@@ -250,7 +252,9 @@ let W0=1,H0=1,quadros=[],suja=9;
 const est={t:0,alvo:0,fica:0,sel:1,visto:new Set,corte:0,px:0,py:0,sobre:-1,roda:-1,rk:[0,0,0,0],km:0,vel:0,andou:0,aba:PARADAS.map(()=>0)};
 function mede(){W0=innerWidth;H0=innerHeight;const largo=W0>820;R.setSize(W0,H0,false);U.uPx.value.set(2/W0,2/H0);
  const teto=largo?20:66,pe=20;EV[0][0]=largo?7:13;EV[4][0]=largo?2:7; // no computador o texto fica à direita: a câmera gira para as bandeiras caberem ao lado dele
- $$('.folha').forEach(f=>{f.classList.remove('rola');if(f.id!=='f-fim'&&f.scrollHeight>f.clientHeight+1)f.classList.add('rola')});
+ $$('.folha').forEach(f=>{const sobra=()=>f.scrollHeight>f.clientHeight+1;f.classList.remove('rola');f.style.removeProperty('--z');if(f.id==='f-fim')return;
+  if(largo&&!(W0>=1600&&H0>=900))for(let z=.96;z>.84&&sobra();z-=.04)f.style.setProperty('--z',z); // tela baixa: a folha encolhe um pouco antes de precisar rolar
+  if(sobra())f.classList.add('rola')});
  quadros=$$('.folha').map((f,i)=>{const r=f.getBoundingClientRect(),cab=i?teto:largo?92:74;const topo=r.top,q=i===N?{x:0,y:H0*(largo?.56:.47),w:W0,h:H0*(largo?.34:.38)}:largo?{x:0,y:cab,w:r.left-16,h:H0-cab-pe}:{x:0,y:cab,w:W0,h:Math.max(i===14?215:120,r.top-cab-pe-8)};if(i===14){q.letreiro={...q,h:q.h*(largo?.31:.34)};q.y+=q.letreiro.h*(largo?1.5:1.62);q.h*=largo?.56:.54}q.topo=topo;return q});
  const poe=(e,q,m=.06)=>{const g=q.w*m;Object.assign(e.style,{left:q.x+g+'px',top:q.y+'px',width:q.w-2*g+'px',height:q.h+'px'})};
  poe($('#p-fontes'),quadros[11]);$('#p-fontes').style.fontSize=Math.min(quadros[11].w*.88/6.1,quadros[11].h/4.6)+'px';
@@ -287,6 +291,7 @@ function oficina(s,montando){ // s em segundos: primeiro as peças caem, depois 
  if(s>c){const f=lim((s-c)/(j===2?.75:.6)),e=f*f;if(j===2){chave.position.addScaledVector(alvo.e,7*e);chave.position.y+=5*e;chave.visible=f<1}else chave.position.addScaledVector(alvo.e,j===1?1.1*suave(f):0)}}
 function monta(tempo){
  const t=est.t,i=Math.min(N-1,Math.floor(t)),p=t-i,P=n=>lim(t-n),evento=t>13,fim=P(8);
+ const apaga=calmo?0:fase(est.fica,PARA[0]-7.6,PARA[1]-8.4);if(apaga!==luz)tela.style.setProperty('--luz',1-.9*(luz=apaga));
  // pose e enquadramento: o palco é o espaço que o texto deixa livre
  const kq=i===8?fase(p,0,.45):fase(p,0,.62),qa=quadros[i===13?14:i],qb=quadros[i+1],x=mix(qa.x,qb.x,kq),y=mix(qa.y,qb.y,kq),w=mix(qa.w,qb.w,kq),h=mix(qa.h,qb.h,kq),cx=x+w/2,cy=y+h/2;
  cam.fov=evento?mix(62,33,lim((W0/H0-.5)/.9)):26; // em pé, lente aberta: cabe o skate e cabe o palácio
@@ -296,7 +301,7 @@ function monta(tempo){
   cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(cabe(m(3),m(4))*(i===13?mix(.82,1,fase(p,.1,1)):1)).add(o);cam.position.y=Math.max(.7,cam.position.y);cam.lookAt(o);cam.near=1;cam.far=5200}
  else{const a=POSES[i],b=POSES[i+1],k=i===8?fase(p,0,.34):i===2?fase(p,0,.5):fase(p,0,.62),kz=i===8?fase(p,.05,.5):k,d=cabe(mix(a[2],b[2],kz),mix(a[3],b[3],kz));A.quaternion.copy(a[0]).slerp(b[0],k);
   cam.position.set(0,0,d);cam.quaternion.identity();cam.near=Math.max(.5,d-24);cam.far=d+70;if(vivo)A.quaternion.premultiply(Q(est.py*7*vivo,est.px*11*vivo,0));A.position.set(mix(a[1],b[1],k),0,0).applyQuaternion(A.quaternion).negate()}
- cam.setViewOffset(W0,H0,W0/2-cx,H0/2-cy,W0,H0);cam.updateProjectionMatrix();
+ const abalo=!calmo&&fim>BATE&&fim<1?H0*.02*Math.exp(-(fim-BATE)*36)*Math.cos((fim-BATE)*400):0;cam.setViewOffset(W0,H0,W0/2-cx+abalo*.3,H0/2-cy-abalo,W0,H0);cam.updateProjectionMatrix();
  if(evento){cam.updateMatrixWorld();const c=ceuReal.material.uniforms;c.uK.value=Math.min(1,58/cam.fov);c.uInv.value.extractRotation(cam.matrixWorld).multiply(cam.projectionMatrixInverse);NOITE.uAltura.value=R.domElement.height/2/tg}
  const c=ceu.material.uniforms;c.uC.value.set(cx/W0,1-cy/H0);c.uA.value=W0/H0;c.uV.value=mix(RAIO[i],RAIO[i+1],i===8?fase(p,.45,.75):fase(p,0,1));c.uG.value=kq*.24+i*.24;
  {const m=$('#marca'),e=Math.min(w/10,h/7.9)*K*(t>9?mix(1,.86,Math.min(1,t-9)):1);m.style.transform=`translate(${cx}px,${cy}px) scale(${e})`}
@@ -313,7 +318,8 @@ function monta(tempo){
   if(t>16.7){ // rodando: cada junta do piso passa primeiro nas rodinhas da frente, depois nas de trás
    const tac=x=>{const d=((est.km+x+25)%50+75)%50-25;return.035*est.vel*Math.exp(-d*d*7)},f=tac(-TRUCK),r=tac(TRUCK),z=calmo?0:est.vel*.004*Math.sin(est.km*5.1);A.position.y+=(f+r)/2+z;A.rotation.z+=(r-f)/(2*TRUCK)}
   // o final: o sol se põe, o bonde alcança o skate e o varal acende do fundo para perto
-  const n=fase(sf,1.1,5.2);NOITE.uNoite.value=n;NOITE.uAcende.value=lim((sf-2.6)/4.6);sol.intensity=mix(SOL_LUZ,.32,n);sol.color.set(SOL_COR).lerp(cn.set('#ff7a3c'),n);varal.intensity=1.7*fase(sf,4,6.6);cena.environmentIntensity=mix(AMB,.22,n);cena.fog.color.set(NEVOA).lerp(cn.set('#2a2f22'),n);rua?.noite(n);
+  // e, quando os skates estão parando, as luzes se apagam e fica só o letreiro
+  const n=fase(sf,1.1,5.2);NOITE.uNoite.value=n;NOITE.uAcende.value=lim((sf-2.6)/4.6)*(1-apaga);sol.intensity=mix(SOL_LUZ,.32,n);sol.color.set(SOL_COR).lerp(cn.set('#ff7a3c'),n);varal.intensity=1.7*fase(sf,4,6.6)*(1-apaga);cena.environmentIntensity=mix(AMB,.22,n);cena.fog.color.set(NEVOA).lerp(cn.set('#2a2f22'),n);rua?.noite(n);
   if(sf>0&&!calmo){const[x,z]=meu(sf);A.position.x+=x;A.position.z+=z}bando.p?.anda(sf);
   // das peças que caem no “leve” em diante, uma rodinha é de outro skate
   trocada.color.set(t>14&&s15>=1.12?LM:'#e9e4d2');trocada.emissive.copy(trocada.color).multiplyScalar(.3*n);
@@ -343,7 +349,8 @@ function monta(tempo){
   for(const o of[A,B]){const some=1-fase(fim,.36,.5);o.eixos.forEach(e=>{e.scale.setScalar(Math.max(.001,some));e.visible=some>.01});o.paraf.forEach(m=>m.visible=some>.5);
    o.rodas.forEach(r=>{const k=fase(fim,.38,.72),alvo=v1.set(Math.sign(r.casa.x)*385*K,(o===A?1:-1)*67*K,0).sub(o.position);if(o===B){alvo.y*=-1;alvo.z*=-1}
     r.position.copy(r.casa).lerp(alvo,k);r.position.x+=Math.sign(r.casa.x)*Math.sin(Math.PI*k)*(o===A?1.5:.35);const s=mix(1,49*K/RD,k);r.scale.set(s,s,mix(1,.06,k));r.rotation.z=-k*7*Math.sign(r.casa.x);r.extras.forEach(e=>e.visible=k<.6)})}
-  const kp=fase(fim,.7,.86);textoLogo.visible=kp>0;textoLogo.material.opacity=lim(kp*1.6);textoLogo.scale.setScalar(mix(1.35,1,encaixa(fim,.7,.9)))}
+  // a palavra é carimbada: despenca de perto da câmera, bate e afunda um pouco
+  const cai=lim((fim-BATE+.06)/.06),q=Math.max(0,fim-BATE);textoLogo.visible=cai>0;textoLogo.material.opacity=lim(cai*2.2);textoLogo.rotation.z=-.16*(1-cai*cai);textoLogo.scale.setScalar(q?1-.07*Math.exp(-q*42)*Math.cos(q*110):mix(3.4,1,cai*cai*cai))}
  // o estouro da SKAMBAL marca cada encaixe
  for(const n of[0,1])estoura(n,v2.set((n?-1:1)*TRUCK,-.45,0),(P(4+n)-.58)/.2,1.7);
  if(P(6)>0&&P(6)<1)A.rodas.forEach((r,n)=>estoura(n,r.casa,(q3-(.26+n*.08))/.3,1.25));
@@ -382,7 +389,7 @@ function palcos(){const n=est.alvo,t=est.t,m=$('#marca'),nele=t>=9&&t<13;
  m.classList.toggle('v1',n===9&&est.aba[9]===1);m.classList.toggle('v2',n===9&&est.aba[9]===2);
  const f=$('#fundo'),c=est.aba[10];f.classList.toggle('on',(n===10||n===12)&&nele||n===9&&t===9);f.classList.toggle('papelado',n===12);f.style.background=n===10?['#024128','#e2f7bb','#e5e5e5'][c]:'';m.style.fill=n===12||n===10&&c?'#024128':'';m.classList.toggle('gasta',n===9);
  $('#p-fontes').classList.toggle('on',n===11&&t>10&&t<12);$('#p-aplicacoes').classList.toggle('on',n===13&&t>12&&t<=13);$('#p-skambal').classList.toggle('on',n===14&&t>13.7&&t<14.4);if(n&&n<N&&(n<9||n>13))movel.passa?.();beira();if(n!==12)marcaErro('')}
-/* ---------- caderno: o item atual ganha um laço a lápis, o que já foi visto é riscado ---------- */
+/* ---------- caderno: o item atual ganha um laço a lápis, o que já foi visto fica apagado ---------- */
 let errado;function marcaErro(e){const m=$('#marca');clearTimeout(errado);m.classList.remove('nao',...ERROS.map(x=>x[0]));$$('[data-erro]').forEach(b=>{const q=b.dataset.erro===e;b.classList.toggle('aqui',q);if(q)b.classList.add('visto')});if(!e)return;void m.getBoundingClientRect();m.classList.add(e,'nao');errado=setTimeout(()=>marcaErro(''),2400)}
 let anim=null,cortando=0;
 function vai(n){n=lim(n,0,N);if(n===est.alvo&&!anim)return;const de=est.t,longe=Math.abs(n-de);est.alvo=n;est.sobre=-1;if(n!==7)gira(-1);if(n>=12)realista();
@@ -409,7 +416,7 @@ $('#partes').onclick=e=>{if(lista())return;const b=e.target.closest('[data-cap]'
 $('#mapa').onclick=e=>{const b=e.target.closest('[data-ir]');if(b){$('#mapa').hidePopover();irA(+b.dataset.ir)}};
 $('#mapa').addEventListener('toggle',e=>{if(e.newState==='open'){rabisca();$('#mapa .aqui')?.focus()}});
 $('#folhas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,i=+b.closest('.folha').dataset.i;
- if(d.s)escolhe(+d.s);else if(d.reage){const l=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',l);b.lastChild.textContent=conta_(+d.n+l)}else if('novo'in d){est.aba.fill(0);est.visto.clear();folhas();vai(0)}else if(d.erro)marcaErro(d.erro);else if(d.slide)abre(PARADAS[i].slides,+d.slide);
+ if(d.s)escolhe(+d.s);else if('novo'in d){est.aba.fill(0);est.visto.clear();folhas();vai(0)}else if(d.erro)marcaErro(d.erro);else if(d.slide)abre(PARADAS[i].slides,+d.slide);
  else if(d.aba)poeAba(i,+d.aba)});
 $('#folhas').addEventListener('pointerover',e=>{const b=e.target.closest('[data-s]');if(b&&e.pointerType==='mouse'){est.sobre=+b.dataset.s;suja=9}});$('#folhas').addEventListener('pointerout',e=>{if(e.target.closest('[data-s]')){est.sobre=-1;suja=9}});
 $('#p-aplicacoes').onclick=e=>{const b=e.target.closest('button');if(b)abre(PARADAS[13].slides,[1,3,4][b.dataset.foto])};

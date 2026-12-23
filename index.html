@@ -722,6 +722,8 @@
 
         /* Largura fixa: o botão não muda de tamanho entre "Copiar" e "Copiado". */
         #contact-copy { min-width: 7.75rem; }
+        #contact-copy > span { transition: opacity .2s; }
+        #contact-copy.copiado > span { opacity: .55; }
         @media (pointer: coarse) { #contact-copy { display: none; } }
         /* Só para leitores de tela. */
         .visually-hidden {
@@ -1619,8 +1621,10 @@
             }
             clearTimeout(copiaTimer);
             rotulo.textContent = aviso.textContent = translations[currentLang]['contact-copied'];
+            botao.classList.add('copiado');
             copiaTimer = setTimeout(() => {
                 rotulo.textContent = translations[currentLang]['contact-copy'];
+                botao.classList.remove('copiado');
                 aviso.textContent = '';
             }, 2000);
         }

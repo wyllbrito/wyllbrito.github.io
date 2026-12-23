@@ -208,10 +208,15 @@ let dedo=0;addEventListener('wheel',e=>forca(e.deltaY*(e.deltaMode?30:1)),{passi
 addEventListener('keydown',e=>['ArrowDown','PageDown','End',' '].includes(e.key)&&forca(240));$('segue').addEventListener('animationend',()=>$('segue').classList.remove('pulsa'));
 function libera(){visto=true;corpo.classList.remove('preso');if(cena)estado()}
 addEventListener('keydown',e=>e.key==='Tab'&&libera());
-// O cabeçalho do portfólio aparece no começo e no fim; no meio, só o menu do projeto
+// O cabeçalho do portfólio aparece no começo e no fim; no meio, só o menu do projeto.
+// Depois da árvore, rolar para cima com vontade também o traz de volta. Na árvore nunca, e os pulos da própria página não contam.
+let ultimoY=scrollY,sobra=0,cabeca=false,quieto=0;
+addEventListener('click',()=>quieto=performance.now()+2500,true);addEventListener('scrollend',()=>quieto=Math.min(quieto,performance.now()+60));for(const t of['wheel','touchmove'])addEventListener(t,()=>quieto=0,{passive:true});
+function rumoCabeca(pode){const d=scrollY-ultimoY;ultimoY=scrollY;if(!pode)sobra=0,cabeca=false;else if(performance.now()<quieto)sobra=0;else if(d){sobra=Math.sign(d)===Math.sign(sobra)?sobra+d:d;if(sobra<-80)cabeca=true;else if(sobra>8)cabeca=false}
+  corpo.classList.toggle('mostra-topo',cabeca)}
 function estado(){const y=scrollY,t=topo();if(!visto&&!lista()&&TOTAL){if(y>t+TOTAL+innerHeight*.3&&!corpo.classList.contains('preso'))visto=true;else corpo.classList.toggle('preso',y>t+FOLGA)}
   const preso=corpo.classList.contains('preso'),meio=y+innerHeight*.45,n=preso?0:meio>$('avaliacao').offsetTop?2:meio>$('ebook').offsetTop?1:0;
-  const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;corpo.classList.toggle('subindo',dentro&&!lista()&&y<t+TOTAL+60&&y>t-90);corpo.classList.toggle('final',pos>N-1+.46&&y<t+TOTAL+120);$('subir').style.setProperty('--p',perna);enche();if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
+  const fim=!preso&&($('rodape').getBoundingClientRect().top<innerHeight*.72||y+innerHeight>raiz.scrollHeight-4),dentro=!fim&&y>t-innerHeight*.3;const naArvore=!lista()&&y<t+TOTAL+60&&y>t-90;corpo.classList.toggle('subindo',dentro&&naArvore);rumoCabeca(dentro&&!preso&&!naArvore);corpo.classList.toggle('final',pos>N-1+.46&&y<t+TOTAL+120);$('subir').style.setProperty('--p',perna);enche();if(corpo.classList.contains('dentro')!==dentro)corpo.classList.toggle('dentro',dentro);if(!dentro||n)fechaMapa();
   corpo.classList.toggle('parado',!visivel());elos.forEach((a,i)=>{if(a.classList.contains('aqui')===(i===n))return;a.classList.toggle('aqui',i===n);i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}
 $('volta').onclick=()=>scrollTo({top:0,behavior:'auto'});
 // O WB gira e leva ao início; as setas devolvem a pessoa ao ponto da página inicial em que ela estava
