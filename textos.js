@@ -83,7 +83,6 @@
       por('info-age-val', g(f.idade));
       por('info-base-val', g(f.local));
       por('info-lang-val', g(f.idiomas));
-      por('info-nat-val', g(f.nacionalidade));
       if (g(fo.curso)) {
         // O que está entre parênteses (o período do curso) nunca se divide em duas linhas.
         const inteiro = html => html.replace(/\([^)]*\)/g, '<span class="whitespace-nowrap">$&</span>');

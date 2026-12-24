@@ -45,6 +45,14 @@ content:
             fields:
               - { name: pt, label: Português, type: string }
               - { name: en, label: English, type: string }
+          - name: fala
+            label: Frase de quem recebeu o projeto (opcional; só frases reais, com autorização)
+            type: object
+            fields:
+              - { name: pt, label: Português, type: string }
+              - { name: en, label: English, type: string }
+              - { name: autor_pt, label: Quem disse, type: string }
+              - { name: autor_en, label: Quem disse (English), type: string }
           - name: capa
             label: Capa
             type: image
@@ -97,9 +105,8 @@ content:
         fields:
           - { name: nome, label: Nome, component: curto }
           - { name: idade, label: Idade, component: curto }
-          - { name: local, label: Baseado em, component: curto }
+          - { name: local, label: Origem, component: curto }
           - { name: idiomas, label: Idiomas, component: curto }
-          - { name: nacionalidade, label: Nacionalidade, component: curto }
           - name: formacao
             label: Formação
             type: object

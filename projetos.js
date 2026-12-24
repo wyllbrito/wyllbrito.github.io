@@ -47,7 +47,7 @@
         let card = document.querySelector(`[data-projeto="${CSS.escape(href)}"][data-molde="${molde}"]`);
         if (!card) {
             card = document.createElement('article');
-            card.className = 'reveal' + (secao(p) === 'principal' ? ' space-y-6' : '');
+            card.className = (destaque ? 'reveal ' : '') + (secao(p) === 'principal' ? 'space-y-6' : ''); // só o destaque tem entrada
             card.dataset.projeto = href;
             card.dataset.molde = molde;
             card.innerHTML = MOLDES[secao(p)](destaque);
@@ -94,6 +94,14 @@
         let chamada = card.querySelector('.chamada-bonus');
         if (bonus && !chamada) heading.before(chamada = Object.assign(document.createElement('p'), { className: 'chamada-bonus font-display text-accent' }));
         if (bonus) escrever(chamada, bonus); else chamada?.remove();
+        // Frase de quem recebeu o projeto, logo antes do botão.
+        const cta = card.querySelector('.project-cta');
+        let fala = card.querySelector('.fala-cliente');
+        if (p.fala && cta) {
+            if (!fala) cta.before(fala = Object.assign(document.createElement('blockquote'), { className: 'fala-cliente font-display', innerHTML: '<q></q><cite class="font-sans"></cite>' }));
+            escrever(fala.querySelector('q'), t(p.fala));
+            escrever(fala.querySelector('cite'), p.fala['autor_' + currentLang] || p.fala.autor_pt || '');
+        } else fala?.remove();
         escrever(card.querySelector('.project-cta span'), t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open);
         if (secao(p) === 'principal') fitTitleOneLine(heading);
     }

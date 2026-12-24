@@ -44,7 +44,13 @@
       },
       "capa": "capas/elainemarcante.webp",
       "secao": "principal",
-      "endereco": "elainemarcante/"
+      "endereco": "elainemarcante/",
+      "fala": {
+        "pt": "eu amei o e-⁠book que você criou",
+        "en": "I loved the e-⁠book you made",
+        "autor_pt": "Elaine, cliente",
+        "autor_en": "Elaine, client"
+      }
     },
     {
       "titulo": {
@@ -62,8 +68,8 @@
         }
       ],
       "descricao": {
-        "pt": "Marca de skate com arte brasileira: *nome, logotipo, aplicações e um evento próprio*. Projeto acadêmico de Branding para a matéria homônima.",
-        "en": "Skateboarding brand built on Brazilian art: *name, logo, applications and an event of its own*. Academic Branding project for the course of the same name."
+        "pt": "Marca de skate com arte brasileira que *nasce em Recife e anda em Curitiba*, o mesmo caminho que eu fiz. Projeto acadêmico de Branding.",
+        "en": "Skateboarding brand built on Brazilian art, *born in Recife and riding in Curitiba*, the same path I took. Academic Branding project."
       },
       "capa": "capas/skambo.jpg",
       "secao": "principal",
