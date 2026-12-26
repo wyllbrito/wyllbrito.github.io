@@ -68,8 +68,8 @@
         }
       ],
       "descricao": {
-        "pt": "Smart speaker criado em grupo para a WAP, *da pesquisa com usuários ao produto e à embalagem*. Projeto acadêmico, apresentado à empresa.",
-        "en": "Smart speaker created by a team for WAP, *from user research to the product and its packaging*. Academic project, presented to the company."
+        "pt": "Smart speaker *com assistente de voz própria, luz personalizável e base de carregamento magnética*, criado em grupo para a WAP. Os requisitos vieram de 16 entrevistas presenciais e 37 respostas online. Projeto acadêmico, apresentado à empresa.",
+        "en": "Smart speaker *with its own voice assistant, customizable light and a magnetic charging base*, created by a team for WAP. The requirements came from 16 in-person interviews and 37 online responses. Academic project, presented to the company."
       },
       "capa": "capas/wap-deck.webp",
       "secao": "principal",
