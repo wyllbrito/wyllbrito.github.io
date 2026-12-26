@@ -461,8 +461,8 @@
             font-family: 'Petrona', serif;
         }
         body :is(h1, h2, h3, h4) { letter-spacing: -.02em; }
-        /* A letra desenhada é só do nome e do WB. */
-        body :is(.wordmark-abbreviation, #hero-title-container) { font-family: 'Fondamento', serif; }
+        /* A letra desenhada é só do nome, do WB e da faixa que passa. */
+        body :is(.wordmark-abbreviation, #hero-title-container, [data-i18n^="marquee"]) { font-family: 'Fondamento', serif; }
         [data-i18n="contact-title"] .accent-highlight { display: block; width: fit-content; white-space: nowrap; }
         #quote-banner blockquote { font-family: 'Petrona', serif; }
         #quote-banner figcaption { font-family: 'Satoshi', sans-serif; }
@@ -494,6 +494,7 @@
             white-space: nowrap;
             min-width: 0;
             font-size: clamp(3rem, 21vw, 10.5rem);
+            letter-spacing: .015em; /* o mínimo para nenhuma letra encostar na outra */
         }
         #hero-title-container > span {
             display: inline;
@@ -749,9 +750,9 @@
             #hero .so-largo { display: none; }
             #hero .hero-miolo { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-block: 2.5rem 3rem; }
             #hero .hero-nome { display: contents; }
-            #hero-title-container { width: 100%; margin: 0 0 clamp(1.75rem, 5svh, 2.75rem); font-size: min(29vw, 20svh); line-height: .93; }
+            #hero-title-container { width: 100%; margin: 0 0 clamp(1.75rem, 5svh, 2.75rem); font-size: min(29vw, 20svh); line-height: 1.2; }
             #hero-title-container > span { display: table; }
-            #word-brito { margin-left: 1.15em; } /* o rabo do y encaixa antes do b */
+            #word-brito { margin-left: 1.2em; } /* começa depois do rabo do y e abaixo do ll, sem encostar em nenhum dos dois */
             #hero .hero-dados { width: 100%; gap: .375rem; }
             #hero .hero-botoes { order: 1; margin-top: clamp(1.75rem, 5svh, 2.75rem); }
             #hero .paper-plate { padding: 0; background: none; border: 0 !important; border-radius: 0; box-shadow: none; }
@@ -800,7 +801,7 @@
         #project-feedback[hidden] { display: none; }
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
-    <link rel="stylesheet" href="site.css?v=20261223-9">
+    <link rel="stylesheet" href="site.css?v=20261226-1">
 </head>
 
 <body class="bg-offwhite text-neutral-900 dark:bg-pureblack dark:text-[#f4f1ea] transition-colors duration-500 font-sans selection:bg-accent selection:text-white pt-20">
@@ -923,8 +924,8 @@
                     </div>
                 </div>
 
-                <div class="hero-miolo max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-7 md:gap-10 lg:gap-12 pt-6 pb-8 md:py-10 items-center">
-                    <div class="hero-nome min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-12">
+                <div class="hero-miolo max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-7 md:gap-10 pt-6 pb-8 md:py-10 items-center">
+                    <div class="hero-nome min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-8">
 
                         <h1
                             id="hero-title-container"
@@ -1165,7 +1166,10 @@
                         <span data-i18n="contact-label" class="grain-title-accent titulo-secao">Contato</span>
                     </h2>
                     <div class="carta">
-                        <img class="carta-envelope" src="images/envelope.webp" width="1300" height="1324" alt="" loading="lazy" decoding="async">
+                        <picture>
+                            <source media="(max-width: 480px)" srcset="images/envelope-alto.webp" width="1100" height="1849">
+                            <img class="carta-envelope" src="images/envelope.webp" width="1300" height="1324" alt="" loading="lazy" decoding="async">
+                        </picture>
                         <div class="carta-folha">
                             <h3 data-i18n="contact-title" class="font-normal font-display text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
                             <p data-i18n="contact-desc" class="text-lg md:text-xl leading-relaxed font-medium"><!--texto-->Envie uma mensagem para discutir projetos, parcerias, oportunidades ou só para bater papo sobre design. :)<!--/texto--></p>
@@ -1492,17 +1496,19 @@
             applyTheme(document.documentElement.classList.contains('dark'));
             // Feedback da seção atual; não depende dos arquivos externos.
             if ('IntersectionObserver' in window) {
+                // Com duas seções à vista vale a de baixo, tanto descendo quanto subindo.
+                const secoes = ['hero', 'work', 'about', 'contact'], visiveis = new Set();
                 const navObserver = new IntersectionObserver(entries => {
-                    entries.forEach(entry => {
-                        if (!entry.isIntersecting) return;
-                        document.querySelectorAll('#main-nav-links a, #mobile-nav a').forEach(link => {
-                            if (link.getAttribute('href') === `#${entry.target.id}`) {
-                                link.setAttribute('aria-current', 'location');
-                            } else link.removeAttribute('aria-current');
-                        });
+                    entries.forEach(entry => visiveis[entry.isIntersecting ? 'add' : 'delete'](entry.target.id));
+                    const atual = secoes.filter(id => visiveis.has(id)).pop();
+                    if (!atual) return;
+                    document.querySelectorAll('#main-nav-links a, #mobile-nav a').forEach(link => {
+                        if (link.getAttribute('href') === `#${atual}`) {
+                            link.setAttribute('aria-current', 'location');
+                        } else link.removeAttribute('aria-current');
                     });
                 }, { rootMargin: '-10% 0px -55% 0px', threshold: 0 });
-                ['hero', 'work', 'about', 'contact'].forEach(id => {
+                secoes.forEach(id => {
                     const section = document.getElementById(id);
                     if (section) navObserver.observe(section);
                 });

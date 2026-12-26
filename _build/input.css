@@ -108,14 +108,17 @@ html.dark :is(.carta-folha::before, .carta-envelope) { filter: brightness(.86); 
 @media (max-width: 767px) {
     #contact { padding-block: 4rem 0; }
     .contato-titulo { margin-bottom: 2rem; }
-    .carta { padding-bottom: 11.5rem; }
+    .carta { margin-top: 6rem; padding-bottom: 10rem; }
     .carta-folha { width: auto; margin-inline: -.375rem; padding: 2.25rem 1.5rem 1.5rem; }
     .carta-folha::before { background-image: url(images/carta-alta.webp); }
-    .carta-envelope { right: -1.5rem; top: auto; bottom: 1.5rem; width: 21rem; translate: none; }
+    /* Maior que a carta: a aba com o forro aparece já na chegada, e o bolso embaixo. */
+    .carta-envelope { right: auto; left: calc(50% - 21rem); top: -8.5rem; width: 46rem; translate: none; }
     .carta-folha > p:not(.carta-links) { margin-top: 1.125rem; }
     .carta-email { margin-top: 1.25rem; font-size: clamp(1.375rem, 7.1vw, 2.25rem); }
     .carta .carta-links { display: grid; gap: 0; margin-top: .75rem; justify-items: start; }
 }
+/* No celular o envelope é outro, mais alto que largo. A largura acompanha a tela. */
+@media (max-width: 480px) { .carta { --l: clamp(30rem, 122vw, 33rem); padding-bottom: calc(var(--l) * 1.6 - 37.5rem); } .carta-envelope { left: calc(50% - var(--l) * .5); top: -9.375rem; width: var(--l); } }
 @media (max-width: 767px) { @keyframes sai-do-envelope { from { translate: 1rem 5rem; rotate: 3deg; } to { translate: 0 0; rotate: -.5deg; } } }
 @media (prefers-reduced-motion: reduce) { .carta-folha, .carta-email path { animation: none !important; } }
 
