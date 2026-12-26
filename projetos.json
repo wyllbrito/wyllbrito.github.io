@@ -54,6 +54,29 @@
     },
     {
       "titulo": {
+        "pt": "WAP Deck",
+        "en": "WAP Deck"
+      },
+      "tag": [
+        {
+          "pt": "Design de Produto",
+          "en": "Product Design"
+        },
+        {
+          "pt": "Pesquisa",
+          "en": "Research"
+        }
+      ],
+      "descricao": {
+        "pt": "Smart speaker criado em grupo para a WAP, *da pesquisa com usuários ao produto e à embalagem*. Projeto acadêmico, apresentado à empresa.",
+        "en": "Smart speaker created by a team for WAP, *from user research to the product and its packaging*. Academic project, presented to the company."
+      },
+      "capa": "capas/wap-deck.webp",
+      "secao": "principal",
+      "endereco": "wap-deck/"
+    },
+    {
+      "titulo": {
         "pt": "SKAMBO",
         "en": "SKAMBO"
       },
