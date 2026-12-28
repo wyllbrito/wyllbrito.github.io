@@ -67,8 +67,29 @@ function desenha(){caixa.innerHTML=folhas();rotulos();mede()}
 
 /* ---------- a rolagem: as folhas se cobrem e o evento corre para o lado ---------- */
 // base: onde cada folha começa de verdade, sem o grude. Só a folha da vez e as vizinhas grudam, para o celular não empilhar tudo na memória.
-let F=[],rolo;const progresso=e=>lim((innerHeight*.92-e.getBoundingClientRect().top)/(innerHeight*.72));
-function mede(){if(!lista())return;const r=$('.rolo'),t=r&&$('.trilho'),anda=t&&!calmo?Math.max(0,t.scrollWidth-raiz.clientWidth):0;if(r)r.style.setProperty('--anda',anda+'px');rolo={r,t,anda};
+let F=[],rolo;
+/* No celular, o evento é um percurso com paradas: sai devagar, desacelera ao chegar em cada uma e descansa ali o tempo de ler.
+   O salto do skatista faz parte do percurso: quem rola é que traz ele, e ele aterrissa quando o cartaz para na tela.
+   Onde o navegador permite, tudo isso anda junto com a rolagem, sem passar pelo JavaScript. */
+const estreito=matchMedia('(max-width:899px)');let presos=[];
+function rota(t,vw,vh,fim){const q=s=>t.querySelector(s),meio=s=>{let e=q(s),x=e.offsetWidth/2;for(;e!==t;e=e.offsetParent)x+=e.offsetLeft;return x-vw/2},c3=q('.cena3'),
+  P=[['skambal',0,.12],['leve',meio('.leve'),.28],['monte',meio('.monte'),.28],['ande',meio('.ande'),.28],['salto',c3.offsetLeft+c3.offsetWidth-vw,.95],['local',meio('.lugar'),.3],['grade',meio('.grade-h'),.3],['relatos',meio('.relato.a'),.26],['',meio('.relato.b'),.26],['',fim,.12]];
+ let y=0;const mapa=[],paradas=[];P.forEach(([id,x,fica],i)=>{x=lim(x,0,fim);if(i){const[,a]=mapa.at(-1),d=Math.max(vh*.5,(x-a)*.8);for(let n=1;n<16;n++){const k=n/16;mapa.push([y+d*k,a+(x-a)*k*k*(3-2*k)])}y+=d}
+  paradas.push({id,x,de:y,ate:y+fica*vh});mapa.push([y,x]);y+=fica*vh;mapa.push([y,x])});return{mapa,paradas,total:Math.ceil(y)}}
+function prende(r,t,guia){for(const a of presos)a.cancel();presos=[];if(!guia)return;const{mapa,paradas,total}=guia,linha=window.ViewTimeline&&new ViewTimeline({subject:r,axis:'block'});
+ const liga=(e,quadros,a=0,b=1)=>{if(!e)return;const o={fill:'both',easing:'linear'};if(linha)presos.push(e.animate(quadros,{...o,timeline:linha,rangeStart:`contain ${a*100}%`,rangeEnd:`contain ${b*100}%`}));
+  else{const n=e.animate(quadros,{...o,delay:a*1e4,duration:(b-a)*1e4});n.pause();presos.push(n)}};
+ const q=s=>t.querySelector(s),i=paradas.findIndex(p=>p.id==='salto'),p=paradas[i],vem=paradas[i-1].ate,em=y=>y/total,A=em(vem+(p.de-vem)*.5),B=em(p.de+(p.ate-p.de)*.72),C=em(p.de+(p.ate-p.de)*.9);
+ liga(t,mapa.map(([y,x],i)=>({offset:i===mapa.length-1?1:Math.min(1,y/total),transform:`translate3d(${-x}px,0,0)`})));
+ liga(q('.tarja .logo'),[{translate:'0 112%'},{translate:'0 0'}],em(vem+(p.de-vem)*.3),em(p.de+(p.ate-p.de)*.1));
+ liga(q('.salta img'),[{transform:'translate(-78%,124%) rotate(-40deg)',easing:'cubic-bezier(.2,.6,.4,1)'},{offset:.62,transform:'translate(-2%,-11%) rotate(9deg)',easing:'cubic-bezier(.5,0,.4,1)'},{offset:.86,transform:'translate(1%,2%) rotate(-2deg)',easing:'ease-out'},{transform:'none'}],A,B);
+ liga(q('.simbolos'),[{translate:'0 -140%'},{translate:'0 0'}],em(p.de),B);
+ liga(q('.raio'),[{scale:0},{offset:.7,scale:1.18},{scale:1}],A+(B-A)*.8,C);liga(q('.selos'),[{opacity:0},{opacity:1}],A+(B-A)*.8,C);
+ const c=paradas.findIndex(p=>p.id==='grade');liga(q('.chave'),[{translate:'9vw 0',rotate:'-3deg'},{translate:'-9vw 0',rotate:'3deg'}],em(paradas[c].de),em(paradas[c+1].ate));
+ r.classList.toggle('solto',!linha)}
+// de um ponto do percurso para a rolagem, e o contrário
+const naRota=(g,x)=>{const k=g.mapa.findIndex(m=>m[1]>=x-1);return k<0?g.total:g.mapa[k][0]};const progresso=e=>lim((innerHeight*.92-e.getBoundingClientRect().top)/(innerHeight*.72));
+function mede(){if(!lista())return;const r=$('.rolo'),t=r&&$('.trilho'),anda=t&&!calmo?Math.max(0,t.scrollWidth-raiz.clientWidth):0;const guia=anda&&estreito.matches?rota(t,raiz.clientWidth,raiz.clientHeight,anda):null;if(r){r.classList.toggle('guiado',!!guia);r.style.setProperty('--anda',(guia?guia.total:anda)+'px');prende(r,t,guia)}if(t&&guia)t.style.transform='';rolo={r,t,anda,guia};
  let y=topo(caixa);F=$$('.fl').map(e=>{y+=parseFloat(getComputedStyle(e).marginTop)||0;const h=e.offsetHeight,f={e,y,h};e.style.setProperty('--h',h+'px');y+=h;return f});passos();onde()}
 // Rolar para cima com vontade traz de volta o cabeçalho (idioma, tema, menu); rolar para baixo o esconde. Os pulos da própria página não contam.
 let antes=0,soma=0,sobe=false,quieto=0;
@@ -78,7 +99,7 @@ addEventListener('scrollend',()=>{quieto=Math.min(quieto,performance.now()+60)})
 let pediu=0;const pede=()=>pediu||=requestAnimationFrame(onde);
 function onde(){pediu=0;if(!lista()||!F.length)return;const y=scrollY,vh=innerHeight;let k=0;F.forEach((f,i)=>{if(f.y<=y+vh*.45)k=i});
  if(!calmo)F.forEach((f,i)=>f.e.classList.toggle('gruda',Math.abs(i-k)<2));
- const{r,t,anda}=rolo;if(anda){const x=lim(-r.getBoundingClientRect().top,0,anda);if(y+vh*1.5>F.at(-1).y){t.style.transform=`translate3d(${-x}px,0,0)`;for(const e of t.querySelectorAll('.atras,.chave,.salta'))e.style.setProperty('--px',(lim((x-e.closest('.trilho>*').offsetLeft+raiz.clientWidth*.6)/raiz.clientWidth,-1,2)-.5).toFixed(3));
+ const{r,t,anda,guia}=rolo;if(guia){if(r.classList.contains('solto')){const p=lim(-r.getBoundingClientRect().top/(r.offsetHeight-vh))*1e4;for(const a of presos)a.currentTime=p}}else if(anda){const x=lim(-r.getBoundingClientRect().top,0,anda);if(y+vh*1.5>F.at(-1).y){t.style.transform=`translate3d(${-x}px,0,0)`;for(const e of t.querySelectorAll('.atras,.chave,.salta'))e.style.setProperty('--px',(lim((x-e.closest('.trilho>*').offsetLeft+raiz.clientWidth*.6)/raiz.clientWidth,-1,2)-.5).toFixed(3));
   const c=t.querySelector('.cena3'),s=c.querySelector('.salta'),d=(c.offsetLeft+s.offsetLeft+s.offsetWidth/2-x)/raiz.clientWidth;if(d<.86&&d>.05)c.classList.add('vai');else if(d>1.2||d<-.4)c.classList.remove('vai')}}
  const v=$('.vao'),rd=$('.rodas'),lg=$('.logotipo'),co=$('.corrida div');
  if(!calmo){v.style.setProperty('--k',progresso(v).toFixed(3));rd.style.setProperty('--k',Math.min(1,progresso(rd)*1.7).toFixed(3));co.style.setProperty('--k',(co.getBoundingClientRect().top/vh).toFixed(3))}
@@ -92,8 +113,8 @@ addEventListener('resize',()=>{if(!lista()||innerWidth===largura&&innerWidth<110
 /* ---------- no computador, um gesto passa uma folha ---------- */
 // As paradas: o começo de cada folha; se ela não couber na janela, também o fim dela. Na cena que corre para o lado, cada trecho centrado.
 let L=[],voo=0,mira=null;
-function passos(){const vh=innerHeight,vw=raiz.clientWidth;L=[];const{r,t,anda}=rolo;
- for(const f of F){if(f.e===r&&anda){const X=[];for(const c of t.children){const l=c.offsetLeft,w=(c.querySelector('.lixa')||c).offsetWidth;X.push(l-(vw-w)/2);if(w>vw*1.04)X.push(l,l+w-vw)}
+function passos(){const vh=innerHeight,vw=raiz.clientWidth;L=[];const{r,t,anda,guia}=rolo;
+ for(const f of F){if(f.e===r&&guia){for(const p of guia.paradas)L.push(f.y+p.de+(p.ate-p.de)*(p.id==='salto'?.8:.5));continue}if(f.e===r&&anda){const X=[];for(const c of t.children){const l=c.offsetLeft,w=(c.querySelector('.lixa')||c).offsetWidth;X.push(l-(vw-w)/2);if(w>vw*1.04)X.push(l,l+w-vw)}
    X.map(x=>Math.round(lim(x,0,anda))).sort((a,b)=>a-b).forEach((x,i,A)=>{if(i===A.length-1||A[i+1]-x>vw*.25)L.push(f.y+x)});continue}
   L.push(f.y);const sobra=f.h-vh,n=sobra>8?Math.ceil(sobra/(vh*.96)):0;for(let i=1;i<=n;i++)L.push(f.y+sobra*i/n)}
  L.push(topo($('#fim')));L=L.map(Math.round)}
@@ -121,6 +142,14 @@ function leva(y){cancelAnimationFrame(voo);mira=y;const a=scrollY,d=y-a,t0=perfo
   if(!s||!vale(e)||e.altKey||e.metaKey||e.target.closest?.('input,select,textarea'+(e.key===' '?',button,a':'')))return;
   const y=mira??scrollY,p=seguinte(y,s);if(fora(y)||p==null)return;e.preventDefault();if(e.timeStamp-tPasso<(e.repeat?760:120))return;tPasso=e.timeStamp;leva(p)})}
 
+/* ---------- no toque, arrastar o evento para o lado passa uma parada ---------- */
+{let d=null;const vista=e=>rolo?.guia&&e.target.closest?.('.vista');
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary||!vista(e))return d=null;cancelAnimationFrame(voo);mira=null;d={x:e.clientX,y:e.clientY,t:e.timeStamp,de:scrollY,vai:false}});
+ addEventListener('pointermove',e=>{if(!d||!e.isPrimary)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.vai&&Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.2)d.vai=true;if(d.vai)scrollTo({top:d.de-dx*.7,behavior:'instant'})});
+ const solta=e=>{if(!d)return;const dx=e.clientX-d.x,rapido=Math.abs(dx)/(e.timeStamp-d.t)>.35,s=d;d=null;if(!s.vai||e.type==='pointercancel')return;const f=F.find(f=>f.e===rolo.r),V=[...L].filter(y=>y>=f.y-2&&y<=f.y+f.h),k=V.reduce((m,y,i)=>Math.abs(y-s.de)<Math.abs(V[m]-s.de)?i:m,0),passa=Math.abs(dx)>46||rapido;
+  const y=passa?(dx<0?V.find(y=>y>s.de+24):V.findLast(y=>y<s.de-24)):V[k];if(y!=null)leva(y)};
+ for(const n of['pointerup','pointercancel'])addEventListener(n,solta)}
+
 /* ---------- o vídeo da abertura ---------- */
 {const v=$('#hero video'),pc=matchMedia('(min-width:1100px)');let perto=false;
  const veste=()=>{if(!perto||calmo||!lista())return v.pause();const f=`t/abre-${pc.matches?'pc':'cel'}.mp4`;if(v.getAttribute('src')!==f)v.src=f;v.play().catch(()=>{})};
@@ -129,19 +158,19 @@ function leva(y){cancelAnimationFrame(voo);mira=y;const a=scrollY,d=y-a,t0=perfo
 /* ---------- montagem: entra, sai e lembra onde a pessoa estava ---------- */
 let cena,parou=0;
 const vai=(y,desliza)=>{cancelAnimationFrame(voo);mira=null;quieto=performance.now()+(desliza&&!calmo?3000:150);scrollTo({top:Math.max(0,y),behavior:desliza&&!calmo?'smooth':'instant'})},topo=e=>scrollY+e.getBoundingClientRect().top;
-function rotulos(){const m=!lista(),b=$('#partes [data-cap="0"]');b.textContent=m?'Skate':T_('Marca','Brand');for(const x of $$('#partes [data-cap]'))delete x.dataset.tm;
+function rotulos(){const m=!lista(),b=$('#partes [data-cap="0"]');b.textContent=T_('Marca','Brand');for(const x of $$('#partes [data-cap]'))delete x.dataset.tm;
  for(const a of $$('.seta-volta,#partes .sai'))a.setAttribute('aria-label',m?T_('Voltar para a página da SKAMBO','Back to the SKAMBO page'):T_('Voltar para onde você estava','Back to where you were'))}
-const adianta=()=>{for(const f of['cena.js?v=13','lib/three.module.min.js','lib/three.core.min.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:f}))};
+const adianta=()=>{for(const f of['cena.js?v=14','lib/three.module.min.js','lib/three.core.min.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:f}))};
 // O convite cresce até ocupar a tela inteira e só então a cena assume, no mesmo enquadramento do vídeo
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 async function abreCena(){const h=$('#hero'),q=h.getBoundingClientRect();adianta();if(calmo||q.bottom<innerHeight*.2||q.top>innerHeight*.8)return;
  h.parentNode.style.setProperty('--hero',q.height+'px');h.style.setProperty('--de',`${q.top}px 0 ${innerHeight-q.bottom}px`);h.classList.add('abrindo');h.getBoundingClientRect();h.classList.add('aberto');await espera(720)}
 async function monta(){if(!lista())return;const y=scrollY;await abreCena();if(!lista())return;parou=y;raiz.classList.add('montagem');$('#hero').classList.remove('abrindo','aberto');corpo.classList.remove('dentro','mostra-topo');rotulos();vai(0);
  for(const x of[window.clarity,window.gtag])x?.('event','montar_skate');
- try{const primeira=!cena,m=await(cena||=import('./cena.js?v=13'));if(!primeira&&!lista())m.retoma();$('#folhas h1')?.focus({preventScroll:true})}
+ try{const primeira=!cena,m=await(cena||=import('./cena.js?v=14'));if(!primeira&&!lista())m.retoma();$('#folhas h1')?.focus({preventScroll:true})}
  catch(e){console.warn('Sem 3D:',e?.message);cena=null;$$('[data-montar]').forEach(b=>b.remove());$('#sem3d').hidden=false;if(location.hash==='#montar')history.replaceState(null,'',location.pathname);pagina()}}
 // Onde fica cada etapa na página. No evento, a folha é uma só: conta também quanto ela já correu para o lado.
-function lugar(etapa){const f=F.find(f=>f.e.dataset.ids.split(',').includes(etapa));if(!f)return;const p=f.e===rolo.r&&f.e.querySelector(`[data-parada="${etapa}"]`);return f.y+(p&&!calmo?lim(p.getBoundingClientRect().left-rolo.t.getBoundingClientRect().left-raiz.clientWidth*.08,0,rolo.anda):0)}
+function lugar(etapa){const f=F.find(f=>f.e.dataset.ids.split(',').includes(etapa));if(!f)return;if(f.e===rolo.r&&rolo.guia){const p=rolo.guia.paradas.find(p=>p.id===etapa);return f.y+(p?p.de+(p.ate-p.de)*(etapa==='skambal'?0:.4):0)}const p=f.e===rolo.r&&f.e.querySelector(`[data-parada="${etapa}"]`);return f.y+(p&&!calmo?lim(p.getBoundingClientRect().left-rolo.t.getBoundingClientRect().left-raiz.clientWidth*.08,0,rolo.anda):0)}
 function pagina(etapa){if(lista())return;const m=$('#mapa');if(m.matches(':popover-open'))m.hidePopover();raiz.classList.remove('montagem');corpo.classList.remove('fim','rua','dentro','mostra-topo');sobe=false;rotulos();mede();
  vai(etapa==='inicio'?topo(caixa):etapa==='fim'?topo($('#fim')):lugar(etapa)??parou);onde()}
 const sai=etapa=>{if(location.hash==='#montar')history.pushState(null,'',location.pathname+location.search);pagina(etapa)};

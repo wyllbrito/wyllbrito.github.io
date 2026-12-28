@@ -205,7 +205,7 @@ ceuReal.frustumCulled=false;ceuReal.renderOrder=-9;ceuReal.visible=false;cena.ad
 let pronto=false;
 const baixa=(u,s)=>new Promise(r=>carrega.load('t/'+u,t=>{t.anisotropy=R.capabilities.getMaxAnisotropy();if(s)t.colorSpace=T.SRGBColorSpace;r(t)},undefined,()=>r(null)));
 const baixaArte=i=>faces[i].foto??=baixa(NOMES[i]+'.webp',1).then(t=>{faces[i].r.map=t;faces[i].r.needsUpdate=true;suja=9});
-const realista=()=>realista.p??=(async()=>{const[m,c,piso,cidade,fachada,arvores]=await Promise.all([import('./rua.js?v=7'),baixa('ceu.webp'),baixa('piso.webp'),baixa('cidade.webp',1),baixa('fachada.webp',1),baixa('arvores.webp'),...[0,1,2].map(baixaArte)]);
+const realista=()=>realista.p??=(async()=>{const[m,c,piso,cidade,fachada,arvores]=await Promise.all([import('./rua.js?v=8'),baixa('ceu.webp'),baixa('piso.webp'),baixa('cidade.webp',1),baixa('fachada.webp',1),baixa('arvores.webp'),...[0,1,2].map(baixaArte)]);
  rua=m.estacionamento({piso,cidade,fachada,arvores},SOL,NOITE);rua.visible=false;cena.add(rua);tira=m.tira;
  if(c){c.wrapS=T.RepeatWrapping;c.generateMipmaps=false;c.minFilter=T.LinearFilter;ceuReal.material.uniforms.uCeu.value=c;ceuReal.material.uniforms.uSol.value.set(SOL.x,SOL.z).normalize();
   // o céu guardado em 8 bits volta a ser luz: abre a curva e gera o ambiente que ilumina o metal e a madeira
@@ -265,7 +265,11 @@ function mede(){W0=innerWidth;H0=innerHeight;const largo=W0>820;R.setSize(W0,H0,
  const poe=(e,q,m=.06)=>{const g=q.w*m;Object.assign(e.style,{left:q.x+g+'px',top:q.y+'px',width:q.w-2*g+'px',height:q.h+'px'})};
  poe($('#p-fontes'),quadros[11]);$('#p-fontes').style.fontSize=Math.min(quadros[11].w*.88/6.1,quadros[11].h/4.6)+'px';
  poe($('#p-aplicacoes'),quadros[13],.04);const n=largo?2.15:2.2;$('#p-aplicacoes').style.setProperty('--fh',Math.min(quadros[13].h*.86,quadros[13].w*.92/n*1.18)+'px');
- {const q=quadros[14].letreiro,w=Math.min(q.w*(largo?.86:.94),q.h*(largo?3.3:3));Object.assign($('#p-skambal').style,{width:w+'px',left:q.x+(q.w-w)/2+'px',top:q.y+(W0>820?(q.h-w*.3)/2+8:4)+'px'})}beira();suja=9}
+ {const q=quadros[14].letreiro,w=Math.min(q.w*(largo?.86:.94),q.h*(largo?3.3:3)),x=q.x+(q.w-w)/2,y=q.y+(largo?(q.h-w*.3)/2+8:4);
+  // o letreiro chega cobrindo a cena inteira, encolhe até caber de ponta a ponta e só então vai para o lugar
+  const p=$('#p-skambal'),Lc=q.w+(largo?16:0),Ac=largo?H0:quadros[14].topo+14,cab=largo?0:62,Lu=Lc-(largo?90:0),cheio=Math.min(Lu*.95/w,(Ac-cab)*.8/(w*.3)),cobre=Math.max((Ac-cab)*1.32/(w*.3),cheio*1.7);
+  Object.assign(p.style,{left:0,top:0,width:Lc+'px',height:Ac+'px'});Object.assign(p.firstChild.style,{width:w+'px',left:x+'px',top:y+'px'});
+  for(const[k,v]of[['--dx',Lu/2-x-w/2+'px'],['--dy',(Ac+cab)/2-y-w*.15+'px'],['--cheio',cheio],['--cobre',cobre]])p.style.setProperty(k,v)}beira();suja=9}
 const v1=V(),v2=V(),cn=new T.Color(),movel={on:false};
 // Peças no lugar: o skate montado e parado
 function repouso(o){o.shape.position.set(0,0,0);o.lixa.position.set(0,0,0);o.shape.quaternion.identity();o.lixa.quaternion.identity();o.shape.visible=o.lixa.visible=true;
@@ -371,14 +375,14 @@ function desenha(){R.getDrawingBufferSize(U.uTela.value);const px=Math.round(est
  for(const r of[true,false]){const w=r?px:W0-px;if(w<1)continue;R.setScissor(r?W0-px:0,0,w,H0);acabamento(r);if(r&&sombra)R.shadowMap.needsUpdate=true;R.render(cena,cam)}}
 
 /* ---------- textos, menus e mapa ---------- */
-const CAPS=['Skate','Logo','SKAMBAL'],FOTOS=[['shape2','shape3'],['ades1','ades2'],['vest2','vest1']],PROP=[[1.096,1.25],[.487,.606],[1.081,1.356]];
+const CAPS=[['Marca','Brand'],['Logo','Logo'],['SKAMBAL','SKAMBAL']],FOTOS=[['shape2','shape3'],['ades1','ades2'],['vest2','vest1']],PROP=[[1.096,1.25],[.487,.606],[1.081,1.356]];
 function folhas(){
  const acoes={shapes:()=>`<div class="acoes">${[['Sol','Sun'],['Serpentes','Snakes'],['Ave','Bird']].map((n,i)=>`<button type="button" class="cheio" data-s="${i}">${L_(n)}</button>`).join('')}<button type="button" data-completo>${en()?'View everything':'Ver completo'}</button></div>`,
   erros:()=>`<div class="chips">${ERROS.map(e=>`<button type="button" data-erro="${e[0]}">${en()?e[2]:e[1]}</button>`).join('')}</div>`,
   fim:()=>`<div class="acoes"><button type="button" class="cheio" data-novo>${en()?'Build another':'Montar outro'}</button><a class="fio" href="../#work" data-volta="lugar">${en()?'All projects':'Todos os projetos'}</a></div>`};
  $('#folhas').innerHTML=PARADAS.map((s,i)=>{const h=i?'h2':'h1',ab=est.aba[i];return`<section class="folha ${s.classe||''}" id="f-${s.id}" data-i="${i}" aria-label="${L_(s.nome)}">${s.topo||''}<${h} style="--k:${Math.min(1.5,14.2/Math.max(9.4,L_(s.titulo).replace(/<[^>]+>/g,'').length)).toFixed(2)}">${L_(s.titulo)}</${h}><div class="corpo">${s.sub?`<p class="sub">${L_(s.sub)}</p>`:''}${s.texto?L_(s.texto):''}${s.abas?`<div class="abas" role="group" aria-label="${L_(s.nome)}">${s.abas.map((a,j)=>`<button type="button" data-aba="${j}" class="${j===ab?'aqui':''}" aria-pressed="${j===ab}">${L_(a[0])}</button>`).join('')}</div><div class="pilha">${s.abas.map((a,j)=>`<div class="aba${j===ab?' aba-on':''}">${L_(a[1])}</div>`).join('')}</div>`:''}${s.acoes?acoes[s.acoes]():''}${s.nota?`<p class="nota">${L_(s.nota)}</p>`:''}</div></section>`}).join('');
  $('#p-aplicacoes').innerHTML=FOTOS.map((f,j)=>`<div class="${j===est.aba[13]?'aba-on':''}">${f.map((n,k)=>`<button type="button" data-foto="${j}" style="aspect-ratio:${PROP[j][k]};--g:${(k?1.6:-2)*(j%2?-1:1)}deg" aria-label="${en()?'Open slide: ':'Abrir slide: '}${L_(PARADAS[13].abas[j][0])}"><img src="b/${n}.webp" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
- $('#mapa').innerHTML=CAPS.map((c,k)=>`<h3>${c}</h3><div>${PARADAS.map((s,i)=>s.cap===k&&i?`<button type="button" data-ir="${i}">${L_(s.nome)}</button>`:'').join('')}${k===2?`<button type="button" class="tudo-junto" data-completo>${en()?'View everything':'Ver completo'}</button>`:''}</div>`).join('');
+ $('#mapa').innerHTML=CAPS.map((c,k)=>`<h3>${L_(c)}</h3><div>${PARADAS.map((s,i)=>s.cap===k&&i?`<button type="button" data-ir="${i}">${L_(s.nome)}</button>`:'').join('')}${k===2?`<button type="button" class="tudo-junto" data-completo>${en()?'View everything':'Ver completo'}</button>`:''}</div>`).join('');
  marcaErro('');textos();requestAnimationFrame(()=>{if(lista())return;mede();rabisca()})}
 function textos(){if(lista())return;const n=est.alvo,s=PARADAS[n];$$('.folha').forEach((f,i)=>f.classList.toggle('on',i===n&&(i!==N||est.t>N-.42)));
  corpo.classList.toggle('dentro',n>0);corpo.classList.toggle('fim',n===N);corpo.classList.toggle('rua',n>13);$$('#partes [data-cap]').forEach(b=>{const q=+b.dataset.cap===s.cap;b.classList.toggle('aqui',q);q?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
@@ -386,7 +390,7 @@ function textos(){if(lista())return;const n=est.alvo,s=PARADAS[n];$$('.folha').f
  // a barra mostra só o capítulo atual: um trecho por etapa, preenchido conforme as abas
  const cap=PARADAS.map((x,i)=>i).filter(i=>i&&PARADAS[i].cap===s.cap),q=cap.indexOf(n);$('#nome').textContent=n?`${q+1} ${en()?'of':'de'} ${cap.length}`:'';
  $('#passos').innerHTML=cap.map((i,k)=>`<i style="flex-grow:${quantas(i)+1}"><b style="width:${k<q?100:k>q?0:(est.aba[n]+1)/quantas(n)*100}%"></b></i>`).join('');
- const d=proximo(1);$('#prox').textContent=d?L_(d[0]===n?s.abas[d[1]][0]:PARADAS[d[0]].nome):'';$('#sobe').hidden=!d;$('#guia').classList.toggle('acaba',!d);
+ const d=proximo(1);$('#prox').textContent=d?L_(d[0]===n?s.abas[d[1]][0]:PARADAS[d[0]].nome).replace(/^\d\. /,''):'';$('#sobe').hidden=!d;$('#guia').classList.toggle('acaba',!d);
  $$('#mapa button').forEach(b=>{const i=+b.dataset.ir;b.classList.toggle('aqui',i===n);b.classList.toggle('visto',est.aba.some((_,j)=>est.visto.has(i+'-'+j)))});$('#desce').disabled=n===0;const aba=s.abas?', '+L_(s.abas[est.aba[n]][0]):'';
  $('#onde').setAttribute('aria-label',`${L_(s.nome)}${aba}. ${$('#nome').textContent}. ${en()?'Open all steps':'Abrir todas as etapas'}`);$('#fala').textContent=n?`${L_(s.nome)}${aba}, ${$('#nome').textContent}`:'';palcos()}
 const beira=()=>{const q=quadros[est.alvo];if(q)$('#mexe').style.translate=`0 ${Math.round(W0>820?H0-68:q.topo-50)}px`;$('#mexe').classList.toggle('plano',est.alvo>8&&est.alvo<14)};
@@ -395,11 +399,11 @@ function palcos(){const n=est.alvo,t=est.t,m=$('#marca'),nele=t>=9&&t<13;
  m.classList.toggle('ja',n===9&&t===9);m.classList.toggle('on',nele&&[9,10,12].includes(n));
  m.classList.toggle('v1',n===9&&est.aba[9]===1);m.classList.toggle('v2',n===9&&est.aba[9]===2);
  const f=$('#fundo'),c=est.aba[10];f.classList.toggle('on',(n===10||n===12)&&nele||n===9&&t===9);f.classList.toggle('papelado',n===12);f.style.backgroundColor=n===10?['#024128','#e2f7bb','#e5e5e5'][c]:'';f.classList.toggle('exata',n===10);corpo.classList.toggle('claro',n===12||n===10&&c>0);m.style.fill=n===12||n===10&&c?'#024128':'';m.classList.toggle('gasta',n===9);
- $('#p-fontes').classList.toggle('on',n===11&&t>10&&t<12);$('#p-aplicacoes').classList.toggle('on',n===13&&t>12&&t<=13);$('#p-skambal').classList.toggle('on',n===14&&t>13.7&&t<14.4);if(n&&n<N&&(n<9||n>13))movel.passa?.();beira();if(n!==12)marcaErro('')}
+ $('#p-fontes').classList.toggle('on',n===11&&t>10&&t<12);$('#p-aplicacoes').classList.toggle('on',n===13&&t>12&&t<=13);$('#p-skambal').classList.toggle('on',n===14&&t>13.42&&t<14.4);if(n&&n<N&&(n<9||n>13))movel.passa?.();beira();if(n!==12)marcaErro('')}
 /* ---------- caderno: o item atual ganha um laço a lápis, o que já foi visto fica apagado ---------- */
 let errado;function marcaErro(e){const m=$('#marca');clearTimeout(errado);m.classList.remove('nao',...ERROS.map(x=>x[0]));$$('[data-erro]').forEach(b=>{const q=b.dataset.erro===e;b.classList.toggle('aqui',q);if(q)b.classList.add('visto')});if(!e)return;void m.getBoundingClientRect();m.classList.add(e,'nao');errado=setTimeout(()=>marcaErro(''),2400)}
 let anim=null,cortando=0;
-function vai(n){n=lim(n,0,N);if(n===est.alvo&&!anim)return;const de=est.t,longe=Math.abs(n-de);est.alvo=n;est.sobre=-1;if(n!==7)gira(-1);if(n>=12)realista();
+function vai(n){n=lim(n,0,N);if(n===est.alvo&&!anim)return;const de=est.t,longe=Math.abs(n-de);est.alvo=n;est.sobre=-1;$('#p-skambal').classList.toggle('chega',n===14&&de<14);if(n!==7)gira(-1);if(n>=12)realista();
  const cena14=n<de&&(de>14&&de<17.01||de>19); // de trás para a frente as peças cairiam para cima: melhor cortar
  if(calmo||longe>1.001||cena14){anim=null;cortando=performance.now();tela.classList.add('corta');const eu=cortando;palcosSai();setTimeout(async()=>{if(eu!==cortando)return;if(n>=14)await realista();if(eu!==cortando)return;
   // o final sempre acontece inteiro, venha a pessoa de onde vier
@@ -461,7 +465,7 @@ if(TOQUE&&!calmo&&window.DeviceOrientationEvent){
 
 /* ---------- laço ---------- */
 let ant=0,idle=0,seguido=false,marco='';
-const MARCOS=[10,12,13,13.7,14.4,20-.42];
+const MARCOS=[10,12,13,13.42,14.4,20-.42];
 // A mediana dos últimos quadros decide: se está lento, baixa um nível; se baixar não ajudou, volta e não mexe mais
 function mede_(dt){if(q.trava)return;q.t.push(dt);if(q.t.length<26)return;const m=q.t.sort((a,b)=>a-b)[13];q.t=[];
  if(q.antes&&m>q.antes*.9){q.nivel--;q.trava=true}else if(m>23&&q.nivel<NITIDEZ.length-1){q.antes=m;q.nivel++}else{q.antes=0;return}

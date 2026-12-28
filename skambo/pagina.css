@@ -43,7 +43,13 @@ body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -80px;visibility:hidden}
 .danfo{font-family:Danfo,serif;font-size:1.02em}.stix{font-size:1.24em}#p-fontes .mono{font-family:"JetBrains Mono",monospace;font-size:1em;line-height:1.08}
 #p-aplicacoes>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}#p-aplicacoes>.aba-on{opacity:1;visibility:inherit}
 #p-aplicacoes button{flex:0 1 auto;height:var(--fh);padding:clamp(6px,.8vw,11px);background:url(p/papel.webp) 50%/cover;box-shadow:0 12px 30px #0007;rotate:var(--g);transition:rotate .3s,scale .3s;cursor:zoom-in}#p-aplicacoes button:hover{rotate:0deg;scale:1.03}#p-aplicacoes img{display:block;width:100%;height:100%;object-fit:cover}
-#p-skambal{height:auto;pointer-events:none}
+#p-skambal{z-index:2;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 calc(100% - 64px),#0000);mask:linear-gradient(#000 calc(100% - 64px),#0000)}#p-skambal img{position:absolute;max-width:none;height:auto}
+#p-skambal::before{content:"";position:absolute;inset:0;background:var(--verde);opacity:0}
+@media(prefers-reduced-motion:no-preference){#p-skambal.on.chega{clip-path:none;transition:none}
+ .chega.on img{animation:letreiro 2.1s .02s both}.chega.on::before{animation:apaga-fundo 2.1s .02s both}}
+@keyframes letreiro{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(calc(var(--cobre)*1.25));animation-timing-function:cubic-bezier(.2,.8,.3,1)}9%{opacity:1}14%{transform:translate(var(--dx),var(--dy)) scale(var(--cobre));animation-timing-function:cubic-bezier(.6,0,.15,1)}46%,62%{transform:translate(var(--dx),var(--dy)) scale(var(--cheio));animation-timing-function:cubic-bezier(.65,0,.12,1)}100%{opacity:1;transform:none}}
+@keyframes apaga-fundo{0%{opacity:0}10%,58%{opacity:.86}92%,100%{opacity:0}}
+@media(min-width:821px){#p-skambal{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 90px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 90px),#0000)}}
 
 /* Texto das etapas: impresso direto na cena, como na página, sem caixa. O título fica sempre no mesmo lugar;
    embaixo do texto, só um escurecido do lado em que se lê. */
@@ -108,7 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.25}th{tex
 #passos{display:flex;gap:3px;width:100%}#passos i{flex:1 1 0;height:4px;border-radius:2px;background:#e2f7bb38;overflow:hidden}#passos b{display:block;height:100%;background:var(--lima);transition:width .3s}
 body:not(.dentro) :is(#guia,#mexe),.fim #mexe,#mexe.plano{opacity:0;visibility:hidden}
 /* olhar em volta com o celular: translúcido, na beira da folha; diz a frase uma vez e fica só o ícone, quase apagado */
-#mexe{position:fixed;top:0;right:12px;z-index:3;display:flex;align-items:center;height:44px;padding:0 10px;border-radius:22px;background:#01301e59;color:var(--lima);opacity:.4;font:19px/1 Mao,cursive;transition:opacity .35s,visibility .35s,translate .5s}#mexe[hidden]{display:none}#mexe span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .45s,margin .45s}#mexe.fala span{max-width:220px;margin:0 8px 0 6px}#mexe[aria-pressed=true]{background:#0b5136}#mexe.fala{opacity:.82}#mexe:is(:active,:focus-visible){opacity:1}
+#mexe{position:fixed;top:0;right:12px;z-index:3;display:flex;align-items:center;height:44px;padding:0 10px;border-radius:22px;background:#01301ed9;color:var(--lima);opacity:.92;font:19px/1 Mao,cursive;transition:opacity .35s,visibility .35s,translate .5s}#mexe[hidden]{display:none}#mexe span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .45s,margin .45s}#mexe.fala span{max-width:220px;margin:0 8px 0 6px}#mexe[aria-pressed=true]{background:#0b5136}#mexe.fala{opacity:1}#mexe:is(:active,:focus-visible){opacity:1}
 #mapa{position:fixed;inset:auto 12px calc(var(--pe) + 64px);width:auto;max-width:430px;max-height:calc(100dvh - 152px);margin:0 auto;padding:10px;border:0;border-radius:12px;background:url(p/papel.webp) 50%/cover;color:var(--verde);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;box-shadow:0 18px 50px #000a;scrollbar-width:none;opacity:0;translate:0 14px;transition:opacity .22s,translate .28s cubic-bezier(.2,.8,.3,1),display .28s allow-discrete,overlay .28s allow-discrete}
 #mapa:popover-open{opacity:1;translate:0 0}@starting-style{#mapa:popover-open{opacity:0;translate:0 14px}}#mapa::backdrop{background:#0006}
 #mapa h3{margin:14px 14px 0;font:400 15px/1.3 "JetBrains Mono",monospace;color:var(--tinta);opacity:.8}#mapa h3:first-child{margin-top:4px}#mapa div{display:grid;grid-template-columns:1fr 1fr;gap:0 2px}

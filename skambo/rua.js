@@ -57,7 +57,7 @@ function cones(sol){
  const pe=new T.InstancedMesh(new T.BoxGeometry(3.7,.34,3.7).translate(0,.17,0),new T.MeshStandardMaterial({color:'#b8391a',roughness:.7}),n);
  const longa=quadro(256,64,(c,w,h)=>{c.filter='blur(3px)';const s=c.createLinearGradient(0,0,w,0);s.addColorStop(0,'rgba(20,14,16,.62)');s.addColorStop(1,'rgba(20,14,16,.10)');c.fillStyle=s;c.beginPath();c.moveTo(6,8);c.lineTo(w-8,h/2-3);c.lineTo(w-8,h/2+3);c.lineTo(6,h-8);c.fill()});
  const som=new T.InstancedMesh(new T.PlaneGeometry(25,3.9).rotateX(-Math.PI/2).translate(11.6,.02,0),new T.MeshBasicMaterial({map:longa,transparent:true,depthWrite:false,fog:false}),n);
- const o=new T.Object3D(),s=new T.Object3D();for(let i=0;i<n;i++){const x=(i-22)*25+12.5+Math.sin(i*7.3)*.7,z=-35+Math.sin(i*3.1)*.6;o.position.set(x,0,z);o.rotation.set(0,Math.sin(i*5.7)*.4,0);o.updateMatrix();corpo.setMatrixAt(i,o.matrix);pe.setMatrixAt(i,o.matrix);s.position.set(x,0,z);s.rotation.y=Math.atan2(sol.z,-sol.x);s.updateMatrix();som.setMatrixAt(i,s.matrix)}
+ const o=new T.Object3D(),s=new T.Object3D();for(let i=0;i<n;i++){const x=(i-22)*38+13+Math.sin(i*7.3)*.7,z=-35+Math.sin(i*3.1)*.6;o.position.set(x,0,z);o.rotation.set(0,Math.sin(i*5.7)*.4,0);o.updateMatrix();corpo.setMatrixAt(i,o.matrix);pe.setMatrixAt(i,o.matrix);s.position.set(x,0,z);s.rotation.y=Math.atan2(sol.z,-sol.x);s.updateMatrix();som.setMatrixAt(i,s.matrix)}
  for(const m of[som,pe,corpo]){m.frustumCulled=false;g.add(m)}return g}
 
 /* ---------- palácio ---------- */
