@@ -71,6 +71,9 @@
 .tempo{flex:none;text-align:center}.tempo>b{display:block;margin-bottom:10px;padding:14px 26px 18px;border:1.5px solid var(--linha);background:#e3c9c9;color:#a80d0d;font:800 clamp(38px,4.3vw,62px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;white-space:nowrap}.depois .tempo>b{background:#e2f6dd;color:#167a06}
 .ganhos{display:grid;gap:14px;flex:none}.ganhos li{padding:8px 14px 11px;border:1px solid #bbb;text-align:center;font-weight:700;font-size:15px;line-height:1.1}.ganhos b{display:block;font:800 36px/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}
 .fecho{display:grid;grid-template-columns:1.1fr 1fr;gap:72px}.fecho>div{display:grid;gap:14px;align-content:start}.fecho h3{margin-bottom:8px;font-size:clamp(26px,2.5vw,36px)}
+/* o tempo de cada cliente, na mesma escala nos dois totens: 0 a 52 segundos */
+.parte .medidas{margin:72px 0 0}.grafico{display:grid;gap:34px;margin:30px 0 26px}.linha{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center}.linha>b{font-weight:700}.linha>p{position:relative;height:16px;margin:0;background:linear-gradient(var(--linha),var(--linha)) 0 50%/100% 1.5px no-repeat}.linha i{position:absolute;left:calc(var(--s)/52*100%);top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#a80d0d;box-shadow:0 0 0 2px var(--claro);font-style:normal}.novo i{background:#167a06}.linha i span{position:absolute;left:50%;bottom:calc(100% + 5px);translate:-50% 0;font:700 15px/1 Inter,system-ui,sans-serif;color:#0d0d0d;white-space:nowrap}
+.medidas figcaption{max-width:64ch}.nota{margin:-6px 0 16px}
 .slides{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}.slides button{border:1px solid var(--linha);transition:translate .15s,box-shadow .15s}.slides button:hover{translate:-1px -2px;box-shadow:3px 3px 0 var(--tinta)}.slides img{width:100%}
 
 @media(max-width:1100px){.comparo>div{flex-wrap:wrap;gap:24px 32px}.comparo>div>div{flex:1 1 300px}.comparo>div,.comparo .depois{width:100%}.slides{grid-template-columns:repeat(5,minmax(0,1fr))}.telas.doze{gap:34px 34px}.telas li::after{scale:.8;left:calc(100% + 5px)!important}}
@@ -88,4 +91,5 @@
  .rascunho,.fecho{grid-template-columns:minmax(0,1fr);gap:32px}.rascunho figure{position:relative;top:0}.rascunho figure img{max-height:none;width:82%;margin:auto}.rascunho>div>p{padding-left:16px}
  .testa{margin-top:44px}
  .comparo{padding:18px 0 0}.comparo>div{padding:30px 18px 24px}.comparo .antes{padding-bottom:52px}.comparo>div>.pino{left:-8px;width:46px;height:46px}.comparo>div>div{flex-basis:100%}.tempo{flex:1 1 100%}.tempo>b{font-size:13.5vw}.ganhos{flex:1 1 100%;grid-template-columns:1fr 1fr}
+ .parte .medidas{margin-top:56px}.grafico{gap:22px;margin-top:18px}.linha{grid-template-columns:minmax(0,1fr);gap:26px}.linha i{width:14px;height:14px;margin:-7px 0 0 -7px}
  .slides{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
