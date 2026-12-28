@@ -88,7 +88,7 @@ function prende(r,t,guia){for(const a of presos)a.cancel();presos=[];if(!guia)re
  const c=paradas.findIndex(p=>p.id==='grade');liga(q('.chave'),[{translate:'9vw 0',rotate:'-3deg'},{translate:'-9vw 0',rotate:'3deg'}],em(paradas[c].de),em(paradas[c+1].ate));
  r.classList.toggle('solto',!linha)}
 // de um ponto do percurso para a rolagem, e o contrário
-const naRota=(g,x)=>{const k=g.mapa.findIndex(m=>m[1]>=x-1);return k<0?g.total:g.mapa[k][0]};const progresso=e=>lim((innerHeight*.92-e.getBoundingClientRect().top)/(innerHeight*.72));
+const progresso=e=>lim((innerHeight*.92-e.getBoundingClientRect().top)/(innerHeight*.72));
 function mede(){if(!lista())return;const r=$('.rolo'),t=r&&$('.trilho'),anda=t&&!calmo?Math.max(0,t.scrollWidth-raiz.clientWidth):0;const guia=anda&&estreito.matches?rota(t,raiz.clientWidth,raiz.clientHeight,anda):null;if(r){r.classList.toggle('guiado',!!guia);r.style.setProperty('--anda',(guia?guia.total:anda)+'px');prende(r,t,guia)}if(t&&guia)t.style.transform='';rolo={r,t,anda,guia};
  let y=topo(caixa);F=$$('.fl').map(e=>{y+=parseFloat(getComputedStyle(e).marginTop)||0;const h=e.offsetHeight,f={e,y,h};e.style.setProperty('--h',h+'px');y+=h;return f});passos();onde()}
 // Rolar para cima com vontade traz de volta o cabeçalho (idioma, tema, menu); rolar para baixo o esconde. Os pulos da própria página não contam.
