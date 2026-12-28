@@ -37,7 +37,7 @@ export async function monta(palco, marca, avisa) {
   const caixa = await pacote(marca, render); cena.add(caixa.grupo);
   obj.grupo.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = o.receiveShadow = true; });
 
-  let W = 1, H = 1, M = 1, largo = true, nome = null, alvo = null, atual = null, de = null, inicio = 0, dura = 1, desde = 0, sem = true;
+  let W = 1, H = 1, M = 1, largo = true, nome = null, alvo = null, atual = null, de = null, inicio = 0, dura = 1, desde = 0, antes = 0, sem = true;
   // o que a pessoa controla, com o valor desejado e o valor que a peça já alcançou
   const ctrl = { vol: .3, on: 1, matiz: .87, mudo: 0, encaixe: 0, giro: 0 }, vivo = { vol: .3, on: 1, matiz: .87, mudo: 0, encaixe: 0, giro: 0, tecla: 0 }; let mexeu = false, seg = null, impulso = 0, fase = ''; const lembra = {};
   const estado = () => ({ ...Z, ...(largo ? PC : CEL)[nome], ...(nome === 'botao' && { ty: obj.topo + .14 }) });
@@ -65,7 +65,7 @@ export async function monta(palco, marca, avisa) {
   let passo5 = ''; const diz = (f, q = 0) => { const k = f + Math.floor(q * 5 + .02) + ctrl.on; if (k !== passo5 || f !== fase) { passo5 = k; fase = f; avisa?.({ ...ctrl, fase: f, q }); } };
   function quadro(agora, cego) {
     if (!nome) return false;
-    const t = (agora - desde) / 1000;
+    const t = (agora - desde) / 1000, dt = lim((agora - antes) / 1000, 0, .05); antes = agora;
     let q = 1;
     if (de) {
       q = lim((agora - inicio) / dura); const kk = q < .5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2;
@@ -76,10 +76,10 @@ export async function monta(palco, marca, avisa) {
     const calma = lim((t - 1.4) / 1.5);
     if (nome === 'botao') {
       // primeiro as duas peças separadas; depois cada uma mostra o que faz, até alguém pegar
-      sep = a.sep * (1 - rampa(t, 2.3, 3.2)); giro += Math.sin(t * .4) * .05;
+      sep = a.sep * (1 - rampa(t, 1.3, 2.2)); giro += Math.sin(t * .4) * .05;
       if (!mexeu) {
         // gira o volume; depois a tecla fica presa 5 segundos, e só então tudo se apaga. Mais 5 segundos, e volta
-        const c = t < 3.2 ? -1 : (t - 3.2) % 18.6, h = c - 4;
+        const c = t < 2.2 ? -1 : (t - 2.2) % 18.6, h = c - 4;
         if (c < 0) { ctrl.vol = .3; ctrl.on = 1; diz('solto'); } else if (c < 3.6) { ctrl.on = 1; diz('gira'); ctrl.vol = .3 + .5 * Math.sin(rampa(c, .2, 3.3) * Math.PI); }
         else { ctrl.vol = .3; const a5 = h >= 0 && h < 5.2 ? h : h >= 7.6 && h < 12.8 ? h - 7.6 : -1; tecla = a5 >= 0 ? 1 : 0; ctrl.on = h >= 5 && h < 12.6 ? 0 : 1; diz('aperta', a5 >= 0 ? lim(a5 / 5) : 0); }
       } else {
@@ -88,13 +88,13 @@ export async function monta(palco, marca, avisa) {
       }
     }
     // o vermelho não existe aqui: as cores vão do laranja ao rosa, sem dar a volta
-    if (nome === 'luz') { giro += Math.sin(t * .5) * .16 * calma; if (!mexeu) { ctrl.matiz = .87 - .62 * (.5 - .5 * Math.cos(Math.max(0, t - 1.6) * .55)); avisa?.({ fase: 'luz', matiz: ctrl.matiz }); } forca = .1; }
+    if (nome === 'luz') { giro += Math.sin(t * .5) * .16 * calma; if (!mexeu) { ctrl.matiz = .87 - .62 * (.5 - .5 * Math.cos(Math.max(0, t - .7) * .6)); avisa?.({ fase: 'luz', matiz: ctrl.matiz }); } forca = .1; }
     if (nome === 'luz' || lembra.luz && nome !== 'mic') { const h = nome === 'luz' ? vivo.matiz : lembra.luz.matiz; cor = g => arco(lim(h + .05 * Math.sin(g + t * 1.6), .0834, .9)); }
-    if (nome === 'mic') { giro += Math.sin(t * .5) * .05 * calma; if (!mexeu) { ctrl.mudo = t > 1.9 && (t - 1.9) % 6 < 3.4 ? 1 : 0; avisa?.({ fase: 'mic', ...ctrl }); } const k = vivo.mudo, base = cor, p = .72 + .28 * Math.sin(t * 5); cor = g => mistura(base(g), VERMELHA.map(v => v * p), k); }
-    if (nome === 'base') { if (!mexeu) { ctrl.encaixe = t > 4 && (t - 4) % 8 < 4 ? 1 : 0; avisa?.({ fase: 'base', ...ctrl }); } const k = vivo.encaixe ** 2.2; s = a.s * (1 - k); forca = .05 + .09 * k; obj.mIma.emissiveIntensity = 1.6 * Math.sin(lim(k * 1.05) * Math.PI) ** 2; obj.mPino.emissiveIntensity = k > .97 ? .35 + .3 * Math.sin(t * 4) : 0; const pulso = k > .97 ? Math.max(0, Math.sin(t * 2)) * .5 : 0; const c0 = cor; cor = g => { const c = c0(g); c[3] = pulso * Math.max(0, Math.cos(g - t * 2.4)) ** 5; return c; }; corte.poe(k, k > .97 ? .75 + .45 * Math.sin(t * 4) : 0); }
+    if (nome === 'mic') { giro += Math.sin(t * .5) * .05 * calma; if (!mexeu) { ctrl.mudo = t > 1.1 && (t - 1.1) % 6 < 3.4 ? 1 : 0; avisa?.({ fase: 'mic', ...ctrl }); } const k = vivo.mudo, base = cor, p = .72 + .28 * Math.sin(t * 5); cor = g => mistura(base(g), VERMELHA.map(v => v * p), k); }
+    if (nome === 'base') { if (!mexeu) { ctrl.encaixe = t > .9 && (t - .9) % 7.4 < 5.2 ? 1 : 0; avisa?.({ fase: 'base', ...ctrl }); } const k = vivo.encaixe ** 2.2; s = a.s * (1 - k); forca = .05 + .09 * k; obj.mIma.emissiveIntensity = 1.6 * Math.sin(lim(k * 1.05) * Math.PI) ** 2; obj.mPino.emissiveIntensity = k > .97 ? .35 + .3 * Math.sin(t * 4) : 0; const pulso = k > .97 ? Math.max(0, Math.sin(t * 2)) * .5 : 0; const c0 = cor; cor = g => { const c = c0(g); c[3] = pulso * Math.max(0, Math.cos(g - t * 2.4)) ** 5; return c; }; corte.poe(k, k > .97 ? .75 + .45 * Math.sin(t * 4) : 0); }
     if (nome === 'passivas') { giro += Math.sin(t * .45) * .16 * calma; const fala = Math.max(0, Math.sin(t * 7)) * .5 + .5; forca = .035 + .07 * fala; }
     passo('vol', mexeu ? .5 : .2); passo('matiz', .25); passo('mudo', .3); passo('on', .3); vivo.tecla += (tecla - vivo.tecla) * .45;
-    vivo.encaixe += lim(ctrl.encaixe - vivo.encaixe, -.022, .03);
+    vivo.encaixe += lim(ctrl.encaixe - vivo.encaixe, -1.4 * dt, 1.9 * dt);
     if (nome === 'caixa') { if (!puxando) { ctrl.giro += impulso; impulso *= .94; } passo('giro', .35); }
     const on = vivo.on, c1 = cor; if (on < .999) cor = g => { const c = c1(g); return [c[0] * entre(.05, 1, on), c[1] * entre(.05, 1, on), c[2] * entre(.05, 1, on), (c[3] || 0) * on]; };
     obj.arco.material.color.setScalar(entre(.02, 1, on)); obj.trilho.material.opacity = .5 * entre(.25, 1, on); obj.risco.material.color.setScalar(entre(.25, 1, on));
@@ -143,8 +143,8 @@ export async function monta(palco, marca, avisa) {
     lentes.forEach((l, k) => {
       const c = L[k], f = c ? lim((t - 1.2 - k * .45) / .5) : 0; l.f = f; l.so = !!c?.so; l.grupo.visible = f > 0; if (!f) return; algum = true;
       const [x, y, r = 0] = largo ? c.pc : c.cel, g = obj[c.em], final = r * (largo ? H : W), R = c.so ? 10 : final * (1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2); l.x = x * W; l.y = y * H; l.r = R; l.disco.visible = !c.so;
-      g.updateWorldMatrix(true, false); V.set(...c.p).applyMatrix4(g.matrixWorld); const m = l.cam; m.position.copy(cam.position); m.up.set(0, 1, 0); m.lookAt(V); V.project(cam); const ax = (V.x + 1) / 2 * W, ay = (1 - V.y) / 2 * H, dx = l.x - ax, dy = l.y - ay, d = Math.hypot(dx, dy) || 1, n = Math.max(0, (d - R) * lim(f * 1.6));
-      l.fio.position.set(ax + dx / d * n / 2, ay + dy / d * n / 2, 0); l.fio.rotation.z = Math.atan2(dy, dx); l.fio.scale.set(Math.max(n, .001), 2.5, 1); l.ponto.position.set(ax, ay, 0); l.ponto.scale.setScalar(5 * f); l.fio.material.opacity = c.corte ? 1 - .6 * vivo.encaixe : 1; l.ponto.material.opacity = c.corte ? 1 - vivo.encaixe : 1; if (c.so) return;
+      g.updateWorldMatrix(true, false); V.set(...c.p); if (c.corte) { V.y += .15 * vivo.encaixe; V.z += .43 * vivo.encaixe; } V.applyMatrix4(g.matrixWorld); const m = l.cam; m.position.copy(cam.position); m.up.set(0, 1, 0); m.lookAt(V); V.project(cam); const ax = (V.x + 1) / 2 * W, ay = (1 - V.y) / 2 * H, dx = l.x - ax, dy = l.y - ay, d = Math.hypot(dx, dy) || 1, n = Math.max(0, (d - R) * lim(f * 1.6));
+      l.fio.position.set(ax + dx / d * n / 2, ay + dy / d * n / 2, 0); l.fio.rotation.z = Math.atan2(dy, dx); l.fio.scale.set(Math.max(n, .001), 2.5, 1); l.ponto.position.set(ax, ay, 0); l.ponto.scale.setScalar(5 * f); l.fio.material.opacity = c.corte ? 1 - .35 * vivo.encaixe : 1; l.ponto.material.opacity = 1; if (c.so) return;
       l.disco.position.set(l.x, l.y, 0); l.disco.scale.setScalar(R); l.disco.material.uniforms.px.value = 1.5 / Math.max(R, 1);
       if (!c.corte) { m.fov = 2 * Math.atan(final / c.z / (H / 2) * TAN / cam.zoom) * 180 / Math.PI; m.updateProjectionMatrix(); }
       render.setRenderTarget(l.rt); render.render(c.corte ? corte.c : cena, c.corte ? corte.cam : m); render.setRenderTarget(null);

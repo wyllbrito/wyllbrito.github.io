@@ -69,7 +69,7 @@
   const objeto = $('.objeto'), mexeBotao = $('.mexe-botao'); let tres = null, pedida = false, precisa = null;
   function chama3d() {
     if (pedida) return; pedida = true;
-    import(new URL('estudio.js?v=6', base)).then(m => m.monta(objeto, document.getElementById('wap-d').getAttribute('d'), avisa)).then(a => {
+    import(new URL('estudio.js?v=7', base)).then(m => m.monta(objeto, document.getElementById('wap-d').getAttribute('d'), avisa)).then(a => {
       tres = a; deck.classList.add('tem3d'); tres.tamanho(W, H, largo); if (precisa) tres.vai(precisa, agora(), false); pede();
     }).catch(() => deck.classList.add('sem3d')); // sem WebGL, ficam os renders do projeto
   }
@@ -104,7 +104,7 @@
     const alvo = precisa === 'mic' ? mudo : precisa === 'base' ? encaixe : null; if (!alvo) return;
     const [x, y, l, h] = tres.contorno(), lentes = tres.lentes(), p = precisa === 'mic' ? [lentes[0].x, lentes[0].y] : tres.ancora('meio'); if (precisa === 'mic') palco.style.setProperty('--lupa', lentes[0].r.toFixed(1) + 'px');
     alvo.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${l.toFixed(1)}px;height:${h.toFixed(1)}px;--tx:${(p[0] - x + l / 2).toFixed(1)}px;--ty:${(p[1] - y + h / 2).toFixed(1)}px`;
-    rotulos[precisa]?.forEach((e, k) => { if (!e) return; const q = lentes[k], lado = q.so && W > H; e.classList.toggle('ve', q.f > .9); e.style.transform = lado ? `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translateY(-50%)` : `translate(${(W > H || q.so ? lim(q.x, e.offsetWidth / 2 + 10, W - e.offsetWidth / 2 - 10) : W - e.offsetWidth / 2 - 8).toFixed(1)}px,${(q.y + (q.so ? 0 : q.r + 10)).toFixed(1)}px) translateX(-50%)`; });
+    rotulos[precisa]?.forEach((e, k) => { if (!e) return; const q = lentes[k], lado = q.so && W > H; e.classList.toggle('ve', q.f > .9); e.style.transform = lado ? `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translateY(-50%)` : `translate(${(W > H || q.so ? lim(q.x, e.offsetWidth / 2 + 16, W - e.offsetWidth / 2 - 16) : W - e.offsetWidth / 2 - 16).toFixed(1)}px,${(q.y + (q.so ? 0 : q.r + 10)).toFixed(1)}px) translateX(-50%)`; });
   }
 
   /* ---------- as cartas de requisitos: no celular, uma por vez vem à frente, sozinha ---------- */
@@ -117,7 +117,7 @@
   function entra(n) {
     const antes = passos[etapa], P = passos[n], volta = n < etapa, primeira = etapa < 0; etapa = n;
     relogio.forEach(clearTimeout); relogio = [];
-    const jogo = !primeira && !volta && 'corte' in P.c.dataset; barra.style.scale = `${n / N()} 1`;
+    corpo.classList.toggle('fim', P.c.dataset.parte === 'final'); const jogo = !primeira && !volta && 'corte' in P.c.dataset; barra.style.scale = `${n / N()} 1`;
     if (P.c.dataset.obj || n >= 6) chama3d();
     for (const p of [P, passos[n + 1], passos[n + 2]]) { const v = p && filmes[p.c.dataset.f]; if (v) v.preload = 'auto'; }
     if (jogo) { abreCortina(1); palco.classList.add('cortou'); daqui(265, () => mostra(P, volta, primeira)); } else { palco.classList.remove('cortou'); mostra(P, volta, primeira); }
@@ -138,8 +138,8 @@
     const q = d.obj || null, troca = (q === 'caixa') !== (precisa === 'caixa') && q && precisa; precisa = q;
     if (tres) { if (!q) daqui(360, () => tres.some()); tres.vai(q, agora(), ja && !!q); }
     objeto.classList.toggle('some', !q); if (troca) objeto.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
-    // o ponto que sugere o toque: só no microfone e na base, e some depois do primeiro uso
-    const alvo = c.querySelector('.alvo'); if (alvo) { alvo.classList.remove('chama'); if (!usadas.has(q)) daqui(2600, () => alvo.classList.add('chama')); }
+    // o ponto que sugere o toque: só no microfone e na base, depois que a cena já se mostrou sozinha, e some no primeiro uso
+    const alvo = c.querySelector('.alvo'); if (alvo) { alvo.classList.remove('chama'); if (!usadas.has(q)) daqui(q === 'mic' ? 4800 : 3400, () => alvo.classList.add('chama')); }
     pede();
   }
   const paginas = $$('.s-hq .pagina'), usadas = new Set();
