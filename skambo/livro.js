@@ -84,7 +84,7 @@ function prende(r,t,guia){for(const a of presos)a.cancel();presos=[];if(!guia)re
  liga(q('.tarja .logo'),[{translate:'0 112%'},{translate:'0 0'}],em(vem+(p.de-vem)*.3),em(p.de+(p.ate-p.de)*.1));
  liga(q('.salta img'),[{transform:'translate(-78%,124%) rotate(-40deg)',easing:'cubic-bezier(.2,.6,.4,1)'},{offset:.62,transform:'translate(-2%,-11%) rotate(9deg)',easing:'cubic-bezier(.5,0,.4,1)'},{offset:.86,transform:'translate(1%,2%) rotate(-2deg)',easing:'ease-out'},{transform:'none'}],A,B);
  liga(q('.simbolos'),[{translate:'0 -140%'},{translate:'0 0'}],em(p.de),B);
- liga(q('.raio'),[{scale:0},{offset:.7,scale:1.18},{scale:1}],A+(B-A)*.8,C);liga(q('.selos'),[{opacity:0},{opacity:1}],A+(B-A)*.8,C);
+ guia.bum=A+(B-A)*.86;liga(q('.selos'),[{opacity:0},{opacity:1}],A+(B-A)*.8,C);
  const c=paradas.findIndex(p=>p.id==='grade');liga(q('.chave'),[{translate:'9vw 0',rotate:'-3deg'},{translate:'-9vw 0',rotate:'3deg'}],em(paradas[c].de),em(paradas[c+1].ate));
  r.classList.toggle('solto',!linha)}
 // de um ponto do percurso para a rolagem, e o contrário
@@ -99,7 +99,8 @@ addEventListener('scrollend',()=>{quieto=Math.min(quieto,performance.now()+60)})
 let pediu=0;const pede=()=>pediu||=requestAnimationFrame(onde);
 function onde(){pediu=0;if(!lista()||!F.length)return;const y=scrollY,vh=innerHeight;let k=0;F.forEach((f,i)=>{if(f.y<=y+vh*.45)k=i});
  if(!calmo)F.forEach((f,i)=>f.e.classList.toggle('gruda',Math.abs(i-k)<2));
- const{r,t,anda,guia}=rolo;if(guia){if(r.classList.contains('solto')){const p=lim(-r.getBoundingClientRect().top/(r.offsetHeight-vh))*1e4;for(const a of presos)a.currentTime=p}}else if(anda){const x=lim(-r.getBoundingClientRect().top,0,anda);if(y+vh*1.5>F.at(-1).y){t.style.transform=`translate3d(${-x}px,0,0)`;for(const e of t.querySelectorAll('.atras,.chave,.salta'))e.style.setProperty('--px',(lim((x-e.closest('.trilho>*').offsetLeft+raiz.clientWidth*.6)/raiz.clientWidth,-1,2)-.5).toFixed(3));
+ const{r,t,anda,guia}=rolo;if(t&&!rolo.leu&&y+vh*4>F.at(-1).y){rolo.leu=true;t.querySelectorAll('img').forEach(e=>e.loading='eager')} // o navegador só baixaria cada foto quando ela já estivesse na tela
+ if(guia){const p=lim(-r.getBoundingClientRect().top/(r.offsetHeight-vh));t.querySelector('.cena3').classList.toggle('bum',p>=guia.bum);if(r.classList.contains('solto'))for(const a of presos)a.currentTime=p*1e4}else if(anda){const x=lim(-r.getBoundingClientRect().top,0,anda);if(y+vh*1.5>F.at(-1).y){t.style.transform=`translate3d(${-x}px,0,0)`;for(const e of t.querySelectorAll('.atras,.chave,.salta'))e.style.setProperty('--px',(lim((x-e.closest('.trilho>*').offsetLeft+raiz.clientWidth*.6)/raiz.clientWidth,-1,2)-.5).toFixed(3));
   const c=t.querySelector('.cena3'),s=c.querySelector('.salta'),d=(c.offsetLeft+s.offsetLeft+s.offsetWidth/2-x)/raiz.clientWidth;if(d<.86&&d>.05)c.classList.add('vai');else if(d>1.2||d<-.4)c.classList.remove('vai')}}
  const v=$('.vao'),rd=$('.rodas'),lg=$('.logotipo'),co=$('.corrida div');
  if(!calmo){v.style.setProperty('--k',progresso(v).toFixed(3));rd.style.setProperty('--k',Math.min(1,progresso(rd)*1.7).toFixed(3));co.style.setProperty('--k',(co.getBoundingClientRect().top/vh).toFixed(3))}
