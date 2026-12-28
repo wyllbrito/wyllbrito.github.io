@@ -49,6 +49,15 @@
   /* ---------- menu das partes ---------- */
   // Entra no lugar do cabeçalho quando a leitura começa. Rolar para cima com vontade traz o cabeçalho de volta.
   const elos = $$('#partes a:not(.sai)'), partes = elos.map(a => $(a.hash));
+  // As pontas do menu só esfumam quando há mais partes daquele lado
+  const nav = $('#partes');
+  function pontas() {
+    if (!nav) return;
+    const x = nav.scrollLeft, resto = nav.scrollWidth - nav.clientWidth - x;
+    nav.classList.toggle('antes', x > 3);
+    nav.classList.toggle('depois', resto > 12);
+  }
+  if (nav) { nav.addEventListener('scroll', pontas, { passive: true }); new ResizeObserver(pontas).observe(nav); }
   let antesY = 0, soma = 0, sobe = false, quieto = 0, pediu = 0, atual = -1;
   function vai(y) {
     quieto = performance.now() + (calmo.matches ? 150 : 3000);

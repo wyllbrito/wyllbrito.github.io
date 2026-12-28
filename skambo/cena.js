@@ -449,18 +449,18 @@ tela.onpointermove=e=>{if(e.pointerType!=='mouse')return;const s=qual(e);tela.st
 if(TOQUE&&!calmo&&window.DeviceOrientationEvent){
  const bt=$('#mexe'),rot=bt.querySelector('span'),pede=DeviceOrientationEvent.requestPermission,e0=new T.Euler(),b0=new T.Quaternion(),qn=new T.Quaternion(),f=V(),G=Math.PI/180;let base=false,ox=0,oy=0,vx=0,vy=0,some,escolheu=false;
  const diz=(pt,eng,ms)=>{clearTimeout(some);rot.innerHTML=en()?eng:pt;bt.classList.add('fala');if(ms)some=setTimeout(()=>bt.classList.remove('fala'),ms)};
- const estado=(v,fala)=>{movel.on=v;base=false;ox=oy=0;if(!v)est.ax=est.ay=0;bt.setAttribute('aria-pressed',v);bt.setAttribute('aria-label',en()?'Look around by moving the phone':'Olhar em volta mexendo o celular');suja=30;fala&&(v?diz('mexa o celular','move your phone',2600):diz('olhe em volta','look around',2000))};
+ const estado=(v,fala)=>{movel.on=v;base=false;ox=oy=0;if(!v)est.ax=est.ay=0;bt.setAttribute('aria-pressed',v);bt.setAttribute('aria-label',en()?'Look around by moving the phone':'Olhar em volta mexendo o celular');suja=30;fala&&(v?diz('a cena segue o celular','the scene follows the phone',2600):diz('olhar em volta','look around',2000))};
  const sente=e=>{if(e.beta===null||e.gamma===null)return;if(!escolheu){escolheu=true;bt.hidden=false;estado(true)}if(!movel.on)return;
   qn.setFromEuler(e0.set(e.beta*G,e.gamma*G,(e.alpha||0)*G,'ZXY'));if(!base){b0.copy(qn).invert();base=true;ox=-vx;oy=-vy}
   f.set(0,0,-1).applyQuaternion(qn).applyQuaternion(b0);if(f.z>-.5){ox=-vx;oy=-vy;b0.copy(qn).invert();f.set(0,0,-1)}
   const a=-(screen.orientation?.angle||0)*G,x=f.x*Math.cos(a)-f.y*Math.sin(a),y=f.x*Math.sin(a)+f.y*Math.cos(a),S=2.4;
   vx=x*S-ox;vy=y*S-oy;ox+=vx*.0012;oy+=vy*.0012;if(Math.abs(vx)>1){ox+=vx-Math.sign(vx);vx=Math.sign(vx)}if(Math.abs(vy)>1){oy+=vy-Math.sign(vy);vy=Math.sign(vy)}
   if(Math.abs(-vx-(est.ax||0))+Math.abs(-vy-(est.ay||0))>.014){est.ax=-vx;est.ay=-vy}};
- bt.onclick=async()=>{escolheu=true;if(movel.on)return estado(false,true);if(pede)try{if(await pede.call(DeviceOrientationEvent)!=='granted'){diz('o celular não liberou','your phone said no',3200);return}}catch{return}estado(true,true)};
+ bt.onclick=async()=>{escolheu=true;if(movel.on)return estado(false,true);if(pede)try{if(await pede.call(DeviceOrientationEvent)!=='granted'){diz('o celular não liberou','the phone said no',3200);return}}catch{return}estado(true,true)};
  // no iPhone o sistema pede licença, e só depois de um toque: o botão espera por ele
- if(pede){bt.hidden=false;bt.setAttribute('aria-pressed',false);bt.setAttribute('aria-label',en()?'Look around by moving the phone':'Olhar em volta mexendo o celular');rot.textContent=en()?'look around':'olhe em volta'}
+ if(pede){bt.hidden=false;bt.setAttribute('aria-pressed',false);bt.setAttribute('aria-label',en()?'Look around by moving the phone':'Olhar em volta mexendo o celular');rot.textContent=en()?'look around':'olhar em volta'}
  // a frase aparece uma vez, quando a pessoa entra na montagem; depois fica só o ícone, quase apagado
- let disse=false;movel.passa=()=>{if(bt.hidden||disse)return;disse=true;movel.on?diz('mexa o celular','move your phone',2600):diz('olhe em volta','look around',3200)};
+ let disse=false;movel.passa=()=>{if(bt.hidden||disse)return;disse=true;movel.on?diz('a cena segue o celular','the scene follows the phone',2600):diz('olhar em volta','look around',3200)};
  addEventListener('deviceorientation',sente);screen.orientation?.addEventListener?.('change',()=>base=false)}
 
 /* ---------- laço ---------- */

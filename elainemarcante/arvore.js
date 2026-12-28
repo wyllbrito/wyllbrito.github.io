@@ -70,7 +70,8 @@ function enfeite(e,t,esc,giro){
   if(t<=0&&!e.f)return;const p=T[e.j],r=e.r*esc*(e===foco?1.07:1),o=peca[e.n],m=o.m,w=m[0]*r,h=m[1]*r,x=-m[2]*r,y=(1.5-m[3])*r;
   c.save();c.translate(p[0],p[1]+p[2]*.5);c.rotate(giro);
   if(!e.f){c.scale(t,t);c.drawImage(o,x,y,w,h)}
-  else{if(t<1){c.strokeStyle=e===foco?'#fff6df':'rgb(255 246 223/.34)';c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);c.lineTo(0,.52*r);c.moveTo(r*.98,1.5*r);c.arc(0,1.5*r,r*.98,0,7);c.stroke()}
+  else{// antes de a fita chegar, o enfeite já está ali, apagado; ao chegar, enche de baixo para cima
+    if(t<1){const g=c.globalAlpha;c.globalAlpha=g*(e===foco?.62:.4);c.drawImage(o,x,y,w,h);c.globalAlpha=g}
     if(t>0){if(t<1){c.beginPath();c.rect(x,y+h*(1-t),w,h);c.clip()}c.drawImage(o,x,y,w,h)}}
   c.restore()}
 
@@ -156,7 +157,7 @@ $('segue').onclick=()=>{libera();$('ebook').scrollIntoView({behavior:suave()})};
 // Quem sobe a árvore só passa dela depois de ver a logo acesa, em toda subida. O menu e a tecla Tab liberam na hora
 let visto=false,fase=-1;
 // Uma linha que se enche diz o que está acontecendo, quanto falta e de quem é a vez: 0 da pessoa (rolar), 1 da página (acender), 2 pronto
-const FASE=[['Role para acender a logo','Scroll to light the logo'],['Acendendo a logo','Lighting the logo'],['Ver o e-book','See the e-book']];
+const FASE=[['A logo já vai acender','The logo is about to light'],['Acendendo a logo','Lighting the logo'],['Ver o e-book','See the e-book']];
 function enche(){const b=$('segue'),n=visto&&brilho===1?2:luzDe(pos)===1?1:0;b.style.setProperty('--p',n===2?1:.8*brilho+.2*(visto?0:espera));if(n===fase)return;fase=n;corpo.dataset.luz=n;$('acao').textContent=FASE[n][en()?1:0];b.classList.toggle('pronto',n===2);b.disabled=n<2}
 // Um gesto, uma parada. No toque: a árvore acompanha o dedo e, ao soltar, vai para a decoração vizinha ou volta para a atual.
 // Na base (até o botão encher) e depois da logo acesa a rolagem é a normal do navegador

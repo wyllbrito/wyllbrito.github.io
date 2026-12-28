@@ -19,6 +19,7 @@ body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -84px;visibility:hidden}
 #partes .aqui:focus-visible{outline-offset:-3px}
 /* quando não cabe inteiro, o menu esmaece nas pontas em vez de cortar uma palavra */
 #partes .sai:after,#partes:after{content:"";flex:none;width:26px;pointer-events:none;background:linear-gradient(90deg,var(--p-fundo,var(--cartolina)),transparent)}#partes .sai:after{position:absolute;left:100%;top:0;bottom:0}#partes:after{position:sticky;right:-4px;z-index:2;margin-left:-18px;rotate:180deg}
+#partes .sai:after,#partes:after{opacity:0;transition:opacity .2s}#partes.antes .sai:after,#partes.depois:after{opacity:1}
 /* Menu discreto: some ao descer, para não cobrir o conteúdo, e volta junto com o cabeçalho ao rolar para cima */
 .discreto.dentro:not(.mostra-topo) #partes{translate:0 -84px;visibility:hidden}.discreto.dentro.mostra-topo #partes{top:calc(var(--alto,72px) + 10px);translate:0;visibility:visible}
 

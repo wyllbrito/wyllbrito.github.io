@@ -46,9 +46,9 @@
 
   /* ---------- as etapas ---------- */
   // o: aberto (0 a 1), g: girado para carregar, s: suspenso do chão, x/y: centro da câmera, k: zoom, v/i: giro e inclinação da câmera
-  const PC = [{ o: 0, g: 1, s: 6, x: -22, k: .92, v: 38, i: -10 }, { o: 0, g: 0, s: 0, x: -14, k: 1.1, v: 34, i: -20 }, { o: 1, g: 0, s: 0, x: -21, k: .93, v: 24, i: -15, y: 9 }, { o: 1, g: 0, s: 0, x: -21, k: 1, v: 16, i: -8, y: 5 }, { o: 1, g: 0, s: 0, x: -20, k: 1.06, v: 0, i: -2 }, { o: 0, g: 0, s: 0, x: -14, k: 1.1, v: -28, i: -20 }, { o: 0, g: 1, s: 6, x: -22, k: .92, v: -34, i: -10 }];
+  const PC = [{ o: 0, g: 1, s: 6, x: -22, k: .92, v: 38, i: -10 }, { o: 0, g: 0, s: 0, x: -14, k: 1.1, v: 34, i: -20 }, { o: 1, g: 0, s: 0, x: -21, k: .93, v: 24, i: -15, y: 9 }, { o: 1, g: 0, s: 0, x: -31, k: .97, v: 16, i: -8, y: 1 }, { o: 1, g: 0, s: 0, x: -32, k: .97, v: 0, i: -2 }, { o: 0, g: 0, s: 0, x: -14, k: 1.04, v: -28, i: -20, y: 15 }, { o: 0, g: 1, s: 6, x: -22, k: .92, v: -34, i: -10 }];
   PC.forEach(p => { p.y = p.y || 0; });
-  const CEL = PC.map((p, n) => ({ ...p, x: [22, 22, -22, -22, 0, 22, 22][n], k: [1.4, 1.6, .98, 1, 1.3, 1.6, 1.4][n] }));
+  const CEL = PC.map((p, n) => ({ ...p, x: [22, 22, -22, -22, 5, 22, 22][n], y: [0, 0, 9, 5, 0, 0, 0][n], k: [1.4, 1.6, .93, .95, 1.28, 1.6, 1.4][n] }));
   const f01 = v => Math.max(0, Math.min(1, v)), suave = v => { v = f01(v); return v * v * (3 - 2 * v); }, entre = (a, b, t) => a + (b - a) * t;
   let etapa = -1, alvo = {}, atual = null, de = null, veloz = {}, inicio = 0, dura = 1, ajuste = 0, segue = 0, regula = [], quadro = 0, antes = 0, visivel = false, largo = true;
   const N = PC.length - 1, lim = (v, a, b) => Math.min(b, Math.max(a, v));

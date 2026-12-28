@@ -23,7 +23,7 @@ const PARADAS=[
  [['Valores','Values'],['<dl class="curto dois"><dt>escambo</dt><dd>troca entre iguais</dd><dt>verdade</dt><dd>mostrar a realidade como ela é</dd><dt>respeito</dt><dd>artistas sempre creditados e remunerados</dd><dt>pluralidade</dt><dd>lugar para quem começa e para quem já voou a escadaria</dd><dt>insistência</dt><dd>cair, levantar e tentar de novo</dd><dt>acessibilidade</dt><dd>preço justo como princípio, não como promoção</dd></dl>','<dl class="curto dois"><dt>barter</dt><dd>trading as equals</dd><dt>truth</dt><dd>showing reality as it is</dd><dt>respect</dt><dd>artists always credited and paid</dd><dt>plurality</dt><dd>room for beginners and for those who already flew the stairs</dd><dt>persistence</dt><dd>fall, get up and try again</dd><dt>accessibility</dt><dd>fair price as a principle, not a promotion</dd></dl>']]],
  slides:['b05']},
 
-{id:'dna',cap:0,nome:['DNA','DNA'],titulo:['DNA','DNA'],sub:['lixa: onde você pisa','grip tape: where you stand'],
+{id:'dna',cap:0,nome:['DNA','DNA'],titulo:['DNA','DNA'],sub:['lixa: onde o pé firma','grip tape: where the foot holds'],
  texto:['<dl class="curto dois"><dt>enraizado</dt><dd>honra o que veio antes sem congelar; leva a raiz para frente</dd><dt>conectado</dt><dd>liga o de fora ao de dentro, o analógico ao digital</dd><dt>áspero</dt><dd>mostra o real, sem filtro</dd><dt>sensível</dt><dd>percebe o desconforto de quem chega e muda o jeito de agir</dd><dt>plural</dt><dd>tem lugar para vários jeitos de andar, de ser e de falar</dd><dt>insistente</dt><dd>cai, levanta e tenta de novo</dd></dl>','<dl class="curto dois"><dt>rooted</dt><dd>honors what came before without freezing it; carries the root forward</dd><dt>connected</dt><dd>links the outside to the inside, analog to digital</dd><dt>rough</dt><dd>shows what is real, unfiltered</dd><dt>sensitive</dt><dd>notices newcomers’ discomfort and changes how it acts</dd><dt>plural</dt><dd>has room for many ways of riding, being and speaking</dd><dt>persistent</dt><dd>falls, gets up and tries again</dd></dl>'],
  slides:['b04']},
 
@@ -57,7 +57,7 @@ const PARADAS=[
 
 {id:'logotipo',cap:1,nome:['Logotipo','Logo'],titulo:['logotipo','logo'],sub:['dois skates de lado viram a marca','two boards side-⁠on become the brand'],efeito:'versao',abas:[
  [['Conjunto','Full set'],['<p>A logo com sua moldura, para quando há espaço para respirar. A moldura simboliza peças de skate: <b>shape</b> nos colchetes e <b>rodinhas</b> nos círculos.</p>','<p>The logo with its frame, for when there is room to breathe. The frame stands for skateboard parts: <b>decks</b> as brackets and <b>wheels</b> as circles.</p>']],
- [['Peças soltas','Loose parts'],['<p>A aplicação com peças soltas indica o movimento de <b>escambo</b>. Repare: <b>os dois colchetes trocaram de lugar</b>.</p>','<p>The version with loose parts suggests the movement of <b>barter</b>. Look closely: <b>the two brackets have swapped places</b>.</p>']],
+ [['Peças soltas','Loose parts'],['<p>A aplicação com peças soltas indica o movimento de <b>escambo</b>. Nela, <b>os dois colchetes trocam de lugar</b>.</p>','<p>The version with loose parts suggests the movement of <b>barter</b>. In it, <b>the two brackets swap places</b>.</p>']],
  [['Palavra','Wordmark'],['<p>A palavra sozinha é a versão <b>mais flexível</b>, para espaços pequenos e peças de uso diário.</p>','<p>The word alone is the <b>most flexible</b> version, for small spaces and everyday items.</p>']]],
  slides:['b02','b13']},
 
@@ -71,7 +71,7 @@ const PARADAS=[
  texto:['<dl class="curto"><dt>Danfo</dt><dd>logotipo, e apenas ele</dd><dt>STIX Two Text</dt><dd>a voz da marca: textos, redes sociais, tudo. Conversa com o rosto armorial</dd><dt>JetBrains Mono</dt><dd>o detalhe técnico, em créditos e dados. Conversa com a alma mangue</dd></dl>','<dl class="curto"><dt>Danfo</dt><dd>the logo, and nothing else</dd><dt>STIX Two Text</dt><dd>the brand’s voice: copy, social media, everything. It speaks to the armorial face</dd><dt>JetBrains Mono</dt><dd>the technical detail, in credits and data. It speaks to the mangrove soul</dd></dl>'],
  slides:['b12']},
 
-{id:'erros',cap:1,nome:['Erros de uso','Misuse'],titulo:['erros de uso','misuse'],sub:['toque para estragar a logo','tap to ruin the logo'],acoes:'erros',slides:['b15']},
+{id:'erros',cap:1,nome:['Erros de uso','Misuse'],titulo:['erros de uso','misuse'],sub:['o que estraga a logo','what ruins the logo'],acoes:'erros',slides:['b15']},
 
 {id:'aplicacoes',cap:1,nome:['Aplicações','Applications'],titulo:['aplicações','applications'],sub:['a marca na rua','the brand on the street'],efeito:'fotos',abas:[
  [['Shapes','Decks'],['<p>As <b>xilogravuras</b> saem do papel e vão para a <b>madeira</b>: sóis, serpentes, aves e bichos do imaginário armorial.</p>','<p>The <b>woodcuts</b> leave the paper and go onto the <b>wood</b>: suns, snakes, birds and beasts from the armorial imagination.</p>']],
