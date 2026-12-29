@@ -27,7 +27,7 @@
 :not(.mp-menor)+.mp-menor{margin-top:8px;padding-top:8px;border-top:1px solid var(--mp-fio)}
 .mp-lista a:hover b,.mp-lista [aria-current] b{color:var(--mp-verde)}
 .mp-lista [aria-current]{background:var(--mp-toque)}
-.mp .mp-lingua{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:44px;padding:0 12px 0 14px;border:0;border-radius:12px;background:none;cursor:pointer}
+.mp .mp-lingua,#site .mp-lingua{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:44px;padding:0 12px 0 14px;border:0;border-radius:12px;background:none;cursor:pointer}
 .mp-lingua svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .2s}.mp-lingua[aria-expanded=true] svg{rotate:180deg}
 .mp .mp-lingua:is(:hover,[aria-expanded=true]){color:var(--mp-verde)}
 .mp-linguas{left:auto;right:0;width:max-content;padding-top:8px;translate:0}.mp-linguas .mp-lista{padding:6px;border-radius:16px;box-shadow:3px 3px 0 var(--mp-sombra)}
