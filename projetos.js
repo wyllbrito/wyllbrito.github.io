@@ -186,7 +186,7 @@
         if (!ANIMADAS.includes(nome) || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
         let video = capa.querySelector('video');
         if (!video) {
-            video = Object.assign(document.createElement('video'), { className: 'capa-viva', muted: true, loop: true, playsInline: true, disablePictureInPicture: true, preload: 'auto', src: `capas/${nome}.mp4?v=3` });
+            video = Object.assign(document.createElement('video'), { className: 'capa-viva', muted: true, loop: true, playsInline: true, disablePictureInPicture: true, preload: 'auto', src: `capas/${nome}.mp4?v=4` });
             video.setAttribute('muted', '');
             video.style.objectFit = image.style.objectFit;
             capa.append(video);
