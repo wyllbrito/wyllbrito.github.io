@@ -11,12 +11,13 @@
   const u = n => `calc(var(--u)*${+n.toFixed(2)})`, rad = Math.PI / 180;
 
   /* ---------- as peças ---------- */
-  // uma caixa com seis faces; x para a direita, y para baixo, z para perto. "pano" troca a face de cima pelo tecido.
+  // uma caixa com seis faces; x para a direita, y para baixo, z para perto. "pano" troca a face de cima pelo tecido; com null, ela não existe (outro tecido passa por cima).
   function caixa(pai, x, y, z, c, a, l, pano) {
     const face = (w, h, t, k) => { const f = el(pai, 'f ' + k); f.style.cssText = `width:${u(w)};height:${u(h)};transform:${t}`; return f; };
     const p = (X, Y, Z) => `translate3d(${u(X)},${u(Y)},${u(Z)})`;
     face(c, a, p(x, y, z + l), 'md frente'); face(c, a, p(x + c, y, z) + ' rotateY(180deg)', 'md lado');
-    face(c, l, p(x, y, z) + ' rotateX(90deg)', pano ? 'pt topo' : 'md topo'); face(c, l, p(x, y + a, z + l) + ' rotateX(-90deg)', 'md fundo');
+    if (pano !== null) face(c, l, p(x, y, z) + ' rotateX(90deg)', pano ? 'pt topo' : 'md topo');
+    face(c, l, p(x, y + a, z + l) + ' rotateX(-90deg)', 'md fundo');
     face(l, a, p(x + c, y, z + l) + ' rotateY(90deg)', 'md lado'); face(l, a, p(x, y, z) + ' rotateY(-90deg)', 'md lado');
   }
   // O chão é uma camada própria, atrás: no mesmo 3D, a sombra cortava o móvel no meio do movimento.
@@ -24,25 +25,33 @@
   const gramado = el(chao, 'gramado'); gramado.style.cssText = `width:${u(270)};height:${u(210)};transform:translate3d(${u(-157)},0,${u(-105)}) rotateX(90deg);transform-origin:0 0`;
   const sombras = [0, 1].map(() => el(chao, 'sombra'));
   const movel = el(mundo);
-  const base = el(movel), encosto = el(movel), apoio = el(encosto), meio = el(movel), pes = el(meio);
-  // base com as três ranhuras que seguram o apoio
-  caixa(base, 0, -3, -27.5, 6, 3, 55); caixa(base, 6, -3, 23.5, 39, 3, 4); caixa(base, 6, -3, -27.5, 39, 3, 4);
-  [26.5, 33.5, 40.5].forEach(x => { const r = el(base, 'f'); r.style.cssText = `width:${u(2)};height:${u(1.3)};transform:translate3d(${u(x)},${u(-3)},${u(27.6)});background:#4a2a00;border-radius:0 0 9px 9px`; });
-  // encosto: tecido e a barra que faz a alça da cabeça
-  caixa(encosto, 0, -3, -23.5, 38, 3, 47, true); caixa(encosto, 38, -3, 19.5, 5, 3, 4); caixa(encosto, 38, -3, -23.5, 5, 3, 4); caixa(encosto, 42, -3.2, -21, 3.4, 3.4, 42);
-  // apoio: a moldura que abre atrás
-  caixa(apoio, 0, -1, 15.5, 40, 2, 3); caixa(apoio, 0, -1, -18.5, 40, 2, 3); caixa(apoio, 37.5, -1, -15.5, 2.5, 2, 31);
-  // assento e pés
-  caixa(meio, -45, -3, -27.5, 4, 3, 55); caixa(meio, -41, -3, -27.5, 37, 3, 55, true); caixa(meio, -4, -3, -27.5, 4, 3, 55);
+  const base = el(movel), encosto = el(movel), apoio = el(encosto), meio = el(movel, 'oco'), pes = el(meio, 'tampa');
+  // O encosto gira em EIXO; o apoio nasce em ALTO, na parte de baixo dele, e tem PERNA de comprimento até o centro do pé.
+  const EIXO = 4, ALTO = 36, PERNA = 35, DENTE = -2.2, TRILHO = -4.1; // DENTE e TRILHO: altura do pé dentro e em cima do trilho
+  const pino = t => [EIXO + ALTO * Math.cos(t * rad) + Math.sin(t * rad), -3 - ALTO * Math.sin(t * rad) + Math.cos(t * rad)];
+  const queda = (t, y) => Math.asin(Math.min(1, (y - pino(t)[1]) / PERNA)) / rad; // inclinação do apoio com o pé na altura y
+  const dentes = [70, 65, 60].map(t => pino(t)[0] + PERNA * Math.cos(queda(t, DENTE) * rad));
+  // base: moldura aberta, com os trilhos dentados que seguram o pé do apoio em três posições
+  caixa(base, 0, -3, -27.5, EIXO, 3, 55);
+  for (const z of [23.5, -27.5]) {
+    caixa(base, EIXO, -3, z > 0 ? 25.5 : z, 3, 3, 2); caixa(base, 7, -1.4, z, 38, 1.4, 4);
+    [7, ...dentes.map(x => x + 1.4)].forEach((x, k) => caixa(base, x, -3, z, (dentes[k] ? dentes[k] - 1.4 : 45) - x, 1.6, 4));
+  }
+  // encosto: tecido e, na ponta, a barra de madeira que é a alça do móvel
+  caixa(encosto, 0, -3, -23.5, 38, 3, 47, true); caixa(encosto, 38, -3, 19.5, 5, 3, 4); caixa(encosto, 38, -3, -23.5, 5, 3, 4); caixa(encosto, 42, -3.2, -23.5, 3.6, 3.4, 47);
+  // apoio: a moldura que abre atrás, com o pé mais largo do que ela
+  caixa(apoio, 0, -1, 15.5, 34, 2, 3); caixa(apoio, 0, -1, -18.5, 34, 2, 3); caixa(apoio, 0, -1, -15.5, 2.5, 2, 31); caixa(apoio, PERNA - 1.1, -1.1, -25.4, 2.2, 2.2, 50.8);
+  // assento: moldura oca por baixo, onde os objetos ficam guardados quando ele fecha; pés com a tampa que protege o conjunto
+  caixa(meio, -45, -3, -27.5, 4, 3, 55); caixa(meio, -4, -3, -27.5, 4, 3, 55); caixa(meio, -41, -2.3, 23.5, 37, 2.3, 4, null); caixa(meio, -41, -2.3, -27.5, 37, 2.3, 4, null); caixa(meio, -41, -3, -27.5, 37, .7, 55, true);
   caixa(pes, -45, 0, -27.5, 45, 3, 55, true);
-  const alca = el(movel, 'alca'); alca.style.cssText = `width:${u(18)};height:${u(9)};transform:translate3d(${u(54)},${u(-9)},0) rotateZ(90deg);transform-origin:0 0`;
   // (camada à frente do móvel: um desenho plano dentro do 3D some em alguns navegadores)
   const frente = el(cena, 'mundo frente');
   const svg = (cl, dentro) => { frente.insertAdjacentHTML('beforeend', `<svg class="plano ${cl}" viewBox="-95 -76 190 80" style="width:${u(190)};height:${u(80)};left:${u(-95)};top:${u(-76)}">${dentro}</svg>`); return frente.lastElementChild; };
-  // o referencial humano do memorial, redesenhado em curvas; o tronco acompanha o encosto
-  const pessoa = svg('corpo-de-prova', '<path d="M-13 -14.6L-20 -14.200L-45.3 -14.600C-53 -13.7 -61 -10.3 -72.5 -8.400C-76 -9 -78.5 -11.5 -80.8 -13.100C-81.5 -13.5 -82.2 -13.7 -82.4 -13.200C-82.8 -11.5 -80.5 -7.7 -77.3 -3.200L-72.8 -3.200C-70.3 -4.2 -68.5 -4.3 -64 -4.500C-55 -4.7 -50 -6.4 -45.5 -6.300C-38 -6 -34 -3.7 -27 -3.600L-9 -3.500C-3 -3.5 1.2 -6.5 2.2 -12"/><g class="tronco"><path d="M-20 -14.200C-16.5 -18 -13.8 -23.5 -10.8 -26.800C-7.5 -30.5 -4 -32.7 2.3 -35.200C3.4 -35.7 3.7 -36.7 2.9 -37.300C1.6 -38.1 .3 -38.3 .4 -39.800C.6 -41.8 1.4 -42.6 1.3 -43.600C1.2 -44.3 -.2 -44 0 -44.900C.3 -45.9 2.3 -46.4 3.2 -48.600C4 -50.7 5 -51.7 8 -51.600C13.5 -51.5 17.4 -48 17.5 -43.300C17.5 -39.3 14.8 -36.8 11.5 -37.100C10.4 -37.2 9.6 -38 9 -36.600C7.5 -33 11 -31.5 10.3 -28.300C9.3 -24 4.5 -17.5 1 -12.700C-.8 -10.2 -2.5 -8.2 -4 -7.400C-9 -5.7 -15 -7 -21 -7"/><path d="M2 -28C-1 -23.5 -3.3 -18 -6 -14.400C-11 -12.7 -18 -11.6 -25.5 -10.800C-30 -10.2 -32.3 -7.5 -33.7 -4.400C-31.5 -4.8 -30.5 -5.9 -28.8 -7C-29.5 -5.6 -30.8 -4.9 -31.5 -4.200C-28 -4 -26.5 -5.5 -22 -6.100L-5 -7.6"/></g>');
+  // O referencial humano do memorial, redesenhado em partes que se movem: ele senta, com os joelhos dobrados, e depois se deita no encosto.
+  // As partes são desenhadas duas vezes, contorno e miolo, para as emendas sumirem.
+  const pessoa = svg('corpo-de-prova', `<defs><g id="so-corpo"><path class="coxa" d="M2.200 -12C1.200 -6.500 -3 -3.500 -9 -3.500L-27 -3.600C-34 -3.700 -38 -6 -45.500 -6.300A4.200 4.200 0 0 1 -45.300 -14.600L-20 -14.200L-13 -14.600C-6 -15 .5 -14.500 2.200 -12Z"/><path class="canela" d="M-45.300 -14.600C-53 -13.700 -61 -10.300 -72.500 -8.400C-76 -9 -78.500 -11.500 -80.800 -13.100C-81.500 -13.500 -82.200 -13.700 -82.400 -13.200C-82.800 -11.500 -80.500 -7.700 -77.300 -3.200L-72.800 -3.200C-70.300 -4.200 -68.500 -4.300 -64 -4.500C-55 -4.700 -50 -6.400 -45.500 -6.300A4.200 4.200 0 0 0 -45.300 -14.600Z"/><path class="tronco" d="M-20 -14.200C-16.500 -18 -13.800 -23.500 -10.800 -26.800C-7.500 -30.500 -4 -32.700 2.300 -35.200C3.400 -35.700 3.700 -36.700 2.900 -37.300C1.600 -38.100 .3 -38.300 .4 -39.800C.6 -41.800 1.400 -42.600 1.300 -43.600C1.200 -44.300 -.2 -44 0 -44.900C.3 -45.900 2.300 -46.400 3.200 -48.600C4 -50.700 5 -51.700 8 -51.600C13.500 -51.500 17.400 -48 17.500 -43.300C17.500 -39.300 14.800 -36.800 11.500 -37.100C10.400 -37.200 9.600 -38 9 -36.600C7.500 -33 11 -31.500 10.300 -28.300C9.300 -24 4.500 -17.500 1 -12.700C-.8 -10.200 -2.500 -8.200 -4 -7.400C-9 -6.200 -14 -9 -20 -14.200Z"/></g></defs><g class="corpo"><use href="#so-corpo" class="borda"/><use href="#so-corpo"/><path class="braco" d="M2 -28C-1 -23.500 -3.300 -18 -6 -14.400C-11 -12.700 -18 -11.600 -25.500 -10.800C-30 -10.200 -32.300 -7.500 -33.700 -4.400C-31.500 -4.800 -30.500 -5.900 -28.800 -7C-29.500 -5.600 -30.800 -4.900 -31.500 -4.200C-28 -4 -26.500 -5.500 -22 -6.100L-5 -7.600"/></g>`);
   const linhas = svg('angulo', [110, 115, 120].map(a => { const c = Math.cos((180 - a) * rad), s = Math.sin((180 - a) * rad), k = 60 + (a - 110) * .35; return `<path data-l="${a}" d="M${(4 + 48 * c).toFixed(1)} ${(-3 - 48 * s).toFixed(1)}L${(4 + k * c).toFixed(1)} ${(-3 - k * s).toFixed(1)}"/>`; }).join('') + '<path d="M22.8 -54.700A55 55 0 0 1 59 -3" stroke-dasharray="1.6 1.4"/>');
-  const tronco = pessoa.querySelector('.tronco'), traco = [...linhas.querySelectorAll('[data-l]')];
+  const [corpo, coxa, canela, tronco, braco] = ['.corpo', '.coxa', '.canela', '.tronco', '.braco'].map(c => pessoa.querySelector(c)), traco = [...linhas.querySelectorAll('[data-l]')];
 
   /* ---------- as etapas ---------- */
   // o: aberto (0 a 1), g: girado para carregar, s: suspenso do chão, x/y: centro da câmera, k: zoom, v/i: giro e inclinação da câmera
@@ -50,7 +59,7 @@
   PC.forEach(p => { p.y = p.y || 0; });
   const CEL = PC.map((p, n) => ({ ...p, x: [22, 22, -22, -22, 5, 22, 22][n], y: [0, 0, 9, 5, 0, 0, 0][n], k: [1.4, 1.6, .93, .95, 1.28, 1.6, 1.4][n] }));
   const f01 = v => Math.max(0, Math.min(1, v)), suave = v => { v = f01(v); return v * v * (3 - 2 * v); }, entre = (a, b, t) => a + (b - a) * t;
-  let etapa = -1, alvo = {}, atual = null, de = null, veloz = {}, inicio = 0, dura = 1, ajuste = 0, segue = 0, regula = [], quadro = 0, antes = 0, visivel = false, largo = true;
+  let etapa = -1, alvo = {}, atual = null, de = null, veloz = {}, inicio = 0, dura = 1, ajuste = 0, segue = 0, regula = [], quadro = 0, antes = 0, q = 0, visivel = false, largo = true;
   const N = PC.length - 1, lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
   function mede() {
@@ -83,34 +92,48 @@
     parte((largo ? PC : CEL)[n], primeira);
   }
   function encaixa(a) { ajuste = a; angulos.forEach(b => b.setAttribute('aria-pressed', +b.dataset.ang === a)); }
+  // Ao abrir, a câmera chega antes, para a cena inteira caber; ao fechar, espera o encosto baixar, para o móvel não passar por cima do texto.
+  const fecha = c => c !== 'o' && c !== 'g' && de.fim.o < de.o - .5, prazo = c => fecha(c) ? dura * .55 : c === 'o' || c === 'g' ? dura : Math.min(dura, 1300);
+  const tempo = (c, agora) => f01((agora - inicio - (fecha(c) ? dura * .3 : 0)) / prazo(c));
   function ritmo(agora) { // derivada da curva em curso, por milissegundo
-    const t = f01((agora - inicio) / dura), v = {};
-    for (const c of CAMPOS) v[c] = ((6 * t * t - 6 * t) * (de[c] - de.fim[c]) + (3 * t * t - 4 * t + 1) * (veloz[c] || 0) * dura) / dura;
+    const v = {};
+    for (const c of CAMPOS) { const D = prazo(c), t = tempo(c, agora); v[c] = (6 * t * t - 6 * t) * (de[c] - de.fim[c]) / D + (3 * t * t - 4 * t + 1) * (veloz[c] || 0); }
     return v;
   }
+  const comGente = () => etapa === 3 || etapa === 4; // quem está deitado levanta antes de o móvel fechar
   // A ação parte de onde a peça está, com a velocidade que ela tem: mudar de ideia no meio não trava nem dá tranco.
   function parte(P, ja) {
     alvo = P;
     if (ja || !atual || calmo.matches) { atual = { ...P, a: ajuste, r: 0 }; de = null; return; }
-    veloz = de ? ritmo(performance.now()) : {}; de = { ...atual, fim: P }; inicio = performance.now(); dura = Math.max(900, 1750 * Math.abs(P.o - atual.o), 1250 * Math.abs(P.g - atual.g));
+    veloz = de ? ritmo(performance.now()) : {}; de = { ...atual, fim: P }; inicio = performance.now() + (q > 0 && !comGente() ? 420 : 0); dura = Math.max(900, 2700 * Math.abs(P.o - atual.o), 1250 * Math.abs(P.g - atual.g));
   }
   function pinta(p) {
-    const o = p.o, fb = 1 - suave(o / .45), fa = 1 - suave((o - .34) / .34), r = suave((o - .6) / .4), t = (180 - p.a) * r;
-    const sobe = Math.sin(Math.PI * (1 - fb)) * 40 + fb * 6;                       // dobrado, os módulos ficam embaixo da base
-    const H = 40 * Math.sin(t * rad), fim = 180 - Math.asin(Math.min(1, (H + 1) / 40)) / rad, a = entre(t, fim, suave((r - .5) / .5)); // do dobrado até a ranhura
+    const o = p.o, fb = 1 - suave(o / .5), w = f01((o - .47) / .53), fim = 180 - p.a;
+    // Abre em sanfona: os pés ficam no chão, o assento gira por cima deles e a base pousa do outro lado, sempre na horizontal.
+    const sobe = Math.sin(Math.PI * fb) * 45 + fb * 6;
+    // O encosto sobe até quase a vertical com o apoio junto, reclina com o pé correndo pelo trilho e o pé cai no dente.
+    const t = w < .5 ? 88 * suave(w / .46) : entre(88, fim, suave((w - .5) / .42)), perto = Math.min(...[70, 65, 60].map(d => Math.abs(d - t)));
+    const a = entre(t, 180 - queda(t, entre(DENTE, TRILHO, suave(perto / 1.3))), suave((w - .36) / .2));
     const giro = -90 * p.g;
     chao.style.transform = frente.style.transform = mundo.style.transform = `scale(${p.k}) rotateX(${p.i}deg) rotateY(${p.v + p.r * 7}deg) translate(${u(-p.x)},${u(-p.y)})`;
     movel.style.transform = `translate3d(${u(p.g * 22)},${u(-sobe - p.s - p.g * 8)},0) rotateZ(${giro}deg)`;
-    encosto.style.transform = `translate3d(${u(4 * r)},${u(-3)},0) rotateZ(${-t}deg)`;
-    apoio.style.transform = `translate3d(${u(40)},${u(entre(1.6, 0, r))},0) rotateZ(${t - 180 - a}deg)`;
+    encosto.style.transform = `translate3d(${u(EIXO)},${u(-3)},0) rotateZ(${-t}deg)`;
+    apoio.style.transform = `translate3d(${u(ALTO)},${u(1)},0) rotateZ(${t - 180 - a}deg)`;
     meio.style.transform = `rotateZ(${-180 * fb}deg)`;
-    pes.style.transform = `translate3d(${u(-45)},${u(-3)},0) rotateZ(${180 * fa}deg)`;
-    const alto = Math.min(1, (sobe - fb * 6 + p.s) / 45), esq = entre(-90, 0, fa * .5 + fb * .5), dir = entre(46, 34, p.g);
+    pes.style.transform = `translate3d(${u(-45)},${u(-3)},0) rotateZ(${180 * fb}deg)`;
+    const alto = p.s / 45, esq = -45 - 45 * Math.cos(Math.PI * fb), dir = entre(46, 34, p.g);
     sombras[0].style.cssText = `width:${u((dir - esq) * 1.16 + 8)};height:${u(72)};opacity:${1 - alto * .75};transform:translate3d(${u(esq - (dir - esq) * .08)},0,${u(-36)}) rotateX(90deg)`;
-    sombras[1].style.cssText = `width:${u(44)};height:${u(56)};opacity:${r * .5};transform:translate3d(${u(2)},0,${u(-28)}) rotateX(90deg)`;
-    alca.style.opacity = o < .06 ? 1 : 0; gramado.style.opacity = 1 - p.g * .85;
-    const gente = f01((o - .985) / .015) * (etapa === 3 || etapa === 4);
-    pessoa.style.opacity = gente; tronco.setAttribute('transform', `rotate(${70 - t} 4 -3) `); linhas.style.opacity = etapa === 4 ? 1 : 0;
+    sombras[1].style.cssText = `width:${u(44)};height:${u(56)};opacity:${w * .5};transform:translate3d(${u(2)},0,${u(-28)}) rotateX(90deg)`;
+    gramado.style.opacity = 1 - p.g * .85;
+    // q: 0 de pé ao lado, 1 deitado. Primeiro senta com os joelhos dobrados, depois estica as pernas e encosta.
+    const senta = suave(q / .34), deita = suave((q - .26) / .74), curva = 24 * (1 - deita), joelho = 31 * (1 - deita);
+    pessoa.style.opacity = f01(q / .2); corpo.setAttribute('transform', `translate(${(1 - senta) * -3} ${(1 - senta) * -9})`);
+    const tr = `rotate(${70 - t} 4 -3) rotate(${-curva} -6 -9)`, c = Math.cos(joelho * rad), z = Math.sin(joelho * rad);
+    const kx = -6 - 39.4 * c + 1.65 * z, ky = -8.8 - 39.4 * z - 1.65 * c, cai = entre(-6, ky + 4.45, deita) - ky; // o pé corre pelo assento
+    const vira = (Math.atan2(cai, -Math.sqrt(Math.max(0, 837.8 - cai * cai))) - Math.atan2(4.45, -28.6)) / rad;
+    tronco.setAttribute('transform', tr); braco.setAttribute('transform', `${tr} rotate(${curva} 4 -30)`); coxa.setAttribute('transform', `rotate(${joelho} -6 -8.8)`);
+    canela.setAttribute('transform', `translate(${kx + 45.4} ${ky + 10.45}) rotate(${vira} -45.4 -10.45)`);
+    linhas.style.opacity = etapa === 4 ? 1 : 0;
     traco.forEach(l => l.classList.toggle('agora', +l.dataset.l === ajuste));
   }
   const pede = () => { if (!quadro && visivel) { antes = performance.now(); quadro = requestAnimationFrame(anda); } };
@@ -119,16 +142,17 @@
     const dt = Math.max(8, Math.min(120, agora - antes)), perto = 1 - Math.exp(-dt / 150);
     antes = agora; quadro = 0; let mexe = false;
     if (de) {
-      const t = f01((agora - inicio) / dura), t2 = t * t, t3 = t2 * t;
       for (const c of CAMPOS) {
-        const v = (veloz[c] || 0) * dura; // curva de Hermite: sai com a velocidade que tinha e chega parada
+        const D = prazo(c), t = tempo(c, agora), t2 = t * t, t3 = t2 * t, v = (veloz[c] || 0) * D; // curva de Hermite: sai com a velocidade que tinha e chega parada
         let p = (2 * t3 - 3 * t2 + 1) * de[c] + (t3 - 2 * t2 + t) * v + (3 * t2 - 2 * t3) * alvo[c];
         if (c === 'o' || c === 'g') p = f01(p);
         atual[c] = p;
       }
-      if (t < 1) mexe = true; else { de = null; veloz = {}; }
+      if (agora - inicio < dura) mexe = true; else { de = null; veloz = {}; }
     }
     for (const [c, m] of [['a', ajuste], ['r', calmo.matches ? 0 : segue]]) { const f = m - atual[c]; if (Math.abs(f) > .004) { atual[c] += calmo.matches ? f : f * perto; mexe = true; } else atual[c] = m; }
+    const Q = comGente() && atual.o > .985 ? 1 : 0;
+    if (q !== Q) { q = calmo.matches ? Q : Q ? Math.min(1, q + dt / 1350) : Math.max(0, q - dt / 520); mexe = true; }
     pinta(atual);
     if (mexe) quadro = requestAnimationFrame(anda);
   }

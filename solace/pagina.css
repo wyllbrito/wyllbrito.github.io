@@ -30,9 +30,9 @@
 
 /* pesquisa: os números crescem com a faixa mais afetada */
 #pesquisa{padding-block:clamp(88px,10vw,160px);background:var(--grao),radial-gradient(60% 34% at 100% 62%,#8fb4da 0,#a9d1cd8c 45%,#dfe3e700 78%),#dfe3e7}
-.numeros{display:grid;grid-template-columns:3.1fr 3.4fr 5fr;gap:24px;align-items:end}.numeros dt{letter-spacing:-.045em;line-height:.86;white-space:nowrap}.numeros div:nth-child(1) dt{font-size:clamp(60px,6.4vw,96px)}.numeros div:nth-child(2) dt{font-size:clamp(76px,8.4vw,128px)}.numeros div:nth-child(3) dt{font-size:clamp(98px,14.2vw,216px)}
+.numeros{display:grid;grid-template-columns:3.1fr 3.4fr 5fr;gap:clamp(24px,2.6vw,44px);align-items:end}.numeros dt{letter-spacing:-.045em;line-height:.86;white-space:nowrap}.numeros div:nth-child(1) dt{font-size:clamp(60px,6.4vw,96px)}.numeros div:nth-child(2) dt{font-size:clamp(76px,8.4vw,128px)}.numeros div:nth-child(3) dt{font-size:clamp(98px,11.2vw,184px)}
 .numeros small{font-size:.36em;letter-spacing:-.04em}.numeros dd{margin-top:18px;max-width:21em;line-height:1.35;text-wrap:pretty}
-.natureza{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 24px;margin-top:clamp(88px,10vw,160px)}.natureza p:first-child{grid-column:1/8;grid-row:1/3;font-size:var(--t3);line-height:1.1;letter-spacing:-.045em;text-wrap:balance}.natureza p{grid-column:8/-1;text-wrap:pretty}.natureza .fonte{font-size:16px;line-height:1.5;color:#4d5257}
+.natureza{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 24px;margin-top:clamp(88px,10vw,160px)}.natureza p:first-child{grid-column:1/8;grid-row:1/3;font-size:var(--t3);line-height:1.1;letter-spacing:-.045em;text-wrap:balance}.natureza p{grid-column:8/-1;text-wrap:pretty}.natureza .fonte{grid-column:8/-1;font-size:15px;line-height:1.45;color:#4d5257}.fonte h3{font-size:inherit;font-weight:700;color:inherit}.fonte li{margin-top:6px}.fonte a{color:inherit;text-decoration:underline;text-decoration-color:#4d525766;text-underline-offset:3px}.fonte a:hover{text-decoration-color:currentColor}
 /* três módulos unidos por dobradiças, como o móvel visto de lado */
 .modulos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(88px,10vw,160px)}.modulos div{position:relative;padding:44px 28px 0 0}.modulos div::before{content:"";position:absolute;inset:0 2px auto 0;height:20px;border-top:6px solid #232528;background:url(t/madeira.webp) 0 0/300px;box-shadow:0 12px 14px -8px #20304a70}
 .modulos div+div::after{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:#232528;box-shadow:0 0 0 2px #dfe3e7}
@@ -61,11 +61,11 @@
 .cena{position:absolute;z-index:1;inset:0;perspective:calc(var(--u)*330);perspective-origin:50% 40%;pointer-events:none}
 .mundo,.mundo *{position:absolute;transform-style:preserve-3d}.mundo{left:50%;top:calc(100% - var(--chao))}.f{left:0;top:0;transform-origin:0 0;backface-visibility:hidden;outline:1px solid #0000}
 .f.md{background:url(t/madeira.webp) 0 0/calc(var(--u)*62)}.f.pt{background:url(t/tecido.webp) 0 0/100% 100%}
-.f.topo{filter:brightness(1.06)}.f.lado{filter:brightness(.84)}.f.fundo{filter:brightness(.7)}
+.f.topo{filter:brightness(1.06)}.f.lado{filter:brightness(.84)}.f.fundo{filter:brightness(.7)}.oco>.f.pt~.f.fundo{filter:brightness(.45)}
 .sombra{left:0;top:0;transform-origin:0 0;background:radial-gradient(closest-side,#16243a80,#16243a4d 45%,#16243a00)}.gramado{left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,#8d9b7f8c,#9aa78d73 40%,#aab39f33 72%,#aab39f00);transition:opacity .8s}
-.frente,.frente *{transform-style:flat}.plano{max-width:none;transition:opacity .45s}.corpo-de-prova path{fill:#f0f3f5;stroke:#1b1b1b;stroke-width:.8;stroke-linejoin:round;stroke-linecap:round}.corpo-de-prova .so-linha{fill:none}
+.frente,.frente *{transform-style:flat}.plano{max-width:none}.plano.angulo{transition:opacity .45s}.corpo-de-prova{fill:#f0f3f5;stroke-linejoin:round;stroke-linecap:round}.corpo-de-prova .borda{stroke:#1b1b1b;stroke-width:1.6}.corpo-de-prova .braco{stroke:#1b1b1b;stroke-width:.8}
 .angulo{stroke:#1b1b1b;stroke-width:.45;fill:none}.angulo .agora{stroke-width:.9}
-.alca{border:calc(var(--u)*1.1) solid #232528;border-bottom:0;border-radius:calc(var(--u)*7) calc(var(--u)*7) 0 0;transition:opacity .3s}
+
 /* a linha das etapas do relatório: pílulas presas a um tracejado */
 .vivo .linha{position:absolute;z-index:3;left:max(var(--lado),calc(50% - 680px + var(--lado)));right:max(var(--lado),calc(50% - 680px + var(--lado)));bottom:clamp(20px,4vh,40px);display:flex;justify-content:space-between}
 .linha::before{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:2px dashed #3b3b3b80}.linha button{position:relative;background:#bfc8cf}.linha [aria-current]{background:#262728;color:#fff}
@@ -92,7 +92,7 @@
 @media(max-width:899px){.caso{margin-top:56px}
  .capa,.rumo,.natureza,.feito{display:block}.verbete{margin-top:24px}.marca-solace{width:64%}.peca{margin:32px calc(var(--lado)*-.3) 0}.peca::before{left:calc(var(--lado)*.3);right:calc(var(--lado)*.3)}.tracos{stroke-width:9}.graus{font-size:104px}.g1{translate:548px 266px}.g2{translate:748px 352px}.g3{translate:838px 462px}.ditas{font-size:116px}
  .rumo button{display:block;width:72%;margin:44px auto 0}.mapa dl{grid-template-columns:none;gap:18px}.mapa dl div{display:grid;grid-template-columns:7.2em 1fr;gap:12px}.mapa dd{margin:0}
- .numeros{grid-template-columns:none;gap:44px}.numeros dd{margin-top:12px}.numeros div:nth-child(3) dt{font-size:29vw}.natureza p+p{margin-top:24px}
+ .numeros{grid-template-columns:none;gap:44px}.numeros dd{margin-top:12px}.numeros div:nth-child(3) dt{font-size:29vw}.natureza p+p,.natureza .fonte{margin-top:24px}
  .modulos{display:block}.modulos div{padding:40px 0 0}.modulos div+div{margin-top:52px}.modulos div::before{right:0}.modulos div+div::after{display:none}
  .pessoa{display:block}.pessoa>*+*{margin-top:40px}.pessoa>img{width:min(100%,320px)}.pessoa dl{grid-template-columns:none;gap:20px}.painel{margin-inline:calc(var(--lado)*-1)}
  .vivo h2,.vivo .passos,.vivo .linha{left:var(--lado);right:var(--lado)}.vivo h2{top:88px}.vivo .passos{top:116px;width:auto}.vivo .passos h3{font-size:15vw}.vivo .passos ul{margin:12px 0 8px;font-size:19px}.vivo .passos p{font-size:17px}.vivo .angulos{margin-top:16px}
