@@ -46,6 +46,9 @@
 .telas li:not(:last-child)::after{content:"";position:absolute;left:calc(100% + 11px);top:calc((100% - 29px)/2);width:24px;height:14px;translate:0 -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14' fill='none' stroke='%230d0d0d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 7h21M17 2l5 5-5 5'/%3E%3C/svg%3E") center/contain no-repeat}
 .doze li:nth-child(4n)::after,.seis li:nth-child(3n)::after{display:none}
 .telas .pino{position:absolute;top:-19px;right:-17px;pointer-events:none}.telas .p1{right:auto;left:-19px}
+/* Números verdes: encostam no que mudou em cada tela. A posição é uma fração da largura da imagem (960 = a tela inteira), então vale em qualquer tamanho. */
+.seis .pino{top:0;right:auto;left:calc(var(--x)/960*100%);margin-top:calc(var(--y)/960*100%);translate:-50% -50%}
+.seis .c1{--x:594;--y:30;translate:-100% -50%}.seis .c2{--x:187;--y:266;translate:-50% -100%}.seis .c3{--x:72;--y:62}.seis .c4{--x:460;--y:462;translate:-100% -50%}
 
 /* Falas, números e tabela */
 .falas{display:flex;align-items:center;gap:28px;margin-top:52px!important}
@@ -75,7 +78,7 @@
 .medidas figcaption{max-width:64ch}h3+.nota{margin:-6px 0 22px!important}
 .slides{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}.slides button{border:1px solid var(--linha);transition:translate .15s,box-shadow .15s}.slides button:hover{translate:-1px -2px;box-shadow:3px 3px 0 var(--tinta)}.slides img{width:100%}
 
-@media(max-width:1100px){.comparo>div{flex-wrap:wrap;gap:24px 32px}.comparo>div>div{flex:1 1 300px}.comparo>div,.comparo .depois{width:100%}.slides{grid-template-columns:repeat(5,minmax(0,1fr))}.telas.doze{gap:34px 34px}.telas li::after{scale:.8;left:calc(100% + 5px)!important}}
+@media(max-width:1100px){.seis .pino{width:30px;height:30px;font-size:17px;border-width:2px}.comparo>div{flex-wrap:wrap;gap:24px 32px}.comparo>div>div{flex:1 1 300px}.comparo>div,.comparo .depois{width:100%}.slides{grid-template-columns:repeat(5,minmax(0,1fr))}.telas.doze{gap:34px 34px}.telas li::after{scale:.8;left:calc(100% + 5px)!important}}
 @media(max-width:767px){
  .caso{font-size:16px}
  #capa{padding:20px 16px 0}.moldura{grid-template-columns:minmax(0,1fr);gap:26px;padding:78px 20px 24px;border-width:3px;border-radius:30px}.aba{top:-3px;left:-3px;padding:14px 20px;border-radius:28px 14px 14px 0;border-bottom-left-radius:0;font-size:14px}
@@ -83,7 +86,7 @@
  .parte{padding:64px 20px 0}section.parte[id]{scroll-margin-top:16px}.parte:last-child{padding-bottom:72px}.parte>h2{margin-bottom:28px;padding-bottom:10px}.parte>h3{margin:48px 0 18px}
  .abre{padding-left:16px}.caixas{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:32px}.caixa{padding:22px 18px 26px}.sinal{width:32px;height:32px}
  .telas,.telas.doze,.telas.seis{display:flex;gap:30px;margin:0 -20px;padding:22px 20px 6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}.telas::-webkit-scrollbar{display:none}.telas li{flex:0 0 76vw;max-width:340px;scroll-snap-align:center}.telas li::after{display:block!important;scale:.75;left:calc(100% + 3px)!important}
- .lista li{gap:12px}.pino{width:34px;height:34px;font-size:19px}
+ .lista li{gap:12px}.pino,.seis .pino{width:34px;height:34px;font-size:19px}
  .falas{display:block;margin-top:40px!important}.falas blockquote{padding:24px 26px;border-radius:30px;display:grid;gap:10px}.falas blockquote::before{left:2px;font-size:64px;top:-22px}.falas blockquote::after{font-size:64px;bottom:-38px}.falas figcaption{max-width:none;margin-top:14px}
  .dados{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:44px}.maior{grid-area:auto;margin-top:8px}.dado{gap:16px}.dado .num{min-width:124px}.maior .num{font-size:21vw}
  .tabela{display:grid;gap:16px}.tabela li{grid-template-columns:minmax(0,1fr);border:1px solid var(--linha)}.tabela p{margin:0!important;padding:14px 16px;border:0}.tabela p+p{border-top:1px solid var(--linha)}.tabela p:first-child{background:#fff}
