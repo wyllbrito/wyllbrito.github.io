@@ -21,7 +21,7 @@ body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -80px;visibility:hidden}
 #fundo,#tela{position:fixed;inset:0;width:100%;height:100%}#tela{display:block}#tela.corta{opacity:0;transition:opacity .22s}#tela{transition:opacity .3s;opacity:var(--luz,1)}.montagem body.fim{background:#01150d}
 #fundo{z-index:1;background:url(p/papel.webp) 50%/cover var(--verde);background-blend-mode:multiply;opacity:0;transition:background-color .5s,opacity .4s;pointer-events:none}#fundo.on{opacity:1}/* na etapa das cores, o tom tem que ser exato: sem papel por cima */
 #fundo.exata{background-image:none}#fundo.papelado{background:url(p/papel.webp) 50%/cover}
-#grao{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(120% 100% at 50% 45%,#0000 58%,#0a0703a6),url(t/grao.png) 0 0/192px}.rua #grao{opacity:.17}
+#grao{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(120% 100% at 50% 45%,#0000 58%,#0a0703a6),url(t/grao.png) 0 0/192px}.rua #grao{opacity:.09}
 #marca.gasta{-webkit-mask:url(t/gasta.png) 0 0/512px;mask:url(t/gasta.png) 0 0/512px}
 #marca{position:fixed;z-index:1;left:0;top:0;width:960px;height:760px;margin:-380px 0 0 -480px;overflow:visible;fill:var(--lima);visibility:hidden;pointer-events:none;transition:opacity .35s,fill .5s,visibility .35s;opacity:0;--v:cubic-bezier(.5,0,.15,1)}#marca.on{visibility:visible;opacity:1}#marca.ja{transition:fill .5s}
 #marca :is(path,circle,g){transition:transform .9s var(--v),opacity .4s,fill .35s,stroke .35s}
@@ -44,11 +44,12 @@ body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -80px;visibility:hidden}
 #p-aplicacoes>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}#p-aplicacoes>.aba-on{opacity:1;visibility:inherit}
 #p-aplicacoes button{flex:0 1 auto;height:var(--fh);padding:clamp(6px,.8vw,11px);background:url(p/papel.webp) 50%/cover;box-shadow:0 12px 30px #0007;rotate:var(--g);transition:rotate .3s,scale .3s;cursor:zoom-in}#p-aplicacoes button:hover{rotate:0deg;scale:1.03}#p-aplicacoes img{display:block;width:100%;height:100%;object-fit:cover}
 #p-skambal{z-index:2;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 calc(100% - 64px),#0000);mask:linear-gradient(#000 calc(100% - 64px),#0000)}#p-skambal img{position:absolute;max-width:none;height:auto}
-#p-skambal::before{content:"";position:absolute;inset:0;background:var(--verde);opacity:0}
+/* enquanto o letreiro é lido, a luz da cena baixa */
+#p-skambal::before{content:"";position:absolute;inset:0;background:#0c0906;opacity:0}
 @media(prefers-reduced-motion:no-preference){#p-skambal.on.chega{clip-path:none;transition:none}
- .chega.on img{animation:letreiro 2.1s .02s both}.chega.on::before{animation:apaga-fundo 2.1s .02s both}}
-@keyframes letreiro{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(calc(var(--cobre)*1.25));animation-timing-function:cubic-bezier(.2,.8,.3,1)}9%{opacity:1}14%{transform:translate(var(--dx),var(--dy)) scale(var(--cobre));animation-timing-function:cubic-bezier(.6,0,.15,1)}46%,62%{transform:translate(var(--dx),var(--dy)) scale(var(--cheio));animation-timing-function:cubic-bezier(.65,0,.12,1)}100%{opacity:1;transform:none}}
-@keyframes apaga-fundo{0%{opacity:0}10%,58%{opacity:.86}92%,100%{opacity:0}}
+ .chega.on img{animation:letreiro 3.7s .02s both}.chega.on::before{animation:apaga-fundo 3.7s .02s both}}
+@keyframes letreiro{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(calc(var(--cheio)*1.09)) rotate(-1.6deg);animation-timing-function:cubic-bezier(.3,.7,.3,1)}5%{opacity:1}9%{transform:translate(var(--dx),var(--dy)) scale(calc(var(--cheio)*.985));animation-timing-function:ease-out}13%,74%{transform:translate(var(--dx),var(--dy)) scale(var(--cheio));animation-timing-function:cubic-bezier(.65,0,.12,1)}100%{opacity:1;transform:none}}
+@keyframes apaga-fundo{0%{opacity:0}8%,72%{opacity:.7}100%{opacity:0}}
 @media(min-width:821px){#p-skambal{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 90px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 90px),#0000)}}
 
 /* Texto das etapas: impresso direto na cena, como na página, sem caixa. O título fica sempre no mesmo lugar;
@@ -57,7 +58,7 @@ body:is(:not(.dentro),.mostra-topo) #partes{translate:0 -80px;visibility:hidden}
 .folha{--realce:var(--lima);position:fixed;z-index:2;left:clamp(24px,5vw,88px);width:var(--larg);font-size:var(--corpo);line-height:1.5;color:var(--creme);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .claro .folha{--realce:var(--verde);color:var(--tinta)}
 /* texto maior que a tela: quem rola é o miolo, e o título continua inteiro */
-.folha.rola{display:flex;flex-direction:column}.folha.rola .corpo{flex:1;min-height:0;margin:0 -14px;padding:2px 14px 26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e2f7bb66 #0000;-webkit-mask:linear-gradient(#000 calc(100% - 30px),#0000);mask:linear-gradient(#000 calc(100% - 30px),#0000)}
+.folha.rola{display:flex;flex-direction:column}.folha.rola .corpo{flex:1;min-height:0;margin:0 -28px;padding:2px 28px 26px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e2f7bb66 #0000;-webkit-mask:linear-gradient(#000 calc(100% - 30px),#0000);mask:linear-gradient(#000 calc(100% - 30px),#0000)}
 .folha.on{opacity:1;visibility:visible}
 /* o título é impresso da esquerda para a direita, como o rolo passando na matriz; o texto entra logo depois */
 .folha :is(h1,h2){width:fit-content;margin:0 0 .22em -.03em;font-size:calc(var(--tit)*var(--k,1));line-height:.94;font-weight:600;letter-spacing:-.035em;color:var(--creme);text-wrap:balance;clip-path:inset(-.12em 104% -.24em -.1em)}.claro .folha h2{color:var(--verde)}
@@ -80,9 +81,10 @@ mark{background:var(--lima);color:var(--verde);font-weight:700;padding:0 .2em}
 .visto{transition:opacity .25s}.visto:not(.aqui,:hover,:focus-visible){opacity:.55}
 @media(hover:hover){:is(.abas,.chips,#mapa,#partes) button:not(.aqui):hover>.lapis .laco{opacity:.45;stroke-dashoffset:.12;transition:stroke-dashoffset .4s}}
 .acoes{display:flex;flex-wrap:wrap;gap:8px}.acoes .cheio{background:var(--lima);color:var(--verde)}.acoes .cheio:hover{background:#fff}.acoes .fio{background:none;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.escolha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.escolha button{min-height:clamp(64px,11svh,92px);border-radius:14px;background:var(--lima);color:var(--verde);font-size:clamp(21px,1.75vw,27px);font-weight:700;letter-spacing:-.015em;line-height:1;transition:background .2s,translate .2s}.escolha button:hover{background:#fff;translate:0 -3px}.acoes .fio:hover{background:none;text-decoration-thickness:3px}.escolha+.acoes{margin-left:-4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:-14px}
 .pilha{display:grid}.aba{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .25s}.aba.aba-on{visibility:inherit;opacity:1}
-.curto dt{font-size:1.32em;font-weight:600;letter-spacing:-.01em;color:var(--realce);line-height:1.2}.curto dd{text-wrap:pretty;line-height:1.35;margin-bottom:.72em;font-size:.95em}.curto dd:last-child{margin-bottom:0}
+.curto dt{font-size:1.32em;font-weight:600;letter-spacing:-.01em;color:var(--realce);line-height:1.2}.curto dd{text-wrap:pretty;line-height:1.35;margin-bottom:.72em;font-size:.95em}.curto dd:last-child{margin-bottom:0}.dois{columns:2;column-gap:clamp(18px,1.9vw,32px)}.dois dt{break-after:avoid}.dois dd{break-inside:avoid}
 .cores{list-style:none;display:grid;gap:8px;font:15px/1.3 "JetBrains Mono",monospace}.cores li{display:flex;align-items:center;gap:12px}.cores small{font-size:inherit}.cores i{width:64px;height:64px;flex:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 45%,#0000)}
 table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.25}th{text-align:left;font-weight:600;padding:8px;white-space:nowrap}td{padding:6px 8px;font-size:.92em}td:last-child{text-align:right;font-family:"JetBrains Mono",monospace;font-size:15px;white-space:nowrap}tr+tr{border-top:1px solid #e2f7bb3d}.forte{background:var(--lima);color:var(--verde)}
 .nota{font-size:13.5px;opacity:.75}
@@ -137,9 +139,11 @@ dialog .quadro{position:relative;flex:1;min-height:0;display:flex}.fita{flex:1;d
  .folha :is(h1,h2){margin-bottom:.2em}.folha p{margin-bottom:.6em}.folha .sub{font-size:14px;line-height:1.35;margin-bottom:12px}
  .cores small{display:block}.cores{grid-template-columns:1fr 1fr;font-size:14px}.cores i{width:44px;height:44px}
  .abas{gap:2px;margin:0 -10px 12px;flex-wrap:nowrap}.abas button{flex:0 1 auto;padding:0 10px;font-size:20px}.chips{gap:2px;margin:0 -8px}.chips button{padding:0 9px;font-size:18.5px}
- .curto dt{font-size:1.14em}.curto dd{font-size:15px;line-height:1.28;margin-bottom:.6em}.dois{columns:2;column-gap:18px}.dois dt{break-after:avoid}.dois dd{break-inside:avoid}.nota{font-size:13px}
+ .curto dt{font-size:1.14em}.curto dd{font-size:15px;line-height:1.28;margin-bottom:.6em}.nota{font-size:13px}
  th,td{padding:4px 6px}td,td:last-child{font-size:14.5px}.escura .aba p{font-size:14.5px;line-height:1.5}
  #partes{left:12px;right:12px;width:auto;max-width:430px;gap:8px;padding:0;background:none;box-shadow:none}#partes>*{flex:1 1 auto;padding:0 8px;min-height:48px;border-radius:0;background:var(--fundo)}#partes .sai{flex:0 0 48px;padding:0;border-radius:24px}#partes button:nth-child(2){border-radius:24px 0 0 24px}#partes button:nth-child(4){border-radius:0 24px 24px 0}#partes button+button{margin-left:-8px}#partes [data-cap]{padding:0 8px;font-size:20px}
+ /* celular baixo: a folha ganha altura e o texto aperta um pouco, para nada precisar rolar por dentro */
+ .folha.aperta:not(#f-fim){--corpo:15.5px;--fala:22px;max-height:calc(100svh - 216px);line-height:1.34}.aperta .post footer{display:none}.aperta .post{padding-bottom:11px}.aperta .post .hora{display:none}.aperta .abas{margin-bottom:6px}.aperta .sub{margin-bottom:8px}.aperta .nota{margin:0;line-height:1.3}
  .post .fala{font-size:16px;margin-top:7px}.post{padding:12px 14px 2px;margin-bottom:9px}.post .hora{margin-top:6px}.post footer{margin-top:4px}.post header img{width:38px;height:38px}
  #f-fim .letreiro{top:88px}#f-fim .letreiro,#f-fim h2{--l:min(560px,68vh,90vw)}#f-fim .letreiro{width:var(--l)}#f-fim h2{top:calc(100px + var(--l)*.3);font-size:clamp(24px,7.6vw,36px)}#f-fim .nota{font-size:12px;margin-top:10px}
  #guia #sobe{padding:0 13px 0 16px;gap:8px}

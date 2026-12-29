@@ -46,19 +46,26 @@ vec2 hh(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx
  diffuseColor.rgb=cor;`)
   // à noite, o chão recebe a luz das linhas do varal, que acendem do fundo para perto
   .replace('#include <emissivemap_fragment>',`if(uNoite>0.){vec4 z=(vec4(vC.y)-vec4(${VARAL.join('.,')}.))/8.5;vec4 l=1./(1.+z*z);l*=l;float aceso=smoothstep(0.,60.,mix(-460.,170.,uAcende)-vC.x)*(.8+.2*cos(g.x*.0628));totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.60,.29)*(dot(l,vec4(1.))*.62+.05)*aceso*uNoite;}`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(.86,.62,smoothstep(.52,.62,media)),.6,tinta),1.,mato);')
-  .replace('#include <normal_fragment_maps>','{vec3 nw=normalize(vec3(rel.x*.2,1.,rel.y*.2));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}')};
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(mix(.94,.78,smoothstep(.52,.62,media)),.72,tinta),1.,mato);')
+  .replace('#include <normal_fragment_maps>','{vec3 nw=normalize(vec3(rel.x*.15,1.,rel.y*.15));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}')};
  const p=new T.Mesh(new T.PlaneGeometry(5200,5200).rotateX(-Math.PI/2),m);p.receiveShadow=true;return p}
 
 /* ---------- cones ---------- */
 function cones(sol){
- const g=new T.Group(),n=45,listra=quadro(8,128,(c,w,h)=>{c.fillStyle='#e2481c';c.fillRect(0,0,w,h);c.fillStyle='#efe9dc';c.fillRect(0,22,w,24);c.fillRect(0,64,w,28);const s=c.createLinearGradient(0,h*.7,0,h);s.addColorStop(0,'#0000');s.addColorStop(1,'#1a0d0688');c.fillStyle=s;c.fillRect(0,0,w,h)});
- const corpo=new T.InstancedMesh(new T.CylinderGeometry(.32,1.35,6.7,28,1).translate(0,3.65,0),new T.MeshStandardMaterial({map:listra,roughness:.55,emissive:'#4a1405',emissiveIntensity:.5}),n);
- const pe=new T.InstancedMesh(new T.BoxGeometry(3.7,.34,3.7).translate(0,.17,0),new T.MeshStandardMaterial({color:'#b8391a',roughness:.7}),n);
+ const g=new T.Group(),n=36,VOLTA=4,VAO=50,listra=quadro(256,512,(c,w,h)=>{c.fillStyle='#d6431b';c.fillRect(0,0,w,h);c.fillStyle='#e6e1d6';c.fillRect(0,h*.16,w,h*.17);c.fillRect(0,h*.47,w,h*.2);
+  // uso: riscos, poeira que sobe do chão e a sombra das emendas
+  for(let i=0;i<420;i++){c.globalAlpha=Math.random()*.16;c.fillStyle=Math.random()<.6?'#3a2216':'#f4ece0';c.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*26,1+Math.random()*2.4)}c.globalAlpha=.5;c.fillStyle='#5d2413';for(const y of[.16,.33,.47,.67])c.fillRect(0,h*y-1.5,w,3);c.globalAlpha=1;
+  const s=c.createLinearGradient(0,h*.6,0,h);s.addColorStop(0,'#0000');s.addColorStop(1,'#1f120ab0');c.fillStyle=s;c.fillRect(0,0,w,h)});
+ // um perfil só, torneado: aba da base, corpo e a boca aberta em cima
+ const p2=a=>a.map(p=>new T.Vector2(...p)),corpo=new T.InstancedMesh(new T.LatheGeometry(p2([[1.62,.3],[1.5,.42],[1.36,.56],[1.27,.8],[.42,6.72],[.4,6.96],[.33,7.02],[.25,6.95],[.24,6.2]]),40),new T.MeshStandardMaterial({map:listra,roughness:.62,emissive:'#3a1206',emissiveIntensity:.35}),n);
+ {const g=corpo.geometry,q=g.attributes.position,u=g.attributes.uv;for(let i=0;i<q.count;i++)u.setY(i,(q.getY(i)-.3)/6.7)}
+ const base=new T.Shape();{const a=1.95,r=.42;base.moveTo(-a+r,-a);base.lineTo(a-r,-a);base.quadraticCurveTo(a,-a,a,-a+r);base.lineTo(a,a-r);base.quadraticCurveTo(a,a,a-r,a);base.lineTo(-a+r,a);base.quadraticCurveTo(-a,a,-a,a-r);base.lineTo(-a,-a+r);base.quadraticCurveTo(-a,-a,-a+r,-a)}
+ const pe=new T.InstancedMesh(new T.ExtrudeGeometry(base,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.07,bevelSegments:2,curveSegments:6}).rotateX(-Math.PI/2).translate(0,.07,0),new T.MeshStandardMaterial({color:'#a33a1d',roughness:.78}),n);
  const longa=quadro(256,64,(c,w,h)=>{c.filter='blur(3px)';const s=c.createLinearGradient(0,0,w,0);s.addColorStop(0,'rgba(20,14,16,.62)');s.addColorStop(1,'rgba(20,14,16,.10)');c.fillStyle=s;c.beginPath();c.moveTo(6,8);c.lineTo(w-8,h/2-3);c.lineTo(w-8,h/2+3);c.lineTo(6,h-8);c.fill()});
  const som=new T.InstancedMesh(new T.PlaneGeometry(25,3.9).rotateX(-Math.PI/2).translate(11.6,.02,0),new T.MeshBasicMaterial({map:longa,transparent:true,depthWrite:false,fog:false}),n);
- const o=new T.Object3D(),s=new T.Object3D();for(let i=0;i<n;i++){const x=(i-22)*38+13+Math.sin(i*7.3)*.7,z=-35+Math.sin(i*3.1)*.6;o.position.set(x,0,z);o.rotation.set(0,Math.sin(i*5.7)*.4,0);o.updateMatrix();corpo.setMatrixAt(i,o.matrix);pe.setMatrixAt(i,o.matrix);s.position.set(x,0,z);s.rotation.y=Math.atan2(sol.z,-sol.x);s.updateMatrix();som.setMatrixAt(i,s.matrix)}
- for(const m of[som,pe,corpo]){m.frustumCulled=false;g.add(m)}return g}
+ const o=new T.Object3D(),s=new T.Object3D();// um cone na ponta de cada segunda faixa pintada. O desenho se repete a cada quatro cones, a mesma medida em que a fila recomeça: rodando, nenhum sai do lugar
+ for(let i=0;i<n;i++){const k=i%VOLTA,x=(i-n/2)*VAO+12.5+Math.sin(k*7.3)*.9,z=-35.5+Math.sin(k*3.1)*.8;o.position.set(x,0,z);o.rotation.set(0,Math.sin(k*5.7)*.5,0);o.updateMatrix();corpo.setMatrixAt(i,o.matrix);pe.setMatrixAt(i,o.matrix);s.position.set(x,0,z);s.rotation.y=Math.atan2(sol.z,-sol.x);s.updateMatrix();som.setMatrixAt(i,s.matrix)}
+ for(const m of[som,pe,corpo]){m.frustumCulled=false;g.add(m)}g.anda=km=>{const v=VAO*VOLTA;g.position.x=-(((km%v)+v)%v)+v/2};return g}
 
 /* ---------- palácio ---------- */
 function palacio(vidro){
@@ -165,5 +172,5 @@ export function estacionamento({piso:tp,cidade,fachada,arvores},sol,U){
  g.noite=n=>{for(const[m,c,t]of apaga)t?m.opacity=1-n:m.color.copy(c).multiply(noturna.clone().lerp(new T.Color('#fff'),1-n));for(const m of brilham)m.emissiveIntensity=m.brilho*(1-n*.86)};
  const brilham=[];g.traverse(m=>{const x=m.material;if(x?.emissiveIntensity&&x.emissive?.getHex()&&!brilham.includes(x)){x.brilho=x.emissiveIntensity;brilham.push(x)}});
  // km: rodado desde sempre, para o desenho do chão; andou: quanto o skate avançou pela praça
- g.anda=(km,tempo,n=0,andou=0)=>{praca.position.x=U.uAnda.value=andou;fios.anda(km,n);U.uOff.value=km;cs.position.x=-(((km%25)+25)%25);longe.position.x=150*Math.tanh(andou/150);U.uVento.value=tempo/420};
+ g.anda=(km,tempo,n=0,andou=0)=>{praca.position.x=U.uAnda.value=andou;fios.anda(km,n);U.uOff.value=km;cs.anda(km);longe.position.x=150*Math.tanh(andou/150);U.uVento.value=tempo/420};
  return g}

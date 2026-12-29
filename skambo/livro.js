@@ -161,24 +161,25 @@ let cena,parou=0;
 const vai=(y,desliza)=>{cancelAnimationFrame(voo);mira=null;quieto=performance.now()+(desliza&&!calmo?3000:150);scrollTo({top:Math.max(0,y),behavior:desliza&&!calmo?'smooth':'instant'})},topo=e=>scrollY+e.getBoundingClientRect().top;
 function rotulos(){const m=!lista(),b=$('#partes [data-cap="0"]');b.textContent=T_('Marca','Brand');for(const x of $$('#partes [data-cap]'))delete x.dataset.tm;
  for(const a of $$('.seta-volta,#partes .sai'))a.setAttribute('aria-label',m?T_('Voltar para a página da SKAMBO','Back to the SKAMBO page'):T_('Voltar para onde você estava','Back to where you were'))}
-const adianta=()=>{for(const f of['cena.js?v=14','lib/three.module.min.js','lib/three.core.min.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:f}))};
+const adianta=()=>{for(const f of['cena.js?v=15','lib/three.module.min.js','lib/three.core.min.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'modulepreload',href:f}))};
 // O convite cresce até ocupar a tela inteira e só então a cena assume, no mesmo enquadramento do vídeo
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 async function abreCena(){const h=$('#hero'),q=h.getBoundingClientRect();adianta();if(calmo||q.bottom<innerHeight*.2||q.top>innerHeight*.8)return;
  h.parentNode.style.setProperty('--hero',q.height+'px');h.style.setProperty('--de',`${q.top}px 0 ${innerHeight-q.bottom}px`);h.classList.add('abrindo');h.getBoundingClientRect();h.classList.add('aberto');await espera(720)}
 async function monta(){if(!lista())return;const y=scrollY;await abreCena();if(!lista())return;parou=y;raiz.classList.add('montagem');$('#hero').classList.remove('abrindo','aberto');corpo.classList.remove('dentro','mostra-topo');rotulos();vai(0);
  for(const x of[window.clarity,window.gtag])x?.('event','montar_skate');
- try{const primeira=!cena,m=await(cena||=import('./cena.js?v=14'));if(!primeira&&!lista())m.retoma();$('#folhas h1')?.focus({preventScroll:true})}
+ try{const primeira=!cena,m=await(cena||=import('./cena.js?v=15'));if(!primeira&&!lista())m.retoma();$('#folhas h1')?.focus({preventScroll:true})}
  catch(e){console.warn('Sem 3D:',e?.message);cena=null;$$('[data-montar]').forEach(b=>b.remove());$('#sem3d').hidden=false;if(location.hash==='#montar')history.replaceState(null,'',location.pathname);pagina()}}
 // Onde fica cada etapa na página. No evento, a folha é uma só: conta também quanto ela já correu para o lado.
 function lugar(etapa){const f=F.find(f=>f.e.dataset.ids.split(',').includes(etapa));if(!f)return;if(f.e===rolo.r&&rolo.guia){const p=rolo.guia.paradas.find(p=>p.id===etapa);return f.y+(p?p.de+(p.ate-p.de)*(etapa==='skambal'?0:.4):0)}const p=f.e===rolo.r&&f.e.querySelector(`[data-parada="${etapa}"]`);return f.y+(p&&!calmo?lim(p.getBoundingClientRect().left-rolo.t.getBoundingClientRect().left-raiz.clientWidth*.08,0,rolo.anda):0)}
 function pagina(etapa){if(lista())return;const m=$('#mapa');if(m.matches(':popover-open'))m.hidePopover();raiz.classList.remove('montagem');corpo.classList.remove('fim','rua','dentro','mostra-topo');sobe=false;rotulos();mede();
- vai(etapa==='inicio'?topo(caixa):etapa==='fim'?topo($('#fim')):lugar(etapa)??parou);onde()}
+ vai(etapa==='topo'?0:etapa==='inicio'?topo(caixa):etapa==='fim'?topo($('#fim')):lugar(etapa)??parou);onde()}
 const sai=etapa=>{if(location.hash==='#montar')history.pushState(null,'',location.pathname+location.search);pagina(etapa)};
 addEventListener('popstate',()=>location.hash==='#montar'?monta():pagina());
 
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if('montar'in d){if(location.hash!=='#montar')history.pushState(null,'','#montar');return monta()}
+ if('inicio'in d){sai('topo');return cena?.then(m=>m.zera())} // no fim da montagem: volta ao alto da página, e a próxima vez começa do começo
  if('completo'in d)return lista()?vai(topo(caixa),1):sai($('.folha.on')?.id.slice(2)||'inicio');
  if(!lista())return;
  if(d.cap)vai(F.filter(f=>f.e.dataset.capitulo)[d.cap].y,1);
