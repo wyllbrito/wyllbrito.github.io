@@ -772,10 +772,10 @@
         html.dark .tag-pill { background: #171510; }
 
         /* Etiqueta "Interativo": uma luz corre pela borda, sempre na mesma velocidade. */
-        @property --luz{syntax:"<angle>";inherits:false;initial-value:0deg}
+        @property --volta-tag{syntax:"<angle>";inherits:false;initial-value:0deg}
         .tag-viva{position:relative;--luz-cor:#2f8a2b}.dark .tag-viva{--luz-cor:#b9f0af}
-        .tag-viva::after{content:"";position:absolute;inset:-1.5px;padding:2px;border-radius:99px;pointer-events:none;background:conic-gradient(from calc(var(--luz) - 62deg),#0000,var(--luz-cor) 60deg,#0000 62deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:luz 3.6s linear infinite}
-        @keyframes luz{0%{--luz:0deg}4.17%{--luz:33deg}8.33%{--luz:53deg}12.5%{--luz:63deg}16.67%{--luz:70deg}20.83%{--luz:79deg}25%{--luz:90deg}29.17%{--luz:101deg}33.33%{--luz:110deg}37.5%{--luz:117deg}41.67%{--luz:127deg}45.83%{--luz:147deg}50%{--luz:180deg}54.17%{--luz:213deg}58.33%{--luz:233deg}62.5%{--luz:243deg}66.67%{--luz:250deg}70.83%{--luz:259deg}75%{--luz:270deg}79.17%{--luz:281deg}83.33%{--luz:290deg}87.5%{--luz:297deg}91.67%{--luz:307deg}95.83%{--luz:327deg}100%{--luz:360deg}}
+        .tag-viva::after{content:"";position:absolute;inset:-1.5px;padding:2px;border-radius:99px;pointer-events:none;background:conic-gradient(from calc(var(--volta-tag) - 62deg),#0000,var(--luz-cor) 60deg,#0000 62deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:volta-tag 3.6s linear infinite}
+        @keyframes volta-tag{0%{--volta-tag:0deg}4.17%{--volta-tag:33deg}8.33%{--volta-tag:53deg}12.5%{--volta-tag:63deg}16.67%{--volta-tag:70deg}20.83%{--volta-tag:79deg}25%{--volta-tag:90deg}29.17%{--volta-tag:101deg}33.33%{--volta-tag:110deg}37.5%{--volta-tag:117deg}41.67%{--volta-tag:127deg}45.83%{--volta-tag:147deg}50%{--volta-tag:180deg}54.17%{--volta-tag:213deg}58.33%{--volta-tag:233deg}62.5%{--volta-tag:243deg}66.67%{--volta-tag:250deg}70.83%{--volta-tag:259deg}75%{--volta-tag:270deg}79.17%{--volta-tag:281deg}83.33%{--volta-tag:290deg}87.5%{--volta-tag:297deg}91.67%{--volta-tag:307deg}95.83%{--volta-tag:327deg}100%{--volta-tag:360deg}}
         @media(prefers-reduced-motion:reduce){.tag-viva::after{animation:none;background:var(--luz-cor)}}
 
         /* Etiquetas sempre lado a lado numa linha só, nunca uma sobre a outra;

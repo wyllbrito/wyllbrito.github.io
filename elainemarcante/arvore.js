@@ -49,6 +49,10 @@ function medir(){
       if(largo){p.s=lim(Math.min(H/262,W*.76/470),1.5,2.4);p.f=e.larga?1.62:1.32;p.x=mix(EIXO,x,.35);p.sx=trilha?W*.425:W*.3;p.cx=W-p.w-Math.max(20,W*.035);p.cy=lim(H*.5-h/2+20,72,Math.max(72,H-(trilha?20:84)-h));p.sy=H*.5+10}
       else{p.cx=(W-p.w)/2;p.cy=H-76-h;const v=p.cy-68;p.s=lim(W*1.9/470,1.35,2.2);p.f=lim(Math.min(v*.31,e.larga?(W-26)/3.6:W)/(RAIO*p.s),1,e.larga?2.1:1.7);p.x=mix(EIXO,x,.8);p.sx=W/2;p.sy=68+v*.57}
       p.y=T[e.j][1]+1.5*e.r*p.f}});
+  if(prontos||visivel())pinta();else arvore=null}
+// A pintura é a parte pesada: acontece uma vez, quando tudo o que ela usa já chegou, ou na hora em que a árvore se aproxima da tela
+let prontos=false;
+function pinta(){
   // Pinheiro
   const R=Math.min(P[1].s*D,3.4,Math.sqrt(12e6/(600*680))),x0=EIXO-300,y0=88,o=quadro(600*R,(CHAO+6-y0)*R),g=o.getContext('2d');g.scale(R,R);g.translate(-x0,-y0);
   g.fillStyle='#4a2410';g.fillRect(EIXO-17,600,34,CHAO-600);g.fillStyle='#2d1408';g.fillRect(EIXO+3,600,14,CHAO-600);
@@ -104,7 +108,7 @@ function passoAnim(t){rodando=0;if(lista())return;const alvo=alvoP(rola()),real=
 // Na folga da base a árvore não sai do lugar, mas a primeira volta do traço vai se preenchendo com a rolagem
 const pernaDe=()=>lim(rola()/(FOLGA||1));
 const luzDe=p=>lim((p-(N-1)-.36)/.6);
-function pede(){if(!rodando&&visivel()){antes=performance.now();rodando=requestAnimationFrame(passoAnim)}}
+function pede(){if(!rodando&&visivel()){if(!arvore&&W&&!lista())pinta();antes=performance.now();rodando=requestAnimationFrame(passoAnim)}}
 
 function desenha(){
   if(!arvore||lista())return;const p=pos,i=Math.min(Math.floor(p),N-1),f=p-i,ult=i===N-1,e=sua(ult?lim((f-.03)/.33):lim((f-.08)/.84)),a=P[i],b=P[i+1];
@@ -244,7 +248,7 @@ addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d|
 let nomes=i=>'',saida=null;const marcaTira=i=>{$('pt').textContent=nomes(i);const t=$('tira');[...t.children].forEach((b,j)=>{b.classList.toggle('aqui',j===i);b.setAttribute('aria-pressed',j===i)});const b=t.children[i];b&&t.scrollTo({left:b.offsetLeft-t.clientWidth/2+b.offsetWidth/2,behavior:suave()})};
 const album=fita($('fita'),$('pa'),$('pp'),$('pn'),marcaTira);
 function abre(g,i,rotulo,fim){nomes=rotulo;$('fita').innerHTML=g.map((n,k)=>pag(n,Math.abs(k-i)>1?9:0,rotulo(k))).join('');
-  $('tira').innerHTML=g.map((n,k)=>`<button type="button" data-i="${k}" aria-label="${rotulo(k)}"><img src="e/${n}.jpg" alt="" loading="lazy" width="1280" height="720"></button>`).join('');$('album').classList.toggle('um',g.length<2);
+  $('tira').innerHTML=g.map((n,k)=>`<button type="button" data-i="${k}" aria-label="${rotulo(k)}"><img src="e/mini/${n}.webp" alt="" loading="lazy" width="1280" height="720"></button>`).join('');$('album').classList.toggle('um',g.length<2);
   saida=fim;$('album').showModal();raiz.style.overflow='hidden';album.vai(i,'auto');$('fita').focus();album.conta()}
 $('tira').onclick=e=>{const b=e.target.closest('button');b&&album.vai(+b.dataset.i)};
 $('fecha').onclick=()=>$('album').close();$('album').addEventListener('close',()=>{raiz.style.overflow='';saida?.(album.ultima())});
@@ -252,7 +256,7 @@ const amplia=()=>abre(LIVRO,livro.at(),i=>{const c=CAP.findLast(x=>x[2]<=i);retu
 const SLIDE={'m-canvas':['Modelo de negócio','Business model'],'m-conceito':['Conceito da logomarca','Logo concept'],'m-logo':['Logomarca','Logo'],'m-negativo':['Logomarca em negativo','Logo in negative'],'m-simbolo':['Símbolo da marca','Brand symbol'],'m-simbolopn':['Símbolo em positivo e negativo','Symbol in positive and negative'],'m-cores':['Cores e variações','Colors and variations'],'m-fontes':['Fontes','Fonts'],'m-camisas':['Camisas','Shirts'],'m-enfeites':['Enfeites para árvore','Tree ornaments'],'m-cartao':['Cartão de visita','Business card'],'m-cartaoconceito':['Conceito do cartão','Card concept'],'m-assinatura':['Assinatura de e-mail','Email signature'],'m-assinaturaconceito':['Conceito da assinatura','Signature concept']};
 const grupo=p=>art[p].dataset.g.split(','),rotuloDe=g=>i=>SLIDE[g[i]][en()?1:0],abreSlides=(p,i)=>{const g=grupo(p);abre(g,i,rotuloDe(g))};
 // Cada etiqueta mostra as miniaturas dos seus slides e um botão que diz quantos são
-art.forEach((a,p)=>{if(!a.dataset.g)return;const g=grupo(p),d=document.createElement('div'),mini=(n,i,c,l)=>`<button type="button" class="${c}" data-i="${i}" data-s="${n}"><img src="e/${n}.jpg" alt="" ${l} width="1280" height="720"></button>`;d.className='previas'+(g.length<2?' um':'');
+art.forEach((a,p)=>{if(!a.dataset.g)return;const g=grupo(p),d=document.createElement('div'),mini=(n,i,c,l)=>`<button type="button" class="${c}" data-i="${i}" data-s="${n}"><img src="e/${c==='mini'?`mini/${n}.webp`:n+'.jpg'}" alt="" ${l} width="1280" height="720"></button>`;d.className='previas'+(g.length<2?' um':'');
   d.innerHTML='<span>'+g.map((n,i)=>mini(n,i,'mini','')).join('')+'</span>'+`<button type="button" class="cheio ver" data-i="0" data-n="${g.length}"></button>`;a.append(d);a.insertAdjacentHTML('beforeend',mini(g[0],0,'pagina','loading="lazy"'));
   a.addEventListener('click',e=>{const b=e.target.closest('button');b&&abreSlides(p,+b.dataset.i)})});
 
@@ -283,7 +287,7 @@ document.querySelectorAll('.neve').forEach((n,k)=>{const o=quadro(600,420),g=o.g
 let yAntes=0,tAntes=0;addEventListener('scroll',e=>{const v=(scrollY-yAntes)/Math.max(8,e.timeStamp-tAntes);yAntes=scrollY;tAntes=e.timeStamp;if(v>3&&calmo.matches)impulso=Math.max(impulso,lim((v-3)/10,0,.6));foco&&acende(null);pede();estado()},{passive:true});
 let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{livro.refaz();if(lista())return;if(innerWidth===lw&&innerWidth<768&&Math.abs(innerHeight-lh)<130)return;const y=rola(),p=alvoP(y),dentro=y>=0&&y<=TOTAL;lw=innerWidth;lh=innerHeight;medir();if(dentro){const i=Math.min(Math.floor(p),N-1);scrollTo(0,topo()+(p>=N?Math.max(INI[N]+8,Math.min(y,TOTAL)):p?mix(sai(i),INI[i+1],p-i):Math.min(y,FOLGA)));pos=p;perna=pernaDe();brilho=luzDe(p);desenha()}});
 idioma(ler('wyll-lang')==='en'?'en':'pt');
-document.fonts?.ready.then(()=>lista()||medir());ENFEITES.pronto.then(()=>{icones();lista()||medir()});
+ENFEITES.pronto.then(icones);Promise.race([Promise.allSettled([document.fonts?.ready,ENFEITES.pronto]),new Promise(r=>setTimeout(r,2500))]).then(()=>{prontos=true;lista()||medir()});
 if(calmo.matches)modo(true,true);
 // A luz sempre começa apagada, mesmo quando o navegador reabre a página já no fim da árvore
 pos=lista()?0:alvoP(rola());perna=pernaDe();desenha();estado();pede();
