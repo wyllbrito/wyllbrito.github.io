@@ -30,7 +30,7 @@
 
 /* pesquisa: os números crescem com a faixa mais afetada */
 #pesquisa{padding-block:clamp(88px,10vw,160px);background:var(--grao),radial-gradient(60% 34% at 100% 62%,#8fb4da 0,#a9d1cd8c 45%,#dfe3e700 78%),#dfe3e7}
-.numeros{display:grid;grid-template-columns:3.1fr 3.4fr 5fr;gap:clamp(24px,2.6vw,44px);align-items:end}.numeros dt{letter-spacing:-.045em;line-height:.86;white-space:nowrap}.numeros div:nth-child(1) dt{font-size:clamp(60px,6.4vw,96px)}.numeros div:nth-child(2) dt{font-size:clamp(76px,8.4vw,128px)}.numeros div:nth-child(3) dt{font-size:clamp(98px,11.2vw,184px)}
+.numeros{display:grid;grid-template-columns:3.4fr 3.3fr 4.6fr;gap:clamp(24px,4vw,64px);align-items:end}.numeros dt{letter-spacing:-.045em;line-height:.86;white-space:nowrap}.numeros div:nth-child(1) dt{font-size:clamp(52px,5.8vw,92px)}.numeros div:nth-child(2) dt{font-size:clamp(66px,7.2vw,116px)}.numeros div:nth-child(3) dt{font-size:clamp(88px,10vw,152px)}
 .numeros small{font-size:.36em;letter-spacing:-.04em}.numeros dd{margin-top:18px;max-width:21em;line-height:1.35;text-wrap:pretty}
 .natureza{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 24px;margin-top:clamp(88px,10vw,160px)}.natureza p:first-child{grid-column:1/8;grid-row:1/3;font-size:var(--t3);line-height:1.1;letter-spacing:-.045em;text-wrap:balance}.natureza p{grid-column:8/-1;text-wrap:pretty}.natureza .fonte{grid-column:8/-1;font-size:15px;line-height:1.45;color:#4d5257}.fonte h3{font-size:inherit;font-weight:700;color:inherit}.fonte li{margin-top:6px}.fonte a{color:inherit;text-decoration:underline;text-decoration-color:#4d525766;text-underline-offset:3px}.fonte a:hover{text-decoration-color:currentColor}
 /* três módulos unidos por dobradiças, como o móvel visto de lado */

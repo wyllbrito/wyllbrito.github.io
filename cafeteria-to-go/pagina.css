@@ -1,7 +1,7 @@
 /* Cafeteria to-go: o estudo de caso em texto, com a mesma cara dos slides (papel claro, contorno preto, títulos com barra). As cores são do projeto e não mudam com o tema. */
 .caso{--tinta:#0d0d0d;--claro:#fbfaf6;--cinza-c:#d9d9d9;--linha:#0d0d0d;background:var(--claro);color:var(--tinta);font:400 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;font-variation-settings:"opsz" 14;overflow-x:clip}
 .caso b{font-weight:700}.caso ol,.caso ul{margin:0;padding:0;list-style:none}.caso :is(h2,h3,p,figure,blockquote){margin:0}
-.caso :focus-visible{outline-color:#0d0d0d}
+.caso :focus-visible{outline-color:#0d0d0d}.telas:focus-visible{outline:3px solid #0d0d0d;outline-offset:6px}
 .caso button{padding:0;border:0;background:none;color:inherit;cursor:zoom-in}.caso img{display:block;max-width:100%;height:auto}
 :root{--p-fundo:#0d0d0d;--p-letra:#fbfaf6;--p-aqui:#fbfaf6;--p-aqui-letra:#0d0d0d;--p-toque:#cfcabd;--p-fonte:Inter,system-ui,sans-serif}
 #partes a:not(.aqui):hover{background:#e4e2db}
