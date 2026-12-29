@@ -111,7 +111,7 @@
         if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
         if (feedback) feedback.hidden = !T[state];
         cards.forEach(vestir);
-        if (state === 'ready') { fazFita(); observarCapas(); }
+        if (state === 'ready') { fazFita(); conferir(); }
     }
     function fitTitleOneLine(heading) {
         // Em telas estreitas, evita o título do projeto quebrar em duas linhas desalinhadas:
@@ -173,19 +173,21 @@
         load();
     });
 
-    // Capas animadas: um vídeo curto com o mesmo nome da imagem (capas/solace.webp e capas/solace.mp4), que começa e termina
-    // igual à capa. No computador ele roda com o mouse ou o teclado no projeto; no celular, quando a capa chega ao meio da
-    // tela. Um por vez, e só é baixado quando o projeto aparece para a pessoa. Para animar outra capa, some o nome aqui.
-    const ANIMADAS = ['cafeteria-to-go', 'elainemarcante', 'wap-deck', 'skambo', 'solace', 'avanca'];
-    const semMouse = matchMedia('(hover: none)');
-    let viva = null;
+    // Capas animadas: um vídeo curto com o mesmo nome da imagem (capas/skambo.jpg e capas/skambo.mp4), que começa e termina
+    // igual à capa. No computador ele roda com o mouse ou o teclado no projeto; no celular, com a capa no meio da tela.
+    // Um por vez, e só é baixado quando o projeto aparece para a pessoa. Para animar outra capa, some o nome aqui.
+    const ANIMADAS = ['cafeteria-to-go', 'elainemarcante', 'wap-deck', 'skambo'];
+    // Muitos Androids dizem ter mouse sem ter: quem decide é o ponteiro principal e, depois, o que a pessoa usar de fato.
+    let comToque = matchMedia('(pointer: coarse), (hover: none)').matches || (navigator.maxTouchPoints > 0 && innerWidth < 900);
+    let viva = null, espera = 0;
     function videoDe(card) {
         const capa = card.querySelector('.project-cover'), image = capa?.querySelector('img');
         const nome = /^capas\/([\w-]+)\.\w+$/.exec(image?.getAttribute('src') || '')?.[1];
-        if (!ANIMADAS.includes(nome) || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return null;
+        if (!ANIMADAS.includes(nome) || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
         let video = capa.querySelector('video');
         if (!video) {
-            video = Object.assign(document.createElement('video'), { className: 'capa-viva', muted: true, loop: true, playsInline: true, disablePictureInPicture: true, preload: 'auto', src: `capas/${nome}.mp4?v=2` });
+            video = Object.assign(document.createElement('video'), { className: 'capa-viva', muted: true, loop: true, playsInline: true, disablePictureInPicture: true, preload: 'auto', src: `capas/${nome}.mp4?v=3` });
+            video.setAttribute('muted', '');
             video.style.objectFit = image.style.objectFit;
             capa.append(video);
         }
@@ -197,7 +199,8 @@
         const video = videoDe(card);
         if (!video) return;
         viva = { card, video };
-        video.play().then(() => { if (viva?.video === video) video.classList.add('no-ar'); }).catch(() => {});
+        // Se o navegador segurar o vídeo, a próxima rolagem ou o próximo toque tenta de novo.
+        video.play().then(() => { if (viva?.video === video) video.classList.add('no-ar'); }, () => { if (viva?.video === video) viva = null; });
     }
     function pararCapa() {
         const video = viva?.video;
@@ -206,45 +209,39 @@
         video.classList.remove('no-ar');
         setTimeout(() => { if (viva?.video !== video) { video.pause(); video.currentTime = 0; } }, 300); // depois de sumir, volta ao começo
     }
-    // Celular: ao aparecer, o vídeo começa a ser baixado; ao cruzar o meio da tela, roda. A fita confere sozinha (naFita).
-    const chegando = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && semMouse.matches) videoDe(e.target.closest('article')); }));
-    const noMeio = new IntersectionObserver(es => {
-        if (!semMouse.matches) return;
-        const saiu = es.find(e => !e.isIntersecting && e.target.closest('article') === viva?.card), entrou = es.find(e => e.isIntersecting);
-        if (entrou) animarCapa(entrou.target.closest('article')); else if (saiu) pararCapa();
-    }, { rootMargin: '-42% 0px' });
-    function observarCapas() {
-        chegando.disconnect();
-        noMeio.disconnect();
-        if (viva && !viva.card.isConnected) pararCapa();
-        document.querySelectorAll('#project-list .project-cover, #explora-list .project-cover').forEach(capa => {
-            chegando.observe(capa);
-            if (!explora.classList.contains('passa') || !explora.contains(capa)) noMeio.observe(capa);
-        });
+    function capaDoMeio() {
+        espera = 0;
+        if (!comToque) return;
+        let perto = null, menor = innerHeight * .32;
+        for (const capa of list.querySelectorAll('.project-cover')) {
+            const { top, bottom } = capa.getBoundingClientRect(), longe = Math.abs((top + bottom - innerHeight) / 2);
+            if (bottom > 0 && top < innerHeight) videoDe(capa.closest('article')); // apareceu: já começa a baixar
+            if (longe < menor) { menor = longe; perto = capa.closest('article'); }
+        }
+        if (perto) animarCapa(perto); else pararCapa();
     }
-    // Na fita em movimento, vale o card mais perto do centro, enquanto as capas passam pelo meio da tela.
-    function naFita() {
-        const { top, bottom } = explora.querySelector('.project-cover').getBoundingClientRect();
-        if (top > innerHeight * .58 || bottom < innerHeight * .42) { if (viva && explora.contains(viva.card)) pararCapa(); return; }
-        const longe = card => { const r = card.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); };
-        const card = [...explora.children].reduce((a, b) => longe(b) < longe(a) ? b : a);
-        if (videoDe(card)) animarCapa(card); else pararCapa();
-    }
-    const PROJETO = '#project-list :is(.project-cover, .project-title, .project-cta), #explora-list article';
-    const capaDe = node => node.closest?.(PROJETO)?.closest('article');
+    const conferir = () => { espera ||= setTimeout(capaDoMeio, 100); };
+    window.addEventListener('scroll', conferir, { passive: true });
+    window.addEventListener('resize', conferir);
+    window.addEventListener('touchstart', () => { comToque = true; }, { passive: true });
+    window.addEventListener('touchend', conferir, { passive: true });
+    window.addEventListener('pageshow', conferir);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) viva?.video.play().catch(() => {}); });
+    const capaDe = node => node.closest?.('#project-list :is(.project-cover, .project-title, .project-cta)')?.closest('article');
     document.addEventListener('pointerover', event => {
         if (event.pointerType !== 'mouse') return;
+        comToque = false;
         const card = capaDe(event.target);
         if (card) animarCapa(card); else pararCapa();
     });
-    document.documentElement.addEventListener('pointerleave', pararCapa);
+    document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') pararCapa(); });
     document.addEventListener('focusin', event => { if (event.target.matches(':focus-visible') && capaDe(event.target)) animarCapa(capaDe(event.target)); });
-    document.addEventListener('focusout', event => { if (viva && capaDe(event.target) === viva.card && !viva.card.matches(':hover')) pararCapa(); });
+    document.addEventListener('focusout', event => { if (!comToque && viva && capaDe(event.target) === viva.card && !viva.card.matches(':hover')) pararCapa(); });
 
     // Explorações: a fita passa sozinha, acelera um pouco com a rolagem da página e freia quando a pessoa aponta,
     // toca ou chega nela pelo teclado. Também dá para puxar com o dedo ou com o mouse.
     const calmo = matchMedia('(prefers-reduced-motion: reduce)'), toque = matchMedia('(pointer: coarse)');
-    let copias = [], volta = 0, x = 0, vel = 0, impulso = 0, alvo = null, dedo = null, solto = 0, naTela = false, quadro = 0, antes = 0, visto = 0, rolagem = scrollY;
+    let copias = [], volta = 0, x = 0, vel = 0, impulso = 0, alvo = null, dedo = null, solto = 0, naTela = false, quadro = 0, antes = 0, rolagem = scrollY;
     function desfazFita() {
         copias.forEach(c => c.remove());
         copias = [];
@@ -263,7 +260,6 @@
             delete copia.dataset.projeto;
             copia.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
             copia.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
-            copia.querySelectorAll('video').forEach(v => v.remove());
             return copia;
         });
         explora.append(...copias);
@@ -289,12 +285,11 @@
             x += vel * dt;
         }
         if (alvo === null) x = ((x % volta) + volta) % volta;
-        if (semMouse.matches && agora - visto > 200) { visto = agora; naFita(); }
         explora.style.transform = `translate3d(${-x}px,0,0)`;
         quadro = requestAnimationFrame(passo);
     }
     function anda() { if (!quadro) { antes = performance.now(); quadro = requestAnimationFrame(passo); } }
-    new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela && copias.length) anda(); else if (viva && explora.contains(viva.card)) pararCapa(); }, { rootMargin: '120px 0px' }).observe(document.getElementById('exploracoes'));
+    new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela && copias.length) anda(); }, { rootMargin: '120px 0px' }).observe(document.getElementById('exploracoes'));
     window.addEventListener('scroll', () => {
         impulso = Math.min(240, impulso + Math.abs(scrollY - rolagem) * .45);
         rolagem = scrollY;
@@ -343,7 +338,7 @@
         larguraAntes = innerWidth;
         if (copias.length) volta = copias[0].offsetLeft - explora.children[0].offsetLeft;
     });
-    calmo.addEventListener('change', () => { pararCapa(); fazFita(); observarCapas(); });
+    calmo.addEventListener('change', () => { pararCapa(); fazFita(); });
 
     load();
 })();
