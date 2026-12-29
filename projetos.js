@@ -112,7 +112,7 @@
         if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
         if (feedback) feedback.hidden = !T[state];
         cards.forEach(vestir);
-        if (state === 'ready') { fazFita(); conferir(); }
+        if (state === 'ready') { fita.faz(); conferir(); }
     }
     function fitTitleOneLine(heading) {
         // Em telas estreitas, evita o título do projeto quebrar em duas linhas desalinhadas:
@@ -143,7 +143,7 @@
                 catch (error) { console.warn('Projeto ignorado na posição ' + (i + 1) + ':', error); }
             });
             cards = novos;
-            desfazFita();
+            fita.desfaz();
             for (const [onde, nome] of [[list, 'principal'], [explora, 'exploracoes']]) {
                 const certos = cards.filter(x => secao(x.p) === nome).map(x => x.card);
                 if (certos.some((c, i) => c !== onde.children[i]) || onde.children.length !== certos.length) onde.replaceChildren(...certos);
@@ -239,107 +239,9 @@
     document.addEventListener('focusin', event => { if (event.target.matches(':focus-visible') && capaDe(event.target)) animarCapa(capaDe(event.target)); });
     document.addEventListener('focusout', event => { if (!comToque && viva && capaDe(event.target) === viva.card && !viva.card.matches(':hover')) pararCapa(); });
 
-    // Explorações: a fita passa sozinha, acelera um pouco com a rolagem da página e freia quando a pessoa aponta,
-    // toca ou chega nela pelo teclado. Também dá para puxar com o dedo ou com o mouse.
-    const calmo = matchMedia('(prefers-reduced-motion: reduce)'), toque = matchMedia('(pointer: coarse)');
-    let copias = [], volta = 0, x = 0, vel = 0, impulso = 0, alvo = null, dedo = null, solto = 0, naTela = false, quadro = 0, antes = 0, rolagem = scrollY;
-    function desfazFita() {
-        copias.forEach(c => c.remove());
-        copias = [];
-        explora.classList.remove('passa');
-        explora.style.transform = '';
-    }
-    function fazFita() {
-        desfazFita();
-        if (calmo.matches || explora.children.length < 2) return;
-        const originais = [...explora.children];
-        explora.classList.add('passa');
-        // Duas cópias da fileira emendam o fim no começo, mesmo quando uma só não enche a tela. São só imagem: teclado e leitor de tela ficam com a original.
-        copias = [...originais, ...originais].map(c => {
-            const copia = c.cloneNode(true);
-            copia.setAttribute('aria-hidden', 'true');
-            delete copia.dataset.projeto;
-            copia.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
-            copia.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
-            return copia;
-        });
-        explora.append(...copias);
-        volta = copias[0].offsetLeft - originais[0].offsetLeft;
-        // Começa alinhada com o título; o fim da volta anterior aparece antes dela.
-        if (!x) x = -explora.previousElementSibling.getBoundingClientRect().left;
-        if (naTela) anda();
-    }
-    function passo(agora) {
-        quadro = 0;
-        if (!naTela || !volta) return;
-        const dt = Math.min(50, agora - antes) / 1000;
-        antes = agora;
-        impulso *= Math.exp(-dt * 3.2);
-        if (dedo) vel = 0;
-        else if (alvo !== null) {
-            // Foco pelo teclado: o card vem para a margem da tela.
-            x += (alvo - x) * (1 - Math.exp(-dt * 7));
-        } else {
-            const parado = agora < solto || explora.matches(':focus-within') || (!toque.matches && explora.querySelector('article:hover'));
-            const meta = parado ? 0 : (toque.matches ? 20 : 30) + impulso;
-            vel += (meta - vel) * (1 - Math.exp(-dt * (parado ? 5 : meta > vel ? 7 : 2.6)));
-            x += vel * dt;
-        }
-        if (alvo === null) x = ((x % volta) + volta) % volta;
-        explora.style.transform = `translate3d(${-x}px,0,0)`;
-        quadro = requestAnimationFrame(passo);
-    }
-    function anda() { if (!quadro) { antes = performance.now(); quadro = requestAnimationFrame(passo); } }
-    new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela && copias.length) anda(); }, { rootMargin: '120px 0px' }).observe(document.getElementById('exploracoes'));
-    window.addEventListener('scroll', () => {
-        impulso = Math.min(240, impulso + Math.abs(scrollY - rolagem) * .45);
-        rolagem = scrollY;
-    }, { passive: true });
-    explora.addEventListener('pointerdown', e => {
-        if (e.button || !copias.length) return;
-        dedo = { id: e.pointerId, ini: e.clientX, x: e.clientX, t: e.timeStamp, v: 0 };
-        alvo = null;
-    });
-    window.addEventListener('pointermove', e => {
-        if (dedo?.id !== e.pointerId) return;
-        const d = e.clientX - dedo.x, dt = Math.max(1, e.timeStamp - dedo.t);
-        if (!dedo.puxa && Math.abs(e.clientX - dedo.ini) > 6) { dedo.puxa = true; explora.classList.add('pega'); }
-        if (!dedo.puxa) return;
-        x -= d;
-        Object.assign(dedo, { x: e.clientX, t: e.timeStamp, v: dedo.v * .6 - d / dt * 1000 * .4 });
-    });
-    const larga = e => {
-        if (dedo?.id !== e.pointerId) return;
-        // Segue o embalo de quem puxou e só depois volta ao próprio ritmo.
-        vel = dedo.puxa ? Math.max(-1400, Math.min(1400, dedo.v)) : 0;
-        solto = performance.now() + (toque.matches ? 1600 : 0);
-        dedo = null;
-        setTimeout(() => explora.classList.remove('pega'));
-    };
-    window.addEventListener('pointerup', larga);
-    window.addEventListener('pointercancel', larga);
-    explora.addEventListener('dragstart', e => { if (copias.length) e.preventDefault(); });
-    explora.addEventListener('wheel', e => {
-        if (!copias.length || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-        e.preventDefault();
-        x += e.deltaX;
-    }, { passive: false });
-    explora.addEventListener('focusin', e => {
-        const card = e.target.closest('article');
-        if (!copias.length || !card || !e.target.matches(':focus-visible')) return;
-        explora.parentNode.scrollLeft = 0;
-        alvo = card.offsetLeft - explora.children[0].offsetLeft - innerWidth * .06;
-        while (x - alvo > volta / 2) x -= volta;
-        while (alvo - x > volta / 2) x += volta;
-    });
-    explora.addEventListener('focusout', () => { alvo = null; });
-    let larguraAntes = innerWidth;
-    window.addEventListener('resize', () => {
-        if (innerWidth === larguraAntes) return;
-        larguraAntes = innerWidth;
-        if (copias.length) volta = copias[0].offsetLeft - explora.children[0].offsetLeft;
-    });
-    calmo.addEventListener('change', () => { pararCapa(); fazFita(); });
+    // Explorações: a fita que passa sozinha está em fita.js. O primeiro card começa alinhado com o título.
+    const fita = window.criarFita(explora, document.getElementById('exploracoes'), () => explora.previousElementSibling.getBoundingClientRect().left);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', pararCapa);
 
     load();
 })();
