@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   const PASTA = 'p/';
+  // Medida de cada imagem: o lugar fica reservado antes de ela chegar, e a página não pula durante a leitura.
+  const MEDIDA = {'administrativo.svg': '656 108', 'baixo.webp': '350 1160', 'caderno.webp': '408 461', 'ceu.webp': '1999 1543', 'chrysalis.svg': '665 188', 'comunicacao.svg': '534 126', 'crisalida-a.webp': '518 633', 'crisalida-b.webp': '592 625', 'crisalida-c.webp': '432 639', 'espro-branca.webp': '242 98', 'espro.webp': '360 136', 'expectativa.svg': '864 184', 'fita-1.webp': '170 240', 'fita-2.webp': '76 245', 'fita-3.webp': '224 161', 'flor-dir.webp': '378 378', 'flor-esq.webp': '364 190', 'flor-meio.webp': '702 218', 'ig.webp': '112 112', 'in.webp': '116 116', 'lapis.webp': '88 312', 'letra.svg': '626 312', 'logistica.svg': '396 110', 'mancha-amarela.svg': '816 855', 'mancha-azul.svg': '815 871', 'mancha-vermelha.svg': '796 700', 'muito-obrigado.svg': '1364 210', 'onda-azul.svg': '672 88', 'onda-coral.svg': '562 80', 'onda-verde.svg': '770 100', 'perfil.svg': '450 75', 'pilula.webp': '110 218', 'pincel-base.svg': '1329 136', 'pincel-topo.svg': '1480 195', 'projeto-avanca.svg': '1030 428', 'realidade.svg': '786 208', 'registro-1.webp': '503 670', 'registro-2.webp': '571 670', 'registro-3.webp': '559 670', 'registro-4.webp': '468 654', 'registro-5.webp': '505 654', 'registro-6.webp': '648 654', 'retrato.webp': '606 905', 'seguranca.svg': '432 122', 'seta-azul.svg': '316 292', 'seta-baixo.svg': '120 64', 'seta-verde.svg': '360 234', 'seta-vermelha.svg': '140 302', 'show.webp': '528 816', 'solistica.webp': '514 358', 'sustentabilidade.svg': '696 106', 'tv-0.webp': '490 362', 'tv-abertura.webp': '490 362', 'tv.webp': '1106 1097', 'uso-de-espaco.svg': '568 124', 'vinil.webp': '596 600', 'wyll-brito.svg': '870 214'};
+  const lugar = f => (([w, h]) => ` width="${w}" height="${h}"`)(MEDIDA[f].split(' '));
 
   const TEXTOS = {
     pt: {
@@ -73,9 +76,9 @@
   function montar(alvo, idioma) {
     const pt = idioma !== 'en', T = TEXTOS[pt ? 'pt' : 'en'];
     const pos = (x, y, w, mais = '') => `style="--x:${x};--y:${y};--w:${w};${mais}"`;
-    const img = (f, alt = '', mais = '') => `<img src="${PASTA}${f}" alt="${alt}" loading="lazy" decoding="async"${mais}>`;
+    const img = (f, alt = '', mais = '') => `<img src="${PASTA}${f}" alt="${alt}"${lugar(f)} loading="lazy" decoding="async"${mais}>`;
     // imagem solta
-    const q = (f, x, y, w, alt, m, cls = '') => `<img class="q ${cls}" src="${PASTA}${f}" alt="${alt || ''}" loading="lazy" decoding="async" ${pos(x, y, w, m ? `--m:${m}` : '')}>`;
+    const q = (f, x, y, w, alt, m, cls = '') => `<img class="q ${cls}" src="${PASTA}${f}" alt="${alt || ''}"${lugar(f)} loading="lazy" decoding="async" ${pos(x, y, w, m ? `--m:${m}` : '')}>`;
     // letreiro desenhado: continua em português e ganha legenda na versão em inglês
     const let_ = (f, x, y, w, texto, m, lado) => `<h3 class="q let" ${pos(x, y, w, `--m:${m}`)}>${img(f, pt ? texto : '')}${pt ? '' : `<span class="leg${lado ? ' lado' : ''}" style="display:block">${texto}</span>`}</h3>`;
     // legenda em inglês para um desenho que já traz as palavras
@@ -137,7 +140,7 @@ ${s(1545, 'escura', fio(E, T.hino, 508) + fio(D, T.eu, 570, '55%'), `
     <div class="barra"><span>03:33</span><svg viewBox="0 0 380 56" fill="none" stroke="#fff" stroke-width="5"><rect x="22" y="6" width="30" height="46" rx="4"/><path d="M12 16v26M4 20v18M62 16v26M70 20v18"/><path d="M108 22a40 40 0 0 1 56 0M117 32a27 27 0 0 1 38 0M126 42a14 14 0 0 1 20 0" stroke-width="6"/><circle cx="136" cy="50" r="4" fill="#fff" stroke="none"/><path fill="#fff" stroke="none" d="M196 34h13v18h-13zM214 22h13v30h-13zM232 8h13v44h-13z"/><path d="M276 10h24v42h-24zM283 4h10M281 42h14M281 34h14M281 26h14"/><text x="312" y="42" font-size="30" fill="#fff" stroke="none" font-family="Arial,sans-serif">33%</text></svg></div>
     <div class="faixa">rock 'n'<br>roll<br>suicide</div><div class="artista">david bowie</div><div class="disco">ziggy stardust and the spiders from mars</div><div class="tempo"></div>
   </div>
-  ${txt('rosa titulo', 130, 118, 560, 68, 68, 'rock \'n\' roll<br>suicide -<br>david bowie<br>(1972)')}
+  ${txt('rosa titulo', 130, 118, 560, 68, 68, 'rock \'n\' roll<br class="so-pc"> suicide -<br>david bowie<br class="so-pc"> (1972)')}
   ${txt('rosa', 130, 438, 500, 41.5, 41.7, T.musica)}
   ${q('letra.svg', 150, 1108, 626, T.letra, '92%')}`)}
 ${s(1665, 'cima', fio(E, T.expectativa, 440, '26cqw') + fio(D, T.realidade, 766, '50%'), `
@@ -152,15 +155,15 @@ ${s(1665, 'cima', fio(E, T.expectativa, 440, '26cqw') + fio(D, T.realidade, 766,
   <div class="q grupo" role="img" aria-label="${T.caderno}" ${pos(1484, 1204, 520, '--a:470;--m:56%')}>
     <img src="${PASTA}caderno.webp" alt="" loading="lazy" style="--x:0;--y:0;--w:78.5"><i class="papel" style="--x:40.5;--y:73.6;--w:31"></i><img class="lapis" src="${PASTA}lapis.webp" alt="" loading="lazy" style="--x:79.2;--y:9.4;--w:16.9">
   </div>`)}
-${s(1500, '', fio(E, T.cotidiano, 252) + fio(D), `
-  ${let_('logistica.svg', 254, 82, 396, T.logistica, '58%', 1)}
+${s(1500, 'mapa', fio(E, T.cotidiano, 252) + fio(D), `
+  ${let_('logistica.svg', 254, 82, 396, T.logistica, '92%', 1)}
   ${tarefas(T.t1, [[155, 228], [445, 228], [155, 294], [423, 294]])}
-  ${let_('seguranca.svg', 1326, 146, 432, T.seguranca, '62%').replace('leg"', 'leg sobe"')}
+  ${let_('seguranca.svg', 1326, 146, 432, T.seguranca, '100%').replace('leg"', 'leg sobe"')}
   ${tarefas(T.t2, pt ? [[958, 288], [1572, 288], [1075, 359], [1578, 359]] : [[1130, 288], [1600, 288], [1010, 359], [1400, 359]])}
-  ${q('solistica.webp', 784, 490, 470, 'Solistica', '56%')}
-  ${q('seta-azul.svg', 416, 398, 316, '', '', 'so-pc')}
-  ${q('seta-verde.svg', 1246, 520, 360, '', '', 'so-pc')}
-  ${q('seta-vermelha.svg', 876, 822, 140, '', '16%')}
+  ${q('solistica.webp', 784, 490, 470, 'Solistica', '39%', 'centro')}
+  ${q('seta-azul.svg', 416, 398, 316, '', '23%', 'vai-e')}
+  ${q('seta-verde.svg', 1246, 520, 360, '', '23%', 'vai-d')}
+  ${q('seta-vermelha.svg', 876, 822, 140, '', '13%', 'desce')}
   ${let_('administrativo.svg', 614, 1136, 656, T.administrativo, '84%', 1)}
   ${tarefas(T.t3, [[421, 1272], [883, 1272], [453, 1333], [1065, 1333]])}`)}
 ${s(1545, '', fio(E, T.cotidiano, 252) + fio(D, T.registros, 772, '50%'), `
@@ -195,12 +198,13 @@ ${s(1545, 'fecha', fio(E, T.agradecimentos, 434) + fio(D) + '<div class="trave">
   function animar(alvo) {
     // Peças: quem chega junto entra em fila, com um pequeno intervalo.
     const chegada = new IntersectionObserver(es => {
-      es.filter(e => e.isIntersecting).forEach((e, i) => {
-        e.target.style.setProperty('--d', i * 110 + 'ms');
+      let fila = 0;
+      es.filter(e => e.isIntersecting).forEach(e => {
+        e.target.style.setProperty('--d', (e.boundingClientRect.bottom < 0 ? 0 : Math.min(fila++, 6) * 90) + 'ms');
         e.target.classList.add('on');
         chegada.unobserve(e.target);
       });
-    }, { threshold: .12, rootMargin: '0px 0px -7% 0px' });
+    }, { threshold: .12, rootMargin: '30000px 0px -7% 0px' });
     alvo.querySelectorAll('.q, .trave').forEach(n => chegada.observe(n));
 
     // Vídeos: só baixam e tocam perto da tela; quem pede menos movimento vê a imagem parada.
