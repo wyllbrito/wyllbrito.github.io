@@ -4,8 +4,9 @@
   'use strict';
   const RAIZ = new URL('.', document.currentScript.src).href;
   const en = () => document.documentElement.lang.startsWith('en');
-  const t = v => (v && typeof v === 'object' ? (en() ? v.en || v.pt : v.pt || v.en) : v) || '';
-  let projetos = null, pedido = null;
+  const t = (v) => (v && typeof v === 'object' ? (en() ? v.en || v.pt : v.pt || v.en) : v) || '';
+  let projetos = null,
+    pedido = null;
 
   const estilo = document.createElement('style');
   estilo.textContent = `
@@ -37,14 +38,20 @@
   document.head.append(estilo);
 
   // Mesmo endereço que os cards da página inicial usam: uma pasta do site ou um link externo.
-  const pasta = p => /^[\w-]+\/$/.test(p.endereco || '');
-  const endereco = p => pasta(p) ? RAIZ + p.endereco : p.link;
+  const pasta = (p) => /^[\w-]+\/$/.test(p.endereco || '');
+  const endereco = (p) => (pasta(p) ? RAIZ + p.endereco : p.link);
   // As capas de capas/ têm miniatura própria.
-  const capa = u => new URL(String(u || '').replace(/^(capas\/[\w-]+)\.\w+$/, '$1-mini.webp'), RAIZ).href;
-  const buscar = () => pedido ||= fetch(RAIZ + 'projetos.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(j => { projetos = (Array.isArray(j) ? j : j.projetos).filter(p => p && t(p.titulo)); })
-    .catch(() => { pedido = null; });
-  const aqui = p => new URL(endereco(p), RAIZ).pathname === location.pathname;
+  const capa = (u) => new URL(String(u || '').replace(/^(capas\/[\w-]+)\.\w+$/, '$1-mini.webp'), RAIZ).href;
+  const buscar = () =>
+    (pedido ||= fetch(RAIZ + 'projetos.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => {
+        projetos = (Array.isArray(j) ? j : j.projetos).filter((p) => p && t(p.titulo));
+      })
+      .catch(() => {
+        pedido = null;
+      }));
+  const aqui = (p) => new URL(endereco(p), RAIZ).pathname === location.pathname;
 
   function montar(link) {
     const grupo = document.createElement('span');
@@ -67,27 +74,40 @@
 
     let espera = 0;
     const aberta = () => caixa.classList.contains('aberta');
-    const desenhar = () => lista.replaceChildren(...projetos.map(p => {
-      const li = document.createElement('li'), a = document.createElement('a'), img = document.createElement('img'), txt = document.createElement('span');
-      const nome = document.createElement('b'), tipo = document.createElement('small');
-      a.href = endereco(p);
-      if (!pasta(p)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-      if (aqui(p)) a.setAttribute('aria-current', 'page');
-      li.className = p.secao === 'exploracoes' ? 'mp-menor' : '';
-      img.alt = '';
-      img.onerror = () => { img.onerror = null; img.src = new URL(p.capa, RAIZ).href; };
-      img.src = capa(p.capa);
-      nome.textContent = t(p.titulo);
-      tipo.textContent = t([].concat(p.tag || [])[0]);
-      txt.append(nome, tipo);
-      a.append(img, txt);
-      li.append(a);
-      return li;
-    }));
+    const desenhar = () =>
+      lista.replaceChildren(
+        ...projetos.map((p) => {
+          const li = document.createElement('li'),
+            a = document.createElement('a'),
+            img = document.createElement('img'),
+            txt = document.createElement('span');
+          const nome = document.createElement('b'),
+            tipo = document.createElement('small');
+          a.href = endereco(p);
+          if (!pasta(p)) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          if (aqui(p)) a.setAttribute('aria-current', 'page');
+          li.className = p.secao === 'exploracoes' ? 'mp-menor' : '';
+          img.alt = '';
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = new URL(p.capa, RAIZ).href;
+          };
+          img.src = capa(p.capa);
+          nome.textContent = t(p.titulo);
+          tipo.textContent = t([].concat(p.tag || [])[0]);
+          txt.append(nome, tipo);
+          a.append(img, txt);
+          li.append(a);
+          return li;
+        }),
+      );
     const abrir = async () => {
       clearTimeout(espera);
       if (aberta()) return;
-      const vez = espera = setTimeout(() => {}, 0);
+      const vez = (espera = setTimeout(() => {}, 0));
       await buscar();
       if (!projetos || vez !== espera) return;
       desenhar();
@@ -100,24 +120,46 @@
       caixa.classList.remove('aberta');
       botao.setAttribute('aria-expanded', 'false');
     };
-    const mouse = e => e.pointerType === 'mouse';
-    grupo.addEventListener('pointerenter', e => { if (mouse(e)) { clearTimeout(espera); buscar(); espera = setTimeout(abrir, 90); } });
-    grupo.addEventListener('pointerleave', e => { if (mouse(e)) { clearTimeout(espera); espera = setTimeout(fechar, 240); } });
+    const mouse = (e) => e.pointerType === 'mouse';
+    grupo.addEventListener('pointerenter', (e) => {
+      if (mouse(e)) {
+        clearTimeout(espera);
+        buscar();
+        espera = setTimeout(abrir, 90);
+      }
+    });
+    grupo.addEventListener('pointerleave', (e) => {
+      if (mouse(e)) {
+        clearTimeout(espera);
+        espera = setTimeout(fechar, 240);
+      }
+    });
     // Quem já abriu com o mouse e aperta a setinha não quer que o menu suma embaixo do ponteiro.
-    botao.addEventListener('click', e => aberta() && !(e.detail && matchMedia('(hover:hover)').matches) ? fechar() : abrir());
-    grupo.addEventListener('focusout', e => { if (!grupo.contains(e.relatedTarget) && !grupo.matches(':hover')) fechar(); });
-    grupo.addEventListener('keydown', async e => {
-      if (e.key === 'Escape' && aberta()) { if (caixa.contains(document.activeElement)) botao.focus(); fechar(); return; }
+    botao.addEventListener('click', (e) => (aberta() && !(e.detail && matchMedia('(hover:hover)').matches) ? fechar() : abrir()));
+    grupo.addEventListener('focusout', (e) => {
+      if (!grupo.contains(e.relatedTarget) && !grupo.matches(':hover')) fechar();
+    });
+    grupo.addEventListener('keydown', async (e) => {
+      if (e.key === 'Escape' && aberta()) {
+        if (caixa.contains(document.activeElement)) botao.focus();
+        fechar();
+        return;
+      }
       const s = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (!s) return;
       e.preventDefault();
       e.stopPropagation();
       await abrir();
-      const itens = [...lista.querySelectorAll('a')], n = itens.indexOf(document.activeElement);
+      const itens = [...lista.querySelectorAll('a')],
+        n = itens.indexOf(document.activeElement);
       itens[n < 0 ? 0 : (n + s + itens.length) % itens.length]?.focus();
     });
-    grupo.addEventListener('click', e => { if (e.target.closest('a')) fechar(); });
-    document.addEventListener('pointerdown', e => { if (aberta() && !grupo.contains(e.target)) fechar(); });
+    grupo.addEventListener('click', (e) => {
+      if (e.target.closest('a')) fechar();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (aberta() && !grupo.contains(e.target)) fechar();
+    });
   }
 
   document.querySelectorAll('[data-menu-projetos]').forEach(montar);
@@ -125,7 +167,10 @@
   // Idioma: o <select> da página continua mandando (e serve sem JavaScript); aqui ele ganha a cara do site.
   function montarIdioma(sel) {
     const NOMES = { pt: 'Português', en: 'English' };
-    const grupo = document.createElement('span'), botao = document.createElement('button'), caixa = document.createElement('div'), lista = document.createElement('ul');
+    const grupo = document.createElement('span'),
+      botao = document.createElement('button'),
+      caixa = document.createElement('div'),
+      lista = document.createElement('ul');
     grupo.className = 'mp';
     botao.type = 'button';
     botao.className = sel.className.replace('custom-dropdown', '') + ' mp-lingua';
@@ -135,7 +180,7 @@
     caixa.className = 'mp-caixa mp-linguas';
     lista.className = 'mp-lista';
     lista.setAttribute('role', 'listbox');
-    const itens = [...sel.options].map(o => {
+    const itens = [...sel.options].map((o) => {
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.tabIndex = -1;
@@ -152,37 +197,55 @@
     sel.style.display = 'none';
     grupo.nextElementSibling?.matches('[aria-hidden]') && grupo.nextElementSibling.remove(); // a setinha que era do <select>
     const rotular = () => {
-      const v = en() ? 'en' : 'pt', nome = en() ? 'Select language' : 'Selecionar idioma';
+      const v = en() ? 'en' : 'pt',
+        nome = en() ? 'Select language' : 'Selecionar idioma';
       botao.firstChild.textContent = v.toUpperCase();
       botao.setAttribute('aria-label', nome + ': ' + NOMES[v]);
       lista.setAttribute('aria-label', nome);
-      itens.forEach(li => li.setAttribute('aria-selected', li.dataset.valor === v));
+      itens.forEach((li) => li.setAttribute('aria-selected', li.dataset.valor === v));
     };
     rotular();
     new MutationObserver(rotular).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     const aberta = () => caixa.classList.contains('aberta');
-    const mostrar = sim => { caixa.classList.toggle('aberta', sim); botao.setAttribute('aria-expanded', sim); };
-    const focar = k => itens[(k + itens.length) % itens.length].focus({ preventScroll: true });
-    const escolher = li => {
+    const mostrar = (sim) => {
+      caixa.classList.toggle('aberta', sim);
+      botao.setAttribute('aria-expanded', sim);
+    };
+    const focar = (k) => itens[(k + itens.length) % itens.length].focus({ preventScroll: true });
+    const escolher = (li) => {
       mostrar(false);
       botao.focus({ preventScroll: true });
       if (li.getAttribute('aria-selected') === 'true') return;
       sel.value = li.dataset.valor;
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     };
-    botao.addEventListener('click', e => { mostrar(!aberta()); if (aberta() && !e.detail) focar(itens.findIndex(li => li.getAttribute('aria-selected') === 'true')); });
-    lista.addEventListener('click', e => { const li = e.target.closest('li'); if (li) escolher(li); });
-    grupo.addEventListener('keydown', e => {
+    botao.addEventListener('click', (e) => {
+      mostrar(!aberta());
+      if (aberta() && !e.detail) focar(itens.findIndex((li) => li.getAttribute('aria-selected') === 'true'));
+    });
+    lista.addEventListener('click', (e) => {
+      const li = e.target.closest('li');
+      if (li) escolher(li);
+    });
+    grupo.addEventListener('keydown', (e) => {
       const k = itens.indexOf(document.activeElement);
-      if (e.key === 'Escape' && aberta()) { mostrar(false); botao.focus({ preventScroll: true }); }
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { mostrar(true); focar(k < 0 ? 0 : k + (e.key === 'ArrowDown' ? 1 : -1)); }
-      else if (k >= 0 && (e.key === 'Enter' || e.key === ' ')) escolher(itens[k]);
+      if (e.key === 'Escape' && aberta()) {
+        mostrar(false);
+        botao.focus({ preventScroll: true });
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        mostrar(true);
+        focar(k < 0 ? 0 : k + (e.key === 'ArrowDown' ? 1 : -1));
+      } else if (k >= 0 && (e.key === 'Enter' || e.key === ' ')) escolher(itens[k]);
       else return;
       e.preventDefault();
       e.stopPropagation();
     });
-    grupo.addEventListener('focusout', e => { if (aberta() && e.relatedTarget && !grupo.contains(e.relatedTarget)) mostrar(false); });
-    document.addEventListener('pointerdown', e => { if (aberta() && !grupo.contains(e.target)) mostrar(false); });
+    grupo.addEventListener('focusout', (e) => {
+      if (aberta() && e.relatedTarget && !grupo.contains(e.relatedTarget)) mostrar(false);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (aberta() && !grupo.contains(e.target)) mostrar(false);
+    });
   }
   document.querySelectorAll('select.custom-dropdown, select#idioma').forEach(montarIdioma);
 })();

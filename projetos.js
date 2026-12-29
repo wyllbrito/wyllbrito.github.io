@@ -3,22 +3,41 @@
 // JavaScript e para os buscadores. Aqui esses mesmos cards são aproveitados: ganham a versão em inglês, acompanham a
 // ordem e os textos do JSON e só são criados do zero quando o projeto ainda não está no HTML.
 (() => {
-    'use strict';
-    const messages = {
-        pt: { empty: 'Nenhum projeto cadastrado.', error: 'Não foi possível atualizar os projetos.', retry: 'Tentar novamente', open: 'Ver projeto completo', destaque: 'Destaque', bonus: 'Bônus' },
-        en: { empty: 'No projects added yet.', error: 'Could not load projects.', retry: 'Try again', open: 'View full project', destaque: 'Featured', bonus: 'Bonus' }
-    };
-    const t = value => typeof value === 'string' ? value : (value?.[currentLang] || value?.pt || '');
-    const list = document.getElementById('project-list'), explora = document.getElementById('explora-list');
-    const status = document.getElementById('project-status'), retry = document.getElementById('project-retry'), feedback = document.getElementById('project-feedback');
-    if (!list || !explora) return;
-    let cards = [], state = 'loading', pending = false;
+  'use strict';
+  const messages = {
+    pt: {
+      empty: 'Nenhum projeto cadastrado.',
+      error: 'Não foi possível atualizar os projetos.',
+      retry: 'Tentar novamente',
+      open: 'Ver projeto completo',
+      destaque: 'Destaque',
+      bonus: 'Bônus',
+    },
+    en: {
+      empty: 'No projects added yet.',
+      error: 'Could not load projects.',
+      retry: 'Try again',
+      open: 'View full project',
+      destaque: 'Featured',
+      bonus: 'Bonus',
+    },
+  };
+  const t = (value) => (typeof value === 'string' ? value : value?.[currentLang] || value?.pt || '');
+  const list = document.getElementById('project-list'),
+    explora = document.getElementById('explora-list');
+  const status = document.getElementById('project-status'),
+    retry = document.getElementById('project-retry'),
+    feedback = document.getElementById('project-feedback');
+  if (!list || !explora) return;
+  let cards = [],
+    state = 'loading',
+    pending = false;
 
-    const PILULA = 'tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap ';
-    // Estrutura de cada tipo de card. Os textos entram depois, em vestir().
-    const MOLDES = {
-        // Capa, título e botão levam ao mesmo lugar: no teclado e no leitor de tela basta uma parada, no título.
-        principal: destaque => `
+  const PILULA = 'tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap ';
+  // Estrutura de cada tipo de card. Os textos entram depois, em vestir().
+  const MOLDES = {
+    // Capa, título e botão levam ao mesmo lugar: no teclado e no leitor de tela basta uma parada, no título.
+    principal: (destaque) => `
 <div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"></div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
 <a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true"><img alt="" decoding="async"></a>
@@ -26,222 +45,332 @@
 <p class="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed"></p>
 <a class="project-cta inline-flex min-h-[44px] items-center justify-center gap-2" tabindex="-1" aria-hidden="true"><span></span></a></div>
 </div>`,
-        exploracoes: () => `
+    exploracoes: () => `
 <a class="project-cover block overflow-hidden rounded-2xl" tabindex="-1" aria-hidden="true"><img alt="" decoding="async"></a>
 <div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"></div>
 <h4 class="font-display font-bold"><a class="project-title font-display"></a></h4>
-<p class="text-neutral-600 dark:text-neutral-400"></p>`
-    };
-    const secao = p => p.secao === 'exploracoes' ? 'exploracoes' : 'principal';
-    const pasta = p => /^[\w-]+\/$/.test(p.endereco || '');
-    function destino(p) {
-        if (pasta(p)) return p.endereco;
-        const url = new URL(p.link, document.baseURI); // sem pasta nem link, dá erro e o projeto é ignorado
-        if (!p.link || !['http:', 'https:'].includes(url.protocol)) throw new Error('Projeto sem endereço');
-        return url.href;
-    }
-    function montar(p, i) {
-        if (!p || !t(p.titulo)) throw new Error('Projeto sem título');
-        const href = destino(p), destaque = secao(p) === 'principal' && i === 0;
-        const molde = secao(p) + (destaque ? '-destaque' : '');
-        let card = document.querySelector(`[data-projeto="${CSS.escape(href)}"][data-molde="${molde}"]`);
-        if (!card) {
-            card = document.createElement('article');
-            card.className = (destaque ? 'reveal ' : '') + (secao(p) === 'principal' ? 'space-y-6' : ''); // só o destaque tem entrada
-            card.dataset.projeto = href;
-            card.dataset.molde = molde;
-            card.innerHTML = MOLDES[secao(p)](destaque);
-            card.querySelectorAll('a').forEach(a => {
-                a.setAttribute('href', href);
-                if (!pasta(p)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-            });
-            if (!pasta(p)) card.querySelector('.project-cta')?.insertAdjacentHTML('beforeend', seta('fora'));
+<p class="text-neutral-600 dark:text-neutral-400"></p>`,
+  };
+  const secao = (p) => (p.secao === 'exploracoes' ? 'exploracoes' : 'principal');
+  const pasta = (p) => /^[\w-]+\/$/.test(p.endereco || '');
+  function destino(p) {
+    if (pasta(p)) return p.endereco;
+    const url = new URL(p.link, document.baseURI); // sem pasta nem link, dá erro e o projeto é ignorado
+    if (!p.link || !['http:', 'https:'].includes(url.protocol)) throw new Error('Projeto sem endereço');
+    return url.href;
+  }
+  function montar(p, i) {
+    if (!p || !t(p.titulo)) throw new Error('Projeto sem título');
+    const href = destino(p),
+      destaque = secao(p) === 'principal' && i === 0;
+    const molde = secao(p) + (destaque ? '-destaque' : '');
+    let card = document.querySelector(`[data-projeto="${CSS.escape(href)}"][data-molde="${molde}"]`);
+    if (!card) {
+      card = document.createElement('article');
+      card.className = (destaque ? 'reveal ' : '') + (secao(p) === 'principal' ? 'space-y-6' : ''); // só o destaque tem entrada
+      card.dataset.projeto = href;
+      card.dataset.molde = molde;
+      card.innerHTML = MOLDES[secao(p)](destaque);
+      card.querySelectorAll('a').forEach((a) => {
+        a.setAttribute('href', href);
+        if (!pasta(p)) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
         }
-        const image = card.querySelector('img');
-        if (p.capa && image.getAttribute('src') !== p.capa) {
-            // As capas de capas/ têm uma versão de 1024 px: o navegador escolhe a que a tela pede.
-            const m = /^(capas\/[\w-]+)\.\w+$/.exec(p.capa);
-            if (m) {
-                image.sizes = secao(p) === 'principal' ? '(min-width: 768px) 620px, 92vw' : '(min-width: 768px) 500px, 82vw';
-                image.srcset = m[1] + '-1024.webp 1024w, ' + p.capa + ' 1600w';
-                image.onerror = () => { image.onerror = null; image.removeAttribute('srcset'); };
-            } else image.removeAttribute('srcset');
-            if (!destaque) image.loading = 'lazy';
-            image.src = p.capa;
-        }
-        image.alt = 'Capa do projeto ' + t(p.titulo); // o link da capa é oculto para leitores de tela: isto serve a quem lê o HTML
-        image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : '';
-        return { p, card, destaque, heading: card.querySelector('h3, h4') };
+      });
+      if (!pasta(p)) card.querySelector('.project-cta')?.insertAdjacentHTML('beforeend', seta('fora'));
     }
-    // Só mexe no que mudou: o card que já estava certo no HTML não pisca.
-    const escrever = (node, texto) => { if (node && node.textContent !== texto) node.textContent = texto; };
-    // *entre asteriscos* vira negrito, como nos textos do Sobre mim.
-    function destacar(node, texto) {
-        const partes = texto.split('*');
-        if (!node || node.textContent === partes.join('') && node.querySelectorAll('strong').length === partes.length >> 1) return;
-        node.replaceChildren(...partes.map((x, i) => i % 2 ? Object.assign(document.createElement('strong'), { className: 'font-semibold text-neutral-900 dark:text-white', textContent: x }) : x));
+    const image = card.querySelector('img');
+    if (p.capa && image.getAttribute('src') !== p.capa) {
+      // As capas de capas/ têm uma versão de 1024 px: o navegador escolhe a que a tela pede.
+      const m = /^(capas\/[\w-]+)\.\w+$/.exec(p.capa);
+      if (m) {
+        image.sizes = secao(p) === 'principal' ? '(min-width: 768px) 620px, 92vw' : '(min-width: 768px) 500px, 82vw';
+        image.srcset = m[1] + '-1024.webp 1024w, ' + p.capa + ' 1600w';
+        image.onerror = () => {
+          image.onerror = null;
+          image.removeAttribute('srcset');
+        };
+      } else image.removeAttribute('srcset');
+      if (!destaque) image.loading = 'lazy';
+      image.src = p.capa;
     }
-    function vestir({ p, card, destaque, heading }) {
-        const T = messages[currentLang] || messages.pt, bonus = t(p.bonus);
-        escrever(card.querySelector('.project-title'), t(p.titulo));
-        destacar(card.querySelector('p:not(.chamada-bonus)'), semPartir(t(p.descricao)));
-        const tags = [destaque && T.destaque, bonus && T.bonus].filter(Boolean).map(x => [x, PILULA + 'tag-pill-destaque font-extrabold'])
-            .concat([].concat(p.tag || []).map(t).filter(Boolean).map(x => [x, PILULA + 'border-accent/30 font-semibold']));
-        const linha = card.querySelector('.tags-row');
-        if ([...linha.children].map(x => x.textContent).join('|') !== tags.map(x => x[0]).join('|'))
-            linha.replaceChildren(...tags.map(([texto, classe]) => Object.assign(document.createElement('span'), { className: classe, textContent: texto })));
-        for (const x of linha.children) x.classList.toggle('tag-viva', /^Intera(c?)tiv[oe]$/.test(x.textContent));
-        // Projeto bônus: ganha uma chamada própria, para não ser lido como os demais.
-        let chamada = card.querySelector('.chamada-bonus');
-        if (bonus && !chamada) heading.before(chamada = Object.assign(document.createElement('p'), { className: 'chamada-bonus font-display text-accent' }));
-        if (bonus) escrever(chamada, bonus); else chamada?.remove();
-        // Frase de quem recebeu o projeto, logo antes do botão.
-        const cta = card.querySelector('.project-cta');
-        let fala = card.querySelector('.fala-cliente');
-        if (p.fala && cta) {
-            if (!fala) cta.before(fala = Object.assign(document.createElement('blockquote'), { className: 'fala-cliente font-display', innerHTML: '<q></q><cite class="font-sans"></cite>' }));
-            escrever(fala.querySelector('q'), t(p.fala));
-            escrever(fala.querySelector('cite'), p.fala['autor_' + currentLang] || p.fala.autor_pt || '');
-        } else fala?.remove();
-        escrever(card.querySelector('.project-cta span'), t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open);
-        if (secao(p) === 'principal') fitTitleOneLine(heading);
+    image.alt = 'Capa do projeto ' + t(p.titulo); // o link da capa é oculto para leitores de tela: isto serve a quem lê o HTML
+    image.style.objectFit = p.capa_ajuste === 'preencher' ? 'cover' : '';
+    return { p, card, destaque, heading: card.querySelector('h3, h4') };
+  }
+  // Só mexe no que mudou: o card que já estava certo no HTML não pisca.
+  const escrever = (node, texto) => {
+    if (node && node.textContent !== texto) node.textContent = texto;
+  };
+  // *entre asteriscos* vira negrito, como nos textos do Sobre mim.
+  function destacar(node, texto) {
+    const partes = texto.split('*');
+    if (!node || (node.textContent === partes.join('') && node.querySelectorAll('strong').length === partes.length >> 1)) return;
+    node.replaceChildren(
+      ...partes.map((x, i) =>
+        i % 2
+          ? Object.assign(document.createElement('strong'), { className: 'font-semibold text-neutral-900 dark:text-white', textContent: x })
+          : x,
+      ),
+    );
+  }
+  function vestir({ p, card, destaque, heading }) {
+    const T = messages[currentLang] || messages.pt,
+      bonus = t(p.bonus);
+    escrever(card.querySelector('.project-title'), t(p.titulo));
+    destacar(card.querySelector('p:not(.chamada-bonus)'), semPartir(t(p.descricao)));
+    const tags = [destaque && T.destaque, bonus && T.bonus]
+      .filter(Boolean)
+      .map((x) => [x, PILULA + 'tag-pill-destaque font-extrabold'])
+      .concat(
+        []
+          .concat(p.tag || [])
+          .map(t)
+          .filter(Boolean)
+          .map((x) => [x, PILULA + 'border-accent/30 font-semibold']),
+      );
+    const linha = card.querySelector('.tags-row');
+    if ([...linha.children].map((x) => x.textContent).join('|') !== tags.map((x) => x[0]).join('|'))
+      linha.replaceChildren(
+        ...tags.map(([texto, classe]) => Object.assign(document.createElement('span'), { className: classe, textContent: texto })),
+      );
+    for (const x of linha.children) x.classList.toggle('tag-viva', /^Intera(c?)tiv[oe]$/.test(x.textContent));
+    // Projeto bônus: ganha uma chamada própria, para não ser lido como os demais.
+    let chamada = card.querySelector('.chamada-bonus');
+    if (bonus && !chamada)
+      heading.before((chamada = Object.assign(document.createElement('p'), { className: 'chamada-bonus font-display text-accent' })));
+    if (bonus) escrever(chamada, bonus);
+    else chamada?.remove();
+    // Frase de quem recebeu o projeto, logo antes do botão.
+    const cta = card.querySelector('.project-cta');
+    let fala = card.querySelector('.fala-cliente');
+    if (p.fala && cta) {
+      if (!fala)
+        cta.before(
+          (fala = Object.assign(document.createElement('blockquote'), {
+            className: 'fala-cliente font-display',
+            innerHTML: '<q></q><cite class="font-sans"></cite>',
+          })),
+        );
+      escrever(fala.querySelector('q'), t(p.fala));
+      escrever(fala.querySelector('cite'), p.fala['autor_' + currentLang] || p.fala.autor_pt || '');
+    } else fala?.remove();
+    escrever(card.querySelector('.project-cta span'), t(p.botao) || translations[currentLang]?.['proj-btn-view'] || T.open);
+    if (secao(p) === 'principal') fitTitleOneLine(heading);
+  }
+  function applyLanguage() {
+    const T = messages[currentLang] || messages.pt;
+    if (status) status.textContent = T[state] || '';
+    if (retry) {
+      retry.textContent = T.retry;
+      retry.hidden = state !== 'error';
     }
-    function applyLanguage() {
-        const T = messages[currentLang] || messages.pt;
-        if (status) status.textContent = T[state] || '';
-        if (retry) { retry.textContent = T.retry; retry.hidden = state !== 'error'; }
-        if (feedback) feedback.hidden = !T[state];
-        cards.forEach(vestir);
-        if (state === 'ready') { fita.faz(); conferir(); }
+    if (feedback) feedback.hidden = !T[state];
+    cards.forEach(vestir);
+    if (state === 'ready') {
+      fita.faz();
+      conferir();
     }
-    function fitTitleOneLine(heading) {
-        // Em telas estreitas, evita o título do projeto quebrar em duas linhas desalinhadas:
-        // reduz a fonte até caber numa linha só, nunca menor que 16 px.
-        heading.style.whiteSpace = 'nowrap';
-        heading.style.fontSize = '';
-        const available = heading.clientWidth;
-        if (matchMedia('(min-width: 768px)').matches || !available) { heading.style.whiteSpace = ''; return; }
-        for (let size = 30; size >= 16; size--) {
-            heading.style.fontSize = size + 'px';
-            if (heading.scrollWidth <= available) break;
-        }
+  }
+  function fitTitleOneLine(heading) {
+    // Em telas estreitas, evita o título do projeto quebrar em duas linhas desalinhadas:
+    // reduz a fonte até caber numa linha só, nunca menor que 16 px.
+    heading.style.whiteSpace = 'nowrap';
+    heading.style.fontSize = '';
+    const available = heading.clientWidth;
+    if (matchMedia('(min-width: 768px)').matches || !available) {
+      heading.style.whiteSpace = '';
+      return;
     }
-    async function load() {
-        if (pending) return;
-        pending = true;
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 15000);
+    for (let size = 30; size >= 16; size--) {
+      heading.style.fontSize = size + 'px';
+      if (heading.scrollWidth <= available) break;
+    }
+  }
+  async function load() {
+    if (pending) return;
+    pending = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch('projetos.json', { cache: 'no-cache', signal: controller.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data?.projetos)) throw new Error('Formato inesperado');
+      const novos = [];
+      data.projetos.forEach((p, i) => {
+        // Um projeto malformado não impede os outros de aparecer.
         try {
-            const response = await fetch('projetos.json', { cache: 'no-cache', signal: controller.signal });
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-            const data = await response.json();
-            if (!Array.isArray(data?.projetos)) throw new Error('Formato inesperado');
-            const novos = [];
-            data.projetos.forEach((p, i) => {
-                // Um projeto malformado não impede os outros de aparecer.
-                try { novos.push(montar(p, novos.filter(x => secao(x.p) === 'principal').length)); }
-                catch (error) { console.warn('Projeto ignorado na posição ' + (i + 1) + ':', error); }
-            });
-            cards = novos;
-            fita.desfaz();
-            for (const [onde, nome] of [[list, 'principal'], [explora, 'exploracoes']]) {
-                const certos = cards.filter(x => secao(x.p) === nome).map(x => x.card);
-                if (certos.some((c, i) => c !== onde.children[i]) || onde.children.length !== certos.length) onde.replaceChildren(...certos);
-            }
-            document.getElementById('exploracoes').hidden = !explora.children.length;
-            state = cards.length ? 'ready' : 'empty';
+          novos.push(montar(p, novos.filter((x) => secao(x.p) === 'principal').length));
         } catch (error) {
-            // Os cards do HTML continuam na tela, em português; o aviso só aparece se não houver nenhum.
-            state = list.children.length ? 'ready' : 'error';
-            console.error('Não foi possível carregar projetos.json:', error);
-        } finally { clearTimeout(timeout); pending = false; }
-        applyLanguage();
-        document.dispatchEvent(new Event('projetos:prontos'));
-    }
-    const previousChangeLang = changeLang;
-    changeLang = function(lang) { previousChangeLang(lang); applyLanguage(); };
-    // Os títulos são medidos de novo quando a tela muda e quando a fonte termina de carregar.
-    const remedirTitulos = () => cards.forEach(x => { if (secao(x.p) === 'principal') fitTitleOneLine(x.heading); });
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(remedirTitulos, 150);
-    });
-    document.fonts?.addEventListener('loadingdone', remedirTitulos);
-    retry?.addEventListener('click', () => {
-        // Mantém o foco do teclado quando o botão some.
-        if (status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }
-        load();
-    });
-
-    // Capas animadas: um vídeo curto com o mesmo nome da imagem (capas/skambo.jpg e capas/skambo.mp4), que começa e termina
-    // igual à capa. No computador ele roda com o mouse ou o teclado no projeto; no celular, com a capa no meio da tela.
-    // Um por vez, e só é baixado quando o projeto aparece para a pessoa. Para animar outra capa, some o nome aqui.
-    const ANIMADAS = ['cafeteria-to-go', 'elainemarcante', 'wap-deck', 'skambo'];
-    // Muitos Androids dizem ter mouse sem ter: quem decide é o ponteiro principal e, depois, o que a pessoa usar de fato.
-    let comToque = matchMedia('(pointer: coarse), (hover: none)').matches || (navigator.maxTouchPoints > 0 && innerWidth < 900);
-    let viva = null, espera = 0;
-    function videoDe(card) {
-        const capa = card.querySelector('.project-cover'), image = capa?.querySelector('img');
-        const nome = /^capas\/([\w-]+)\.\w+$/.exec(image?.getAttribute('src') || '')?.[1];
-        if (!ANIMADAS.includes(nome) || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-        let video = capa.querySelector('video');
-        if (!video) {
-            video = Object.assign(document.createElement('video'), { className: 'capa-viva', muted: true, loop: true, playsInline: true, disablePictureInPicture: true, preload: 'auto', src: `capas/${nome}.mp4?v=4` });
-            video.setAttribute('muted', '');
-            video.style.objectFit = image.style.objectFit;
-            capa.append(video);
+          console.warn('Projeto ignorado na posição ' + (i + 1) + ':', error);
         }
-        return video;
+      });
+      cards = novos;
+      fita.desfaz();
+      for (const [onde, nome] of [
+        [list, 'principal'],
+        [explora, 'exploracoes'],
+      ]) {
+        const certos = cards.filter((x) => secao(x.p) === nome).map((x) => x.card);
+        if (certos.some((c, i) => c !== onde.children[i]) || onde.children.length !== certos.length) onde.replaceChildren(...certos);
+      }
+      document.getElementById('exploracoes').hidden = !explora.children.length;
+      state = cards.length ? 'ready' : 'empty';
+    } catch (error) {
+      // Os cards do HTML continuam na tela, em português; o aviso só aparece se não houver nenhum.
+      state = list.children.length ? 'ready' : 'error';
+      console.error('Não foi possível carregar projetos.json:', error);
+    } finally {
+      clearTimeout(timeout);
+      pending = false;
     }
-    function animarCapa(card) {
-        if (viva?.card === card) return;
-        pararCapa();
-        const video = videoDe(card);
-        if (!video) return;
-        viva = { card, video };
-        // Se o navegador segurar o vídeo, a próxima rolagem ou o próximo toque tenta de novo.
-        video.play().then(() => { if (viva?.video === video) video.classList.add('no-ar'); }, () => { if (viva?.video === video) viva = null; });
-    }
-    function pararCapa() {
-        const video = viva?.video;
-        viva = null;
-        if (!video) return;
-        video.classList.remove('no-ar');
-        setTimeout(() => { if (viva?.video !== video) { video.pause(); video.currentTime = 0; } }, 300); // depois de sumir, volta ao começo
-    }
-    function capaDoMeio() {
-        espera = 0;
-        if (!comToque) return;
-        let perto = null, menor = innerHeight * .32;
-        for (const capa of list.querySelectorAll('.project-cover')) {
-            const { top, bottom } = capa.getBoundingClientRect(), longe = Math.abs((top + bottom - innerHeight) / 2);
-            if (bottom > 0 && top < innerHeight) videoDe(capa.closest('article')); // apareceu: já começa a baixar
-            if (longe < menor) { menor = longe; perto = capa.closest('article'); }
-        }
-        if (perto) animarCapa(perto); else pararCapa();
-    }
-    const conferir = () => { espera ||= setTimeout(capaDoMeio, 100); };
-    window.addEventListener('scroll', conferir, { passive: true });
-    window.addEventListener('resize', conferir);
-    window.addEventListener('touchstart', () => { comToque = true; }, { passive: true });
-    window.addEventListener('touchend', conferir, { passive: true });
-    window.addEventListener('pageshow', conferir);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) viva?.video.play().catch(() => {}); });
-    const capaDe = node => node.closest?.('#project-list :is(.project-cover, .project-title, .project-cta)')?.closest('article');
-    document.addEventListener('pointerover', event => {
-        if (event.pointerType !== 'mouse') return;
-        comToque = false;
-        const card = capaDe(event.target);
-        if (card) animarCapa(card); else pararCapa();
+    applyLanguage();
+    document.dispatchEvent(new Event('projetos:prontos'));
+  }
+  const previousChangeLang = changeLang;
+  changeLang = function (lang) {
+    previousChangeLang(lang);
+    applyLanguage();
+  };
+  // Os títulos são medidos de novo quando a tela muda e quando a fonte termina de carregar.
+  const remedirTitulos = () =>
+    cards.forEach((x) => {
+      if (secao(x.p) === 'principal') fitTitleOneLine(x.heading);
     });
-    document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') pararCapa(); });
-    document.addEventListener('focusin', event => { if (event.target.matches(':focus-visible') && capaDe(event.target)) animarCapa(capaDe(event.target)); });
-    document.addEventListener('focusout', event => { if (!comToque && viva && capaDe(event.target) === viva.card && !viva.card.matches(':hover')) pararCapa(); });
-
-    // Explorações: a fita que passa sozinha está em fita.js. O primeiro card começa alinhado com o título.
-    const fita = window.criarFita(explora, document.getElementById('exploracoes'), () => explora.previousElementSibling.getBoundingClientRect().left);
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', pararCapa);
-
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(remedirTitulos, 150);
+  });
+  document.fonts?.addEventListener('loadingdone', remedirTitulos);
+  retry?.addEventListener('click', () => {
+    // Mantém o foco do teclado quando o botão some.
+    if (status) {
+      status.tabIndex = -1;
+      status.focus({ preventScroll: true });
+    }
     load();
+  });
+
+  // Capas animadas: um vídeo curto com o mesmo nome da imagem (capas/skambo.jpg e capas/skambo.mp4), que começa e termina
+  // igual à capa. No computador ele roda com o mouse ou o teclado no projeto; no celular, com a capa no meio da tela.
+  // Um por vez, e só é baixado quando o projeto aparece para a pessoa. Para animar outra capa, some o nome aqui.
+  const ANIMADAS = ['cafeteria-to-go', 'elainemarcante', 'wap-deck', 'skambo'];
+  // Muitos Androids dizem ter mouse sem ter: quem decide é o ponteiro principal e, depois, o que a pessoa usar de fato.
+  let comToque = matchMedia('(pointer: coarse), (hover: none)').matches || (navigator.maxTouchPoints > 0 && innerWidth < 900);
+  let viva = null,
+    espera = 0;
+  function videoDe(card) {
+    const capa = card.querySelector('.project-cover'),
+      image = capa?.querySelector('img');
+    const nome = /^capas\/([\w-]+)\.\w+$/.exec(image?.getAttribute('src') || '')?.[1];
+    if (!ANIMADAS.includes(nome) || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    let video = capa.querySelector('video');
+    if (!video) {
+      video = Object.assign(document.createElement('video'), {
+        className: 'capa-viva',
+        muted: true,
+        loop: true,
+        playsInline: true,
+        disablePictureInPicture: true,
+        preload: 'auto',
+        src: `capas/${nome}.mp4?v=4`,
+      });
+      video.setAttribute('muted', '');
+      video.style.objectFit = image.style.objectFit;
+      capa.append(video);
+    }
+    return video;
+  }
+  function animarCapa(card) {
+    if (viva?.card === card) return;
+    pararCapa();
+    const video = videoDe(card);
+    if (!video) return;
+    viva = { card, video };
+    // Se o navegador segurar o vídeo, a próxima rolagem ou o próximo toque tenta de novo.
+    video.play().then(
+      () => {
+        if (viva?.video === video) video.classList.add('no-ar');
+      },
+      () => {
+        if (viva?.video === video) viva = null;
+      },
+    );
+  }
+  function pararCapa() {
+    const video = viva?.video;
+    viva = null;
+    if (!video) return;
+    video.classList.remove('no-ar');
+    setTimeout(() => {
+      if (viva?.video !== video) {
+        video.pause();
+        video.currentTime = 0;
+      }
+    }, 300); // depois de sumir, volta ao começo
+  }
+  function capaDoMeio() {
+    espera = 0;
+    if (!comToque) return;
+    let perto = null,
+      menor = innerHeight * 0.32;
+    for (const capa of list.querySelectorAll('.project-cover')) {
+      const { top, bottom } = capa.getBoundingClientRect(),
+        longe = Math.abs((top + bottom - innerHeight) / 2);
+      if (bottom > 0 && top < innerHeight) videoDe(capa.closest('article')); // apareceu: já começa a baixar
+      if (longe < menor) {
+        menor = longe;
+        perto = capa.closest('article');
+      }
+    }
+    if (perto) animarCapa(perto);
+    else pararCapa();
+  }
+  const conferir = () => {
+    espera ||= setTimeout(capaDoMeio, 100);
+  };
+  window.addEventListener('scroll', conferir, { passive: true });
+  window.addEventListener('resize', conferir);
+  window.addEventListener(
+    'touchstart',
+    () => {
+      comToque = true;
+    },
+    { passive: true },
+  );
+  window.addEventListener('touchend', conferir, { passive: true });
+  window.addEventListener('pageshow', conferir);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) viva?.video.play().catch(() => {});
+  });
+  const capaDe = (node) => node.closest?.('#project-list :is(.project-cover, .project-title, .project-cta)')?.closest('article');
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    comToque = false;
+    const card = capaDe(event.target);
+    if (card) animarCapa(card);
+    else pararCapa();
+  });
+  document.documentElement.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') pararCapa();
+  });
+  document.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible') && capaDe(event.target)) animarCapa(capaDe(event.target));
+  });
+  document.addEventListener('focusout', (event) => {
+    if (!comToque && viva && capaDe(event.target) === viva.card && !viva.card.matches(':hover')) pararCapa();
+  });
+
+  // Explorações: a fita que passa sozinha está em fita.js. O primeiro card começa alinhado com o título.
+  const fita = window.criarFita(
+    explora,
+    document.getElementById('exploracoes'),
+    () => explora.previousElementSibling.getBoundingClientRect().left,
+  );
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', pararCapa);
+
+  load();
 })();

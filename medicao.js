@@ -1,23 +1,41 @@
 // Análise de visitas (Google Analytics e Microsoft Clarity) e a escolha de quem visita.
 // Usado pela página inicial e pela página da Elaine. Quem rejeita não carrega nenhum dos dois.
 (() => {
-  const GA = 'G-CJ2NC0T4LF', CLARITY = 'yvkoj5k2bx', CHAVE = 'wyll-analytics';
-  const guardar = v => { try { localStorage.setItem(CHAVE, v); } catch {} };
-  let recusado = false, carregado = false;
-  try { recusado = localStorage.getItem(CHAVE) === 'nao'; } catch {}
+  const GA = 'G-CJ2NC0T4LF',
+    CLARITY = 'yvkoj5k2bx',
+    CHAVE = 'wyll-analytics';
+  const guardar = (v) => {
+    try {
+      localStorage.setItem(CHAVE, v);
+    } catch {}
+  };
+  let recusado = false,
+    carregado = false;
+  try {
+    recusado = localStorage.getItem(CHAVE) === 'nao';
+  } catch {}
 
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { if (!recusado) window.dataLayer.push(arguments); };
+  window.gtag = function () {
+    if (!recusado) window.dataLayer.push(arguments);
+  };
 
   function ligar() {
     recusado = false;
     window['ga-disable-' + GA] = false;
-    if (carregado) { window.clarity?.('start'); return; }
+    if (carregado) {
+      window.clarity?.('start');
+      return;
+    }
     carregado = true;
     gtag('js', new Date());
     // As visitas são enviadas pela própria navegação do site, projeto por projeto.
     gtag('config', GA, { send_page_view: false });
-    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    window.clarity =
+      window.clarity ||
+      function () {
+        (window.clarity.q = window.clarity.q || []).push(arguments);
+      };
     for (const src of ['https://www.googletagmanager.com/gtag/js?id=' + GA, 'https://www.clarity.ms/tag/' + CLARITY]) {
       const s = document.createElement('script');
       s.async = true;
@@ -29,20 +47,55 @@
   function desligar() {
     recusado = true;
     window['ga-disable-' + GA] = true;
-    try { window.clarity?.('stop'); } catch {}
+    try {
+      window.clarity?.('stop');
+    } catch {}
     for (const c of document.cookie.split(';')) {
       const nome = c.split('=')[0].trim();
-      if (/^(_ga|_gid|_gat|_clck|_clsk)/.test(nome)) for (const d of ['', '; domain=' + location.hostname]) document.cookie = nome + '=; max-age=0; path=/' + d;
+      if (/^(_ga|_gid|_gat|_clck|_clsk)/.test(nome))
+        for (const d of ['', '; domain=' + location.hostname]) document.cookie = nome + '=; max-age=0; path=/' + d;
     }
   }
   if (!recusado) ligar();
 
   // ---------- Card ----------
   const TEXTO = {
-    pt: { titulo: 'Dados anônimos de uso', texto: ['Analytics são ferramentas que mostram como um site é usado: quais páginas são abertas, onde as pessoas clicam e até onde rolam.', 'Uso o Google Analytics e o Microsoft Clarity só para melhorar a usabilidade do portfólio, sem fins comerciais. Não vejo seu nome, seu e-mail nem quem você é.'], ok: 'OK', nao: 'Rejeitar', foi: 'Analytics desligado', foiTexto: ['Nada mais é medido neste navegador, nem nas próximas visitas.'], fechar: 'Fechar', liga: 'Reativar',
-      aviso: { aceita: ['Analytics ligado', 'Obrigado por ajudar a melhorar o portfólio.'], rejeita: ['Analytics desligado', 'Nada mais é medido neste navegador.'], liga: ['Analytics reativado', 'Obrigado por ajudar a melhorar o portfólio.'] } },
-    en: { titulo: 'Anonymous usage data', texto: ['Analytics are tools that show how a website is used: which pages are opened, where people click and how far they scroll.', 'I use Google Analytics and Microsoft Clarity only to improve the usability of this portfolio, with no commercial purpose. I can’t see your name, your email or who you are.'], ok: 'OK', nao: 'Reject', foi: 'Analytics turned off', foiTexto: ['Nothing else is measured in this browser, including on your next visits.'], fechar: 'Close', liga: 'Reactivate',
-      aviso: { aceita: ['Analytics on', 'Thanks for helping improve this portfolio.'], rejeita: ['Analytics turned off', 'Nothing else is measured in this browser.'], liga: ['Analytics back on', 'Thanks for helping improve this portfolio.'] } }
+    pt: {
+      titulo: 'Dados anônimos de uso',
+      texto: [
+        'Analytics são ferramentas que mostram como um site é usado: quais páginas são abertas, onde as pessoas clicam e até onde rolam.',
+        'Uso o Google Analytics e o Microsoft Clarity só para melhorar a usabilidade do portfólio, sem fins comerciais. Não vejo seu nome, seu e-mail nem quem você é.',
+      ],
+      ok: 'OK',
+      nao: 'Rejeitar',
+      foi: 'Analytics desligado',
+      foiTexto: ['Nada mais é medido neste navegador, nem nas próximas visitas.'],
+      fechar: 'Fechar',
+      liga: 'Reativar',
+      aviso: {
+        aceita: ['Analytics ligado', 'Obrigado por ajudar a melhorar o portfólio.'],
+        rejeita: ['Analytics desligado', 'Nada mais é medido neste navegador.'],
+        liga: ['Analytics reativado', 'Obrigado por ajudar a melhorar o portfólio.'],
+      },
+    },
+    en: {
+      titulo: 'Anonymous usage data',
+      texto: [
+        'Analytics are tools that show how a website is used: which pages are opened, where people click and how far they scroll.',
+        'I use Google Analytics and Microsoft Clarity only to improve the usability of this portfolio, with no commercial purpose. I can’t see your name, your email or who you are.',
+      ],
+      ok: 'OK',
+      nao: 'Reject',
+      foi: 'Analytics turned off',
+      foiTexto: ['Nothing else is measured in this browser, including on your next visits.'],
+      fechar: 'Close',
+      liga: 'Reactivate',
+      aviso: {
+        aceita: ['Analytics on', 'Thanks for helping improve this portfolio.'],
+        rejeita: ['Analytics turned off', 'Nothing else is measured in this browser.'],
+        liga: ['Analytics back on', 'Thanks for helping improve this portfolio.'],
+      },
+    },
   };
   const ESTILO = `
     .medicao { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 24px; max-width: 400px; margin: auto; padding: 18px 20px 20px; border: 1.5px solid #d3cec1; border-radius: 16px; background: #fbf7ee; color: #525252; box-shadow: 4px 4px 0 #2b2b28; font: 13px/1.5 Satoshi, system-ui, sans-serif; text-align: left; }
@@ -88,10 +141,13 @@
 
   function pintar() {
     const t = TEXTO[document.documentElement.lang === 'en' ? 'en' : 'pt'];
-    card.innerHTML = '<h2 id="medicao-titulo"></h2><div class="medicao-texto" role="status"></div><div class="medicao-acoes"><button type="button" data-faz="fecha"></button><button type="button"></button></div>';
+    card.innerHTML =
+      '<h2 id="medicao-titulo"></h2><div class="medicao-texto" role="status"></div><div class="medicao-acoes"><button type="button" data-faz="fecha"></button><button type="button"></button></div>';
     const [fica, muda] = card.querySelectorAll('button');
     card.querySelector('h2').textContent = recusado ? t.foi : t.titulo;
-    card.querySelector('.medicao-texto').append(...(recusado ? t.foiTexto : t.texto).map(x => Object.assign(document.createElement('p'), { textContent: x })));
+    card
+      .querySelector('.medicao-texto')
+      .append(...(recusado ? t.foiTexto : t.texto).map((x) => Object.assign(document.createElement('p'), { textContent: x })));
     (recusado ? muda : fica).className = 'principal';
     fica.textContent = recusado ? t.fechar : t.ok;
     muda.textContent = recusado ? t.liga : t.nao;
@@ -105,9 +161,13 @@
   }
   // O card fecha na hora e este bilhete, no mesmo lugar, mostra a chave indo para a posição escolhida.
   // A chave funciona: dá para mudar de ideia ali mesmo. O tempo só corre sem o mouse ou o foco em cima.
-  function conta() { clearTimeout(some); some = setTimeout(() => aviso.classList.remove('visivel'), 2000); }
+  function conta() {
+    clearTimeout(some);
+    some = setTimeout(() => aviso.classList.remove('visivel'), 2000);
+  }
   function avisar(escolha) {
-    const [titulo, texto] = TEXTO[document.documentElement.lang === 'en' ? 'en' : 'pt'].aviso[escolha], chave = aviso.firstChild;
+    const [titulo, texto] = TEXTO[document.documentElement.lang === 'en' ? 'en' : 'pt'].aviso[escolha],
+      chave = aviso.firstChild;
     if (!aviso.classList.contains('visivel')) chave.setAttribute('aria-checked', escolha === 'rejeita');
     aviso.querySelector('b').textContent = titulo;
     aviso.querySelector('b + span').textContent = texto;
@@ -118,7 +178,8 @@
   }
   function escolher(escolha) {
     guardar(escolha === 'rejeita' ? 'nao' : 'sim');
-    if (escolha === 'rejeita') desligar(); else if (recusado) ligar();
+    if (escolha === 'rejeita') desligar();
+    else if (recusado) ligar();
     fechar();
     avisar(escolha);
   }
@@ -130,7 +191,7 @@
       card.className = 'medicao';
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-labelledby', 'medicao-titulo');
-      card.addEventListener('click', e => {
+      card.addEventListener('click', (e) => {
         const faz = e.target.closest('button')?.dataset.faz;
         if (faz === 'fecha') recusado ? fechar() : escolher('aceita');
         else if (faz) escolher(faz);
@@ -138,7 +199,8 @@
       document.head.append(estilo);
       aviso = document.createElement('div');
       aviso.className = 'medicao-aviso';
-      aviso.innerHTML = '<button type="button" class="medicao-chave" role="switch" aria-label="Analytics" aria-checked="true"><i></i><i></i></button><span role="status"><b></b><span></span></span>';
+      aviso.innerHTML =
+        '<button type="button" class="medicao-chave" role="switch" aria-label="Analytics" aria-checked="true"><i></i><i></i></button><span role="status"><b></b><span></span></span>';
       aviso.firstChild.addEventListener('click', () => escolher(recusado ? 'liga' : 'rejeita'));
       for (const tipo of ['pointerenter', 'focusin']) aviso.addEventListener(tipo, () => clearTimeout(some));
       for (const tipo of ['pointerleave', 'focusout']) aviso.addEventListener(tipo, conta);
@@ -149,10 +211,12 @@
     card.hidden = false;
     pintar();
   }
-  document.addEventListener('click', e => {
+  document.addEventListener('click', (e) => {
     const gatilho = e.target.closest?.('[data-medicao]');
     if (gatilho) card && !card.hidden ? fechar() : abrir(gatilho);
     else if (card && !card.hidden && !e.composedPath().includes(card)) fechar();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fechar();
+  });
 })();
