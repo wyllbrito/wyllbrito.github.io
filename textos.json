@@ -1,8 +1,12 @@
 {
   "hero": {
     "atualmente": {
-      "pt": "iOS Developer, Apple Developer Academy 2027/28",
-      "en": "iOS Developer, Apple Developer Academy 2027/28"
+      "pt": "UX Designer, iOS Developer",
+      "en": "UX Designer, iOS Developer"
+    },
+    "atualmente_onde": {
+      "pt": "Apple Developer Academy 2027/28",
+      "en": "Apple Developer Academy 2027/28"
     },
     "base": {
       "pt": "Curitiba, PR - Brasil",

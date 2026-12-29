@@ -90,6 +90,7 @@
       const fo = f.formacao || {};
 
       por('hero-status-desc', g(h.atualmente));
+      por('hero-status-place', g(h.atualmente_onde));
       por('hero-base-desc', g(h.base));
       por('hero-avail-desc', g(h.disponibilidade));
 

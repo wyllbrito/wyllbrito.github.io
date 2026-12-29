@@ -315,8 +315,8 @@
         text-wrap: balance;
       }
 
-      /* O cargo fica sempre em uma linha só: a coluna dos cartões tem a largura dele. */
-      :is([data-i18n='hero-status-desc'], [data-i18n='hero-avail-desc']) {
+      /* Cargo em cima, Academy embaixo: nenhuma das duas linhas quebra, e a coluna dos cartões tem a largura da maior. */
+      :is([data-i18n='hero-status-desc'], [data-i18n='hero-status-place'], [data-i18n='hero-avail-desc']) {
         white-space: nowrap;
       }
 
@@ -1628,7 +1628,10 @@
                 Atualmente
               </div>
               <div data-i18n="hero-status-desc" class="font-semibold text-sm leading-snug">
-                <!--texto-->iOS Developer, Apple Developer Academy 2027/28<!--/texto-->
+                <!--texto-->UX Designer, iOS Developer<!--/texto-->
+              </div>
+              <div data-i18n="hero-status-place" class="font-semibold text-sm leading-snug">
+                <!--texto-->Apple Developer Academy 2027/28<!--/texto-->
               </div>
             </div>
 
@@ -2328,11 +2331,13 @@
           elemento.style.fontSize = '';
         }
       }
-      // As duas linhas da abertura ficam com a mesma letra: a que faz o cargo, o texto mais longo, caber na linha.
+      // As linhas da abertura ficam com a mesma letra: a que faz a mais longa, a da Academy, caber na linha.
       function ajustarEstatisticasHero() {
-        const [cargo, disponivel] = ['status', 'avail'].map((x) => document.querySelector(`[data-i18n="hero-${x}-desc"]`));
-        ajustarLinhaUnica(cargo, matchMedia('(max-width: 767px)').matches ? 17 : 14, 9);
-        disponivel.style.fontSize = cargo.style.fontSize;
+        const [cargo, onde, disponivel] = ['status-desc', 'status-place', 'avail-desc'].map((x) =>
+          document.querySelector(`[data-i18n="hero-${x}"]`),
+        );
+        ajustarLinhaUnica(onde, matchMedia('(max-width: 767px)').matches ? 17 : 14, 9);
+        cargo.style.fontSize = disponivel.style.fontSize = onde.style.fontSize;
       }
       let ajusteHeroTimer;
       window.addEventListener('resize', () => {
@@ -2577,7 +2582,7 @@
          projetos.js e textos.js atualizam o que já está no HTML com projetos.json e textos.json (Pages CMS). -->
     <script src="fita.js?v=1"></script>
     <script src="projetos.js?v=20261231-1"></script>
-    <script src="textos.js?v=20261231-1"></script>
+    <script src="textos.js?v=20261231-2"></script>
     <script src="menu.js?v=5"></script>
 
     <script>

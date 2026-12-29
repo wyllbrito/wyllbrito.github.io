@@ -86,6 +86,7 @@ content:
         type: object
         fields:
           - { name: atualmente, label: Atualmente, component: curto }
+          - { name: atualmente_onde, label: Atualmente (linha de baixo), component: curto }
           - { name: base, label: Base, component: curto }
           - { name: disponibilidade, label: Disponibilidade, component: curto }
       - name: sobre
