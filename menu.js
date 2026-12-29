@@ -34,6 +34,7 @@
 .mp-linguas{left:auto;right:0;width:max-content;padding-top:8px;translate:0}.mp-linguas .mp-lista{padding:6px;border-radius:16px;box-shadow:3px 3px 0 var(--mp-sombra)}
 .mp-linguas li{display:flex;align-items:center;min-width:148px;min-height:44px;padding:0 16px;border-radius:11px;color:var(--mp-tinta);font:500 15px/1 Satoshi,system-ui,sans-serif;letter-spacing:0;text-align:left;cursor:pointer;transition:background .15s}
 .mp-linguas li+li{margin-top:2px}.mp-linguas li:is(:hover,:focus-visible,[aria-selected=true]){background:var(--mp-toque)}.mp-linguas li[aria-selected=true]{color:var(--mp-verde);font-weight:700}.mp-linguas li:focus{outline:0}.mp-linguas li:focus-visible{outline:2px solid var(--mp-verde);outline-offset:-2px}
+.mp-casa{-webkit-tap-highlight-color:transparent}.mp-casa [data-clicado]:focus-visible{outline:0!important;box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){.mp-caixa,:is(.mp-abre,.mp-lingua) svg{transition:none}}`;
   document.head.append(estilo);
 
@@ -164,6 +165,21 @@
 
   document.querySelectorAll('[data-menu-projetos]').forEach(montar);
 
+  // O contorno de foco é para quem navega pelo teclado. Sem isto, bastava clicar num botão do cabeçalho e apertar
+  // qualquer tecla (Esc, um atalho de print) para ele acender e continuar aceso nos cliques seguintes.
+  function semContornoAoClicar(casa) {
+    if (!casa || casa.classList.contains('mp-casa')) return;
+    casa.classList.add('mp-casa');
+    casa.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('button, a');
+      if (b) b.dataset.clicado = '';
+    });
+    casa.addEventListener('focusout', (e) => {
+      // Trocar de janela também dispara o evento, mas o foco continua no mesmo botão.
+      if (document.activeElement !== e.target) delete e.target.dataset.clicado;
+    });
+  }
+
   // Idioma: o <select> da página continua mandando (e serve sem JavaScript); aqui ele ganha a cara do site.
   function montarIdioma(sel) {
     const NOMES = { pt: 'Português', en: 'English' };
@@ -193,6 +209,7 @@
     caixa.append(lista);
     grupo.append(botao, caixa);
     sel.after(grupo);
+    semContornoAoClicar(grupo.closest('#site, header, nav'));
     sel.hidden = true;
     sel.style.display = 'none';
     grupo.nextElementSibling?.matches('[aria-hidden]') && grupo.nextElementSibling.remove(); // a setinha que era do <select>
@@ -212,8 +229,9 @@
       botao.setAttribute('aria-expanded', sim);
     };
     const focar = (k) => itens[(k + itens.length) % itens.length].focus({ preventScroll: true });
-    const escolher = (li) => {
+    const escolher = (li, clique) => {
       mostrar(false);
+      if (clique) botao.dataset.clicado = '';
       botao.focus({ preventScroll: true });
       if (li.getAttribute('aria-selected') === 'true') return;
       sel.value = li.dataset.valor;
@@ -225,7 +243,7 @@
     });
     lista.addEventListener('click', (e) => {
       const li = e.target.closest('li');
-      if (li) escolher(li);
+      if (li) escolher(li, true);
     });
     grupo.addEventListener('keydown', (e) => {
       const k = itens.indexOf(document.activeElement);
