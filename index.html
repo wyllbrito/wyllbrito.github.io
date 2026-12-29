@@ -1195,7 +1195,7 @@
                             <h3 data-i18n="contact-title" class="font-normal font-display text-balance"><!--texto-->Vamos criar <span class="text-accent accent-highlight">(ou aprimorar)</span> algo juntos?<!--/texto--></h3>
                             <p data-i18n="contact-desc" class="text-lg md:text-xl leading-relaxed font-medium"><!--texto-->Envie uma mensagem para discutir projetos, parcerias, oportunidades ou só para bater papo sobre design. :)<!--/texto--></p>
                             <a id="contact-email" class="carta-email font-display" href="mailto:wyllbrito@outlook.com">wyllbrito@outlook.com<svg aria-hidden="true" viewBox="0 0 400 12" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M3 7.500C60 3.500 128 9 196 5.500S330 3.500 397 6.500"/></svg></a>
-                            <p class="carta-links"><button type="button" onclick="copiarEmail(this)"><span data-i18n="contact-copy">Copiar e-mail</span><svg class="copia" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.500V5a1.500 1.500 0 0 0-1.500-1.500H5A1.500 1.500 0 0 0 3.500 5v8.500A1.500 1.500 0 0 0 5 15h.5"/></svg></button><a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer"><span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span><svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf"><span data-i18n="download-cv-label">Baixar currículo (PDF)</span><svg aria-hidden="true" class="seta seta-baixo" viewBox="0 0 24 24"><path d="M12 4v15.5M5.200 13l6.800 6.800 6.800-6.800"/></svg></a></p>
+                            <p class="carta-links"><button type="button" onclick="copiarEmail(this)"><span data-i18n="contact-copy">Copiar e-mail</span><svg class="copia" aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.500V5a1.500 1.500 0 0 0-1.500-1.500H5A1.500 1.500 0 0 0 3.500 5v8.500A1.500 1.500 0 0 0 5 15h.5"/></svg></button><a href="https://www.linkedin.com/in/wyllamsbrito/" target="_blank" rel="noopener noreferrer"><span>LinkedIn<span data-i18n="new-tab" class="visually-hidden"> (abre em nova aba)</span></span><svg aria-hidden="true" class="seta seta-fora" viewBox="0 0 24 24"><path d="M6.2 17.8 17.6 6.4M8 6.2h9.8V16"/></svg></a><a id="curriculo" href="./Wyllams_Brito_Curriculo_ATS.pdf" download="Wyllams_Brito_Curriculo_ATS.pdf" type="application/pdf"><span data-i18n="download-cv-label">Baixar currículo (PDF)</span><svg aria-hidden="true" class="seta seta-baixo" viewBox="0 0 24 24"><path d="M12 4v15.5M5.200 13l6.800 6.800 6.800-6.800"/></svg></a></p>
                         </div>
                     </div>
                     <span id="contact-feedback" role="status" class="visually-hidden"></span>
@@ -1376,6 +1376,9 @@
             currentLang = lang;
             try { localStorage.setItem('wyll-lang', lang); } catch {}
             document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+            const curriculo = document.getElementById('curriculo'), arquivo = lang === 'pt' ? 'Wyllams_Brito_Curriculo_ATS.pdf' : 'Wyllams_Brito_Resume_EN.pdf';
+            curriculo.href = `./${arquivo}`;
+            curriculo.download = arquivo;
 
             document.querySelectorAll('[data-i18n]').forEach(element => {
                 const key = element.dataset.i18n;
