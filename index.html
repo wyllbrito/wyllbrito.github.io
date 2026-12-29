@@ -201,28 +201,18 @@
             color: #49A046;
         }
 
-        /* Oito frases por grupo cobrem as telas comuns; nas maiores,
-           space-around distribui a sobra e evita um vazio no fim da faixa. */
-        .animate-marquee {
-            justify-content: space-around;
-            animation: marquee 45s linear infinite;
-        }
-
-        @keyframes marquee {
-            from {
-                transform: translateX(0);
-            }
-
-            to {
-                transform: translateX(-100%);
-            }
-        }
-
-        /* A estrela fica no meio do intervalo: uma antes e uma depois de cada frase. */
-        [data-i18n="marquee"]::before {
-            content: "⛤" / "";
-            margin-inline: 1.75rem;
-        }
+        /* Letreiro de neon. Cada imagem é um trecho que se repete: a frase e a estrela em tubo de vidro, com a luz que elas
+           jogam na placa. No tema escuro é noite e o letreiro acende; no claro é dia, com a sombra do tubo no papel. */
+        .letreiro { --trecho: 422px; --placa: 72px; position: relative; overflow: hidden; height: var(--placa); border-block: 1px solid #bdc3ae; background: #e4e8d8; }
+        .dark .letreiro { border-color: #1d2b1b; background: linear-gradient(#0b130b, #0d170d 45%, #070c07); }
+        .letreiro-luz { height: 100%; }
+        .dark .letreiro-luz { animation: acende 1.1s linear both; }
+        .letreiro i { display: block; width: calc(100% + var(--trecho)); height: 100%; background: url(images/neon-dia.webp) 0 50% / var(--trecho) var(--placa) repeat-x; animation: letreiro 12s linear infinite; will-change: transform; }
+        .dark .letreiro i { background-image: url(images/neon-noite.webp); }
+        .letreiro.volta i { animation-direction: reverse; }
+        @keyframes letreiro { to { transform: translateX(calc(var(--trecho) * -1)); } }
+        @keyframes acende { 0%, 12%, 20%, 34%, 58% { opacity: .12; } 14%, 18% { opacity: .8; } 36%, 54% { opacity: 1; } 60%, 63% { opacity: .55; } 66%, 100% { opacity: 1; } }
+        @media (max-width: 767px) { .letreiro { --trecho: 352px; --placa: 60px; } }
 
         /* O guardanapo de verdade, ao lado da frase que fala dele. */
         .guardanapo {
@@ -369,7 +359,7 @@
                 scroll-behavior: auto;
             }
 
-            .animate-marquee {
+.letreiro i, .dark .letreiro-luz {
                 animation: none;
             }
 
@@ -440,14 +430,6 @@
         }
         .grain-title-ink { background-color: var(--ink); }
         .grain-title-accent { background-color: var(--accent-text); }
-        [data-i18n^="marquee"] {
-            background-image: var(--grain-bg);
-            background-color: var(--accent-text);
-            background-blend-mode: multiply;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
 
         @media (prefers-reduced-motion: no-preference) {
             html.grid-motion-ready body { background-image: none; }
@@ -457,12 +439,12 @@
         }
         body { font-family: 'Satoshi', sans-serif; }
         body .font-sans, button, a, select, input, textarea { font-family: 'Satoshi', sans-serif; }
-        body :is(h1, h2, h3, h4, h5, h6), body .font-display, body [data-i18n^="marquee"] {
+        body :is(h1, h2, h3, h4, h5, h6), body .font-display {
             font-family: 'Petrona', serif;
         }
         body :is(h1, h2, h3, h4) { letter-spacing: -.02em; }
-        /* A letra desenhada é só do nome, do WB e da faixa que passa. */
-        body :is(.wordmark-abbreviation, #hero-title-container, [data-i18n^="marquee"]) { font-family: 'Fondamento', serif; }
+        /* A letra desenhada é só do nome, do WB e do letreiro. */
+        body :is(.wordmark-abbreviation, #hero-title-container) { font-family: 'Fondamento', serif; }
         [data-i18n="contact-title"] .accent-highlight { display: block; width: fit-content; white-space: nowrap; }
         #quote-banner blockquote { font-family: 'Petrona', serif; }
         #quote-banner figcaption { font-family: 'Satoshi', sans-serif; }
@@ -479,7 +461,6 @@
         }
         html.dark #quote-banner blockquote::before { color: rgba(133, 191, 124, .26); }
         #quote-banner blockquote, #quote-banner figcaption { position: relative; z-index: 1; }
-        [data-i18n^="marquee"] { text-transform: lowercase; }
         body .text-accent { color: var(--accent-text); }
         /* Textos de apoio: tom que mantém 4,5:1 ou mais sobre o papel e os cards. */
         :is([data-i18n^="info-"][data-i18n$="-label"], [data-i18n^="hero-"][data-i18n$="-title"]) { color: #666960; }
@@ -517,7 +498,6 @@
                 padding-bottom: 0;
                 border-top: 0; border-bottom: 1px solid #b9b7ae;
                 background-color: var(--paper);
-                box-shadow: 0 4px 18px rgb(0 0 0 / .04);
             }
             .dark #main-header nav { border-bottom-color: #41443e; }
             #main-header nav > div {
@@ -534,7 +514,6 @@
                 padding: 10px max(12px, env(safe-area-inset-right))
                     calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
                 background: var(--paper); border-top: 1px solid #b9b7ae;
-                box-shadow: 0 -4px 18px rgb(0 0 0 / .06);
             }
             .dark #mobile-nav { border-top-color: #41443e; }
             #mobile-nav a { flex: 1; min-height: 44px; padding: 8px 4px; letter-spacing: .015em; display: flex; align-items: center; justify-content: center; }
@@ -650,14 +629,12 @@
             --paper-border: rgba(36,38,34,.22);
             --paper-shadow: #242622;
             --paper-btn-shadow: #2f6b2a;
-            --paper-btn-shadow-soft: rgba(47,107,42,.32);
         }
         html.dark {
             --paper-card: #18160f;
             --paper-border: rgba(240,237,229,.2);
             --paper-shadow: #000000;
             --paper-btn-shadow: #3a7a35;
-            --paper-btn-shadow-soft: rgba(73,160,70,.38);
         }
 
         /* Cards estáticos (sobre mim, formulário de contato, info do projeto):
@@ -683,13 +660,12 @@
         /* Botões: a mesma cartolina, mas reage ao toque feito o logo —
            levanta no hover, afunda no clique. A sombra aqui é verde (não tinta
            preta): é a única peça "clicável" da família, então ganha a cor da
-           marca e um reforço suave e desfocado por baixo, pra parecer sombra
-           de verdade, não só o contorno rebaixado do papel. */
+           marca. */
         .paper-btn {
             position: relative;
             background: var(--paper-card);
             border: 1.5px solid var(--paper-border) !important;
-            box-shadow: 3px 3px 0 var(--paper-btn-shadow), 2px 6px 12px -4px var(--paper-btn-shadow-soft);
+            box-shadow: 3px 3px 0 var(--paper-btn-shadow);
             transition: transform .15s ease, box-shadow .15s ease, color .15s ease, background-color .15s ease;
         }
         html.dark .paper-btn { background: #201d16; }
@@ -712,11 +688,11 @@
         }
         .paper-btn:hover, .paper-btn:focus-visible {
             transform: translate(-1px, -1px);
-            box-shadow: 4px 4px 0 var(--paper-btn-shadow), 3px 10px 16px -4px var(--paper-btn-shadow-soft);
+            box-shadow: 4px 4px 0 var(--paper-btn-shadow);
         }
         .paper-btn:active {
             transform: translate(1.5px, 1.5px);
-            box-shadow: 1.5px 1.5px 0 var(--paper-btn-shadow), 1px 4px 8px -3px var(--paper-btn-shadow-soft);
+            box-shadow: 1.5px 1.5px 0 var(--paper-btn-shadow);
         }
 
         /* Etiqueta "Destaque" do primeiro projeto: exatamente a mesma forma das
@@ -794,6 +770,13 @@
             box-shadow: 1.5px 1.5px 0 var(--paper-shadow);
         }
         html.dark .tag-pill { background: #171510; }
+
+        /* Etiqueta "Interativo": uma luz corre pela borda, sempre na mesma velocidade. */
+        @property --luz{syntax:"<angle>";inherits:false;initial-value:0deg}
+        .tag-viva{position:relative;--luz-cor:#2f8a2b}.dark .tag-viva{--luz-cor:#b9f0af}
+        .tag-viva::after{content:"";position:absolute;inset:-1.5px;padding:2px;border-radius:99px;pointer-events:none;background:conic-gradient(from calc(var(--luz) - 62deg),#0000,var(--luz-cor) 60deg,#0000 62deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:luz 3.6s linear infinite}
+        @keyframes luz{0%{--luz:0deg}4.17%{--luz:33deg}8.33%{--luz:53deg}12.5%{--luz:63deg}16.67%{--luz:70deg}20.83%{--luz:79deg}25%{--luz:90deg}29.17%{--luz:101deg}33.33%{--luz:110deg}37.5%{--luz:117deg}41.67%{--luz:127deg}45.83%{--luz:147deg}50%{--luz:180deg}54.17%{--luz:213deg}58.33%{--luz:233deg}62.5%{--luz:243deg}66.67%{--luz:250deg}70.83%{--luz:259deg}75%{--luz:270deg}79.17%{--luz:281deg}83.33%{--luz:290deg}87.5%{--luz:297deg}91.67%{--luz:307deg}95.83%{--luz:327deg}100%{--luz:360deg}}
+        @media(prefers-reduced-motion:reduce){.tag-viva::after{animation:none;background:var(--luz-cor)}}
 
         /* Etiquetas sempre lado a lado numa linha só, nunca uma sobre a outra;
            se não couberem, a própria linha rola de leve, sem barra visível. */
@@ -913,29 +896,7 @@
             <section id="hero">
 
                 <!-- Letreiro superior (no celular fica só o de baixo) -->
-                <div class="so-largo relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
-                    <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
-                        <span data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                    </div>
-
-                    <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0">
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                    </div>
-                </div>
+                <div class="so-largo letreiro"><span class="visually-hidden" data-i18n="marquee">human-centered designer</span><div class="letreiro-luz" aria-hidden="true"><i></i></div></div>
 
                 <div class="hero-miolo max-w-7xl mx-auto w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_max-content] gap-7 md:gap-10 pt-6 pb-8 md:py-10 items-center">
                     <div class="hero-nome min-w-0 flex flex-col justify-center lg:border-r border-neutral-200/80 dark:border-neutral-800/80 lg:pr-8">
@@ -996,29 +957,7 @@
                 </div>
 
                 <!-- Letreiro inferior -->
-                <div class="relative flex overflow-hidden border-y border-neutral-200 dark:border-neutral-800/80 bg-accent-light dark:bg-accent/10 py-3.5">
-                    <div class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                    </div>
-
-                    <div aria-hidden="true" class="animate-marquee whitespace-nowrap flex items-center min-w-full shrink-0" style="animation-direction: reverse;">
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                        <span aria-hidden="true" data-i18n="marquee" class="font-display text-xs tracking-widest text-accent">human-centered designer</span>
-                    </div>
-                </div>
+                <div class="letreiro volta" aria-hidden="true"><div class="letreiro-luz"><i></i></div></div>
             </section>
 
             <!-- Projetos -->
@@ -1045,7 +984,7 @@
 <a class="project-cta inline-flex min-h-[44px] items-center justify-center gap-2" tabindex="-1" aria-hidden="true" href="cafeteria-to-go/"><span>Ver projeto completo</span></a></div>
 </div></article>
 <article class="space-y-6" data-projeto="elainemarcante/" data-molde="principal">
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Identidade Visual</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Editorial</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Identidade Visual</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Editorial</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold tag-viva">Interativo</span></div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
 <a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true" href="elainemarcante/"><img alt="Capa do projeto Elaine Marcante" decoding="async" sizes="(min-width: 768px) 620px, 92vw" srcset="capas/elainemarcante-1024.webp 1024w, capas/elainemarcante.webp 1600w" loading="lazy" src="capas/elainemarcante.webp"></a>
 <div class="space-y-6"><h3 class="text-3xl font-display font-bold text-balance md:text-5xl"><a class="project-title font-display block" href="elainemarcante/">Elaine Marcante</a></h3>
@@ -1061,7 +1000,7 @@
 <a class="project-cta inline-flex min-h-[44px] items-center justify-center gap-2" tabindex="-1" aria-hidden="true" href="wap-deck/"><span>Ver projeto completo</span></a></div>
 </div></article>
 <article class="space-y-6" data-projeto="skambo/" data-molde="principal">
-<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Branding</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Interativo</span></div>
+<div class="tags-row flex flex-nowrap gap-2 overflow-x-auto"><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold">Branding</span><span class="tag-pill px-5 py-2 rounded-full border text-accent text-xs whitespace-nowrap border-accent/30 font-semibold tag-viva">Interativo</span></div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
 <a class="project-cover block overflow-hidden rounded-3xl" tabindex="-1" aria-hidden="true" href="skambo/"><img alt="Capa do projeto SKAMBO" decoding="async" sizes="(min-width: 768px) 620px, 92vw" srcset="capas/skambo-1024.webp 1024w, capas/skambo.jpg 1600w" loading="lazy" src="capas/skambo.jpg"></a>
 <div class="space-y-6"><h3 class="text-3xl font-display font-bold text-balance md:text-5xl"><a class="project-title font-display block" href="skambo/">SKAMBO</a></h3>
@@ -1573,9 +1512,9 @@
     </script>
     <!-- Scripts clássicos, em ordem: o de cima fornece translations, currentLang e changeLang.
          projetos.js e textos.js atualizam o que já está no HTML com projetos.json e textos.json (Pages CMS). -->
-    <script src="projetos.js?v=20261229-4"></script>
+    <script src="projetos.js?v=20261230-4"></script>
     <script src="textos.js?v=20261224-1"></script>
-    <script src="menu.js?v=3"></script>
+    <script src="menu.js?v=4"></script>
 
     <script>
         // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.

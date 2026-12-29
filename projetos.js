@@ -90,6 +90,7 @@
         const linha = card.querySelector('.tags-row');
         if ([...linha.children].map(x => x.textContent).join('|') !== tags.map(x => x[0]).join('|'))
             linha.replaceChildren(...tags.map(([texto, classe]) => Object.assign(document.createElement('span'), { className: classe, textContent: texto })));
+        for (const x of linha.children) x.classList.toggle('tag-viva', /^Intera(c?)tiv[oe]$/.test(x.textContent));
         // Projeto bônus: ganha uma chamada própria, para não ser lido como os demais.
         let chamada = card.querySelector('.chamada-bonus');
         if (bonus && !chamada) heading.before(chamada = Object.assign(document.createElement('p'), { className: 'chamada-bonus font-display text-accent' }));

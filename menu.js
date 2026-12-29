@@ -1,4 +1,4 @@
-// Menu suspenso dos projetos, no cabeçalho do computador. Usado pela página inicial e pelas páginas dos projetos.
+// Menus do cabeçalho, na página inicial e nas páginas dos projetos: o dos projetos (computador) e o do idioma.
 // O link "Projetos" continua levando à lista; passar o mouse (ou apertar a setinha) abre os atalhos.
 (() => {
   'use strict';
@@ -18,7 +18,7 @@
 .dark .mp{--mp-papel:#181611;--mp-tinta:#f0ede5;--mp-apoio:#b1b4ab;--mp-verde:#85bf7c;--mp-sombra:#2f6b2a;--mp-fio:#f0ede526;--mp-toque:#85bf7c1f}
 .mp-caixa{position:absolute;z-index:60;top:100%;left:50%;width:372px;padding-top:14px;translate:-50% 0;visibility:hidden;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .2s,visibility .16s}
 .mp-caixa.aberta{visibility:visible;opacity:1;transform:none}
-.mp-lista{margin:0;padding:8px;list-style:none;border:1px solid var(--mp-fio);border-radius:18px;background:var(--mp-papel);box-shadow:4px 4px 0 var(--mp-sombra),0 18px 36px -14px #0006;max-height:calc(100dvh - 120px);overflow-y:auto}
+.mp-lista{margin:0;padding:8px;list-style:none;border:1px solid var(--mp-fio);border-radius:18px;background:var(--mp-papel);box-shadow:4px 4px 0 var(--mp-sombra);max-height:calc(100dvh - 120px);overflow-y:auto}
 #site .mp-lista a,.mp-lista a{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 14px;place-items:center start;min-height:66px;padding:7px 10px 7px 8px;border-radius:12px;color:var(--mp-tinta);text-decoration:none;text-align:left;letter-spacing:0;transition:background .15s}
 .mp-lista a:hover,.mp-lista a:focus-visible{background:var(--mp-toque);text-decoration:none}
 .mp-lista img{width:72px;height:52px;border-radius:8px;object-fit:cover;background:var(--mp-toque)}
@@ -27,7 +27,13 @@
 :not(.mp-menor)+.mp-menor{margin-top:8px;padding-top:8px;border-top:1px solid var(--mp-fio)}
 .mp-lista a:hover b,.mp-lista [aria-current] b{color:var(--mp-verde)}
 .mp-lista [aria-current]{background:var(--mp-toque)}
-@media(prefers-reduced-motion:reduce){.mp-caixa,.mp-abre svg{transition:none}}`;
+.mp .mp-lingua{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:44px;padding:0 12px 0 14px;border:0;border-radius:12px;background:none;cursor:pointer}
+.mp-lingua svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .2s}.mp-lingua[aria-expanded=true] svg{rotate:180deg}
+.mp .mp-lingua:is(:hover,[aria-expanded=true]){color:var(--mp-verde)}
+.mp-linguas{left:auto;right:0;width:max-content;padding-top:8px;translate:0}.mp-linguas .mp-lista{padding:6px;border-radius:16px;box-shadow:3px 3px 0 var(--mp-sombra)}
+.mp-linguas li{display:flex;align-items:center;min-width:148px;min-height:44px;padding:0 16px;border-radius:11px;color:var(--mp-tinta);font:500 15px/1 Satoshi,system-ui,sans-serif;letter-spacing:0;text-align:left;cursor:pointer;transition:background .15s}
+.mp-linguas li+li{margin-top:2px}.mp-linguas li:is(:hover,:focus-visible,[aria-selected=true]){background:var(--mp-toque)}.mp-linguas li[aria-selected=true]{color:var(--mp-verde);font-weight:700}.mp-linguas li:focus{outline:0}.mp-linguas li:focus-visible{outline:2px solid var(--mp-verde);outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.mp-caixa,:is(.mp-abre,.mp-lingua) svg{transition:none}}`;
   document.head.append(estilo);
 
   // Mesmo endereço que os cards da página inicial usam: uma pasta do site ou um link externo.
@@ -115,4 +121,68 @@
   }
 
   document.querySelectorAll('[data-menu-projetos]').forEach(montar);
+
+  // Idioma: o <select> da página continua mandando (e serve sem JavaScript); aqui ele ganha a cara do site.
+  function montarIdioma(sel) {
+    const NOMES = { pt: 'Português', en: 'English' };
+    const grupo = document.createElement('span'), botao = document.createElement('button'), caixa = document.createElement('div'), lista = document.createElement('ul');
+    grupo.className = 'mp';
+    botao.type = 'button';
+    botao.className = sel.className.replace('custom-dropdown', '') + ' mp-lingua';
+    botao.setAttribute('aria-haspopup', 'listbox');
+    botao.setAttribute('aria-expanded', 'false');
+    botao.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg>';
+    caixa.className = 'mp-caixa mp-linguas';
+    lista.className = 'mp-lista';
+    lista.setAttribute('role', 'listbox');
+    const itens = [...sel.options].map(o => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.tabIndex = -1;
+      li.lang = o.value === 'en' ? 'en' : 'pt-BR';
+      li.dataset.valor = o.value;
+      li.textContent = NOMES[o.value] || o.text;
+      return li;
+    });
+    lista.append(...itens);
+    caixa.append(lista);
+    grupo.append(botao, caixa);
+    sel.after(grupo);
+    sel.hidden = true;
+    sel.style.display = 'none';
+    grupo.nextElementSibling?.matches('[aria-hidden]') && grupo.nextElementSibling.remove(); // a setinha que era do <select>
+    const rotular = () => {
+      const v = en() ? 'en' : 'pt', nome = en() ? 'Select language' : 'Selecionar idioma';
+      botao.firstChild.textContent = v.toUpperCase();
+      botao.setAttribute('aria-label', nome + ': ' + NOMES[v]);
+      lista.setAttribute('aria-label', nome);
+      itens.forEach(li => li.setAttribute('aria-selected', li.dataset.valor === v));
+    };
+    rotular();
+    new MutationObserver(rotular).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    const aberta = () => caixa.classList.contains('aberta');
+    const mostrar = sim => { caixa.classList.toggle('aberta', sim); botao.setAttribute('aria-expanded', sim); };
+    const focar = k => itens[(k + itens.length) % itens.length].focus({ preventScroll: true });
+    const escolher = li => {
+      mostrar(false);
+      botao.focus({ preventScroll: true });
+      if (li.getAttribute('aria-selected') === 'true') return;
+      sel.value = li.dataset.valor;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    botao.addEventListener('click', e => { mostrar(!aberta()); if (aberta() && !e.detail) focar(itens.findIndex(li => li.getAttribute('aria-selected') === 'true')); });
+    lista.addEventListener('click', e => { const li = e.target.closest('li'); if (li) escolher(li); });
+    grupo.addEventListener('keydown', e => {
+      const k = itens.indexOf(document.activeElement);
+      if (e.key === 'Escape' && aberta()) { mostrar(false); botao.focus({ preventScroll: true }); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { mostrar(true); focar(k < 0 ? 0 : k + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if (k >= 0 && (e.key === 'Enter' || e.key === ' ')) escolher(itens[k]);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    grupo.addEventListener('focusout', e => { if (aberta() && e.relatedTarget && !grupo.contains(e.relatedTarget)) mostrar(false); });
+    document.addEventListener('pointerdown', e => { if (aberta() && !grupo.contains(e.target)) mostrar(false); });
+  }
+  document.querySelectorAll('select.custom-dropdown, select#idioma').forEach(montarIdioma);
 })();

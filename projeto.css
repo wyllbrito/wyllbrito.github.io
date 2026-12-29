@@ -34,6 +34,12 @@ h1,h2,p,dl,ul,dd{margin:0;padding:0}
 #abertura>div{max-width:928px;margin:auto}
 #abertura h1{margin:24px 0;font:700 clamp(34px,12.2vw,72px)/1 Petrona,serif;letter-spacing:-.02em;text-wrap:balance}
 .tags{display:flex;gap:8px}.tags span{padding:8px 20px;border:1px solid rgb(73 160 70/.3);border-radius:20px;background:var(--cartolina);color:var(--acento);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;box-shadow:2px 2px 0 #242622}
+/* Etiqueta "Interativo": uma luz corre pela borda, sempre na mesma velocidade. */
+@property --luz{syntax:"<angle>";inherits:false;initial-value:0deg}
+.tag-viva{position:relative;--luz-cor:#2f8a2b}.dark .tag-viva{--luz-cor:#b9f0af}
+.tag-viva::after{content:"";position:absolute;inset:-1.5px;padding:2px;border-radius:99px;pointer-events:none;background:conic-gradient(from calc(var(--luz) - 62deg),#0000,var(--luz-cor) 60deg,#0000 62deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:luz 3.6s linear infinite}
+@keyframes luz{0%{--luz:0deg}4.17%{--luz:33deg}8.33%{--luz:53deg}12.5%{--luz:63deg}16.67%{--luz:70deg}20.83%{--luz:79deg}25%{--luz:90deg}29.17%{--luz:101deg}33.33%{--luz:110deg}37.5%{--luz:117deg}41.67%{--luz:127deg}45.83%{--luz:147deg}50%{--luz:180deg}54.17%{--luz:213deg}58.33%{--luz:233deg}62.5%{--luz:243deg}66.67%{--luz:250deg}70.83%{--luz:259deg}75%{--luz:270deg}79.17%{--luz:281deg}83.33%{--luz:290deg}87.5%{--luz:297deg}91.67%{--luz:307deg}95.83%{--luz:327deg}100%{--luz:360deg}}
+@media(prefers-reduced-motion:reduce){.tag-viva::after{animation:none;background:var(--luz-cor)}}
 .descricao{max-width:768px;font-size:clamp(18px,1.6vw,20px);line-height:1.4;color:#525252}.dark .descricao{color:#a3a3a3}
 #abertura .papel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:64px;padding:32px;border:1px solid rgb(36 38 34/.22);border-radius:16px;background:var(--cartolina);box-shadow:3px 3px 0 #242622}
 #abertura .papel h2{margin:0 0 8px;font:700 12px/16px Satoshi,system-ui,sans-serif;letter-spacing:.1em;color:var(--acento)}#abertura .papel p{font-weight:600;line-height:1.5}
