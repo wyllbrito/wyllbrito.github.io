@@ -46,8 +46,12 @@
     relogio = [],
     naTela = null;
   const daqui = (ms, f) => relogio.push(setTimeout(f, ms));
+  // em pé, na tela estreita, uma cena pode se dividir em mais passos (data-passos-pe)
   const monta = () => {
-    passos = cenas.flatMap((c, k) => Array.from({ length: +(c.dataset.passos || 1) }, (_, p) => ({ c, k, p })));
+    passos = cenas.flatMap((c, k) =>
+      Array.from({ length: +((!largo && c.dataset.passosPe) || c.dataset.passos || 1) }, (_, p) => ({ c, k, p })),
+    );
+    deck.style.height = `calc(100svh + ${N() * 55}svh)`;
   };
   const N = () => passos.length - 1;
   const rola = () => -deck.getBoundingClientRect().top,
@@ -540,12 +544,11 @@
     if (!vivo) {
       monta();
       deck.classList.add('vivo');
-      deck.style.height = `calc(100svh + ${N() * 55}svh)`;
       deck.append(...marcos);
       vivo = true;
-    }
+    } else if (mudou) monta();
     mede();
-    if (era && mudou) vaiPara(passos.indexOf(era));
+    if (era && mudou) vaiPara(passos.findLastIndex((p) => p.c === era.c && p.p <= era.p));
     mira();
   }
   liga();

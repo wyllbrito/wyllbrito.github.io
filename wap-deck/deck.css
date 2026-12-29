@@ -888,6 +888,19 @@
   width: 100%;
   height: auto;
 }
+.deck:not(.vivo) .decisoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+  margin-top: 28px;
+}
+.deck:not(.vivo) .par {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.deck:not(.vivo) .par img {
+  width: calc(50% - 5px);
+}
 .deck:not(.vivo) .cartas {
   display: grid;
   gap: 24px;
@@ -2625,6 +2638,83 @@
     rotate: var(--r);
   }
 }
+/* as decisões: em cada uma, a versão anterior e a final, que cai por cima */
+.par {
+  display: flex;
+}
+.par img {
+  height: auto;
+}
+.decisoes h3 {
+  font: 400 max(24px, calc(3.6 * var(--u)))/1 var(--pixel);
+  color: var(--rosa);
+}
+.decisoes p {
+  margin-top: 0.3em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+/* textos longos: sem palavra sozinha na última linha */
+:is(.d-volume, .d-logo) p {
+  text-wrap: pretty;
+}
+.vivo .decisoes {
+  position: absolute;
+  display: grid;
+}
+.vivo .decisoes li {
+  display: grid;
+  align-items: center;
+}
+.vivo .par {
+  position: relative;
+  display: block;
+}
+.vivo .par img {
+  position: absolute;
+  box-sizing: border-box;
+  background: #f6eef4;
+  box-shadow: calc(0.4 * var(--u)) calc(0.5 * var(--u)) 0 #0008;
+  rotate: var(--r);
+}
+.par img:first-child {
+  --g: -12deg;
+  --r: -3deg;
+}
+.par img:last-child {
+  --g: 10deg;
+  --r: 2deg;
+}
+.decisoes li:nth-child(even) .par img:first-child {
+  --r: 2deg;
+}
+.decisoes li:nth-child(even) .par img:last-child {
+  --r: -2deg;
+}
+.decisoes li {
+  --a: 0.55s;
+}
+.decisoes li:nth-child(2) {
+  --a: 0.75s;
+}
+.decisoes li:nth-child(3) {
+  --a: 0.95s;
+}
+.decisoes li:nth-child(4) {
+  --a: 1.15s;
+}
+.decisoes li:nth-child(5) {
+  --a: 1.35s;
+}
+.viva .par img {
+  animation: cai 0.6s cubic-bezier(0.25, 0.9, 0.3, 1) var(--a) both;
+}
+.viva .par img:last-child {
+  animation-delay: calc(var(--a) + 0.35s);
+}
+.viva .decisoes li > div:last-child {
+  animation: palavra 0.45s cubic-bezier(0.2, 1, 0.4, 1) calc(var(--a) + 0.1s) both;
+}
 .f1 {
   --g: -14deg;
   --r: -3deg;
@@ -3237,31 +3327,102 @@
     height: 1em;
     clip-path: polygon(0 0, 100% 0, 72% 100%);
   }
+  .vivo .s-jornada .titulo {
+    width: calc(23 * var(--u));
+  }
+  [lang="en"] .vivo .s-jornada h2 {
+    font-size: calc(5.4 * var(--u));
+  }
   .vivo .fotos {
-    left: calc(2.5 * var(--u));
-    right: calc(2.5 * var(--u));
-    top: calc(var(--topo) + 18 * var(--u));
-    height: calc(48 * var(--u));
+    left: calc(27 * var(--u));
+    top: calc(var(--topo) + 0.5 * var(--u));
+    width: calc(17 * var(--u));
+    height: calc(15 * var(--u));
+  }
+  .vivo .fotos img {
+    padding: calc(0.45 * var(--u));
+    box-shadow: calc(0.35 * var(--u)) calc(0.4 * var(--u)) 0 #0008;
   }
   .fotos .f1 {
     left: 0;
-    top: 0;
-    width: calc(20 * var(--u));
+    top: calc(0.5 * var(--u));
+    width: calc(7 * var(--u));
   }
   .fotos .f3 {
-    left: calc(18 * var(--u));
-    top: calc(1 * var(--u));
-    width: calc(23 * var(--u));
+    left: calc(6 * var(--u));
+    top: 0;
+    width: calc(9 * var(--u));
   }
   .fotos .f4 {
-    left: 0;
-    top: calc(29 * var(--u));
-    width: calc(25 * var(--u));
+    left: calc(2 * var(--u));
+    top: calc(8.5 * var(--u));
+    width: calc(9 * var(--u));
   }
   .fotos .f2 {
-    left: calc(18 * var(--u));
-    top: calc(19 * var(--u));
-    width: calc(23 * var(--u));
+    left: calc(9.5 * var(--u));
+    top: calc(5 * var(--u));
+    width: calc(7 * var(--u));
+  }
+  /* em pé, a jornada vem em dois gestos: os desenhos com a base e a luz, depois o volume, a borracha e a logo */
+  .vivo .decisoes {
+    left: calc(2.5 * var(--u));
+    right: calc(2.5 * var(--u));
+    top: calc(var(--topo) + 18.5 * var(--u));
+    bottom: calc(var(--pe) + 2 * var(--u));
+    align-content: space-evenly;
+  }
+  .vivo .s-jornada[data-p="1"] .decisoes {
+    top: calc(var(--topo) + 0.5 * var(--u));
+  }
+  .vivo .s-jornada:not([data-p="1"]) .decisoes li:nth-child(n + 3),
+  .vivo .s-jornada[data-p="1"] :is(.titulo, .fotos, .decisoes li:nth-child(-n + 2)) {
+    display: none;
+  }
+  .decisoes li:nth-child(3) {
+    --a: 0.15s;
+  }
+  .decisoes li:nth-child(4) {
+    --a: 0.35s;
+  }
+  .decisoes li:nth-child(5) {
+    --a: 0.55s;
+  }
+  .vivo .decisoes li {
+    grid-template-columns: calc(13.4 * var(--u)) 1fr;
+    gap: calc(1.8 * var(--u));
+  }
+  .vivo .par {
+    height: calc(15.2 * var(--u));
+  }
+  .vivo .par img {
+    width: calc(8.4 * var(--u));
+    padding: calc(0.4 * var(--u));
+  }
+  .vivo .par img:last-child {
+    left: calc(5 * var(--u));
+    top: calc(5.2 * var(--u));
+  }
+  .vivo .d-borracha img {
+    width: calc(7.5 * var(--u));
+  }
+  .vivo .d-borracha img:last-child {
+    left: calc(5.9 * var(--u));
+    top: calc(5.8 * var(--u));
+  }
+  .vivo .d-volume img:first-child {
+    width: calc(11.8 * var(--u));
+  }
+  .vivo .d-volume img:last-child {
+    left: calc(5.4 * var(--u));
+    top: calc(5.9 * var(--u));
+    width: calc(7.8 * var(--u));
+  }
+  .vivo .d-logo img {
+    width: calc(10.2 * var(--u));
+  }
+  .vivo .d-logo img:last-child {
+    left: calc(3.1 * var(--u));
+    top: calc(6.8 * var(--u));
   }
   .f-atributos {
     --vx: 50%;
@@ -3376,6 +3537,13 @@
   }
   [lang="en"] .vivo .slogan {
     font-size: calc(6.4 * var(--u));
+  }
+}
+/* celular baixo: letra um ponto menor para as explicações caberem com respiro */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .vivo .decisoes p {
+    font-size: 15.5px;
+    line-height: 1.2;
   }
 }
 /* ---- computador ---- */
@@ -3635,36 +3803,93 @@
     right: -0.42em;
     scale: -1 1;
   }
+  /* deitado: o título com os desenhos ocupa a primeira das seis casas e cada decisão, uma */
+  .vivo .s-jornada {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: center;
+    gap: calc(4 * var(--u)) calc(4 * var(--u));
+    padding: calc(var(--topo) - 1 * var(--u)) 5.5% var(--pe) 8%;
+  }
+  .vivo .s-jornada :is(.titulo, .fotos) {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    width: auto;
+  }
   .vivo .s-jornada .titulo {
-    top: 50%;
-    translate: 0 -58%;
-    width: calc(38 * var(--u));
+    align-self: start;
   }
   .vivo .fotos {
-    left: 40%;
-    top: calc(50% - 28 * var(--u));
-    width: calc(92 * var(--u));
-    height: calc(62 * var(--u));
+    align-self: end;
+    height: calc(14.5 * var(--u));
+    margin-top: calc(16.4 * var(--u));
+  }
+  .vivo .fotos img {
+    padding: calc(0.5 * var(--u));
   }
   .fotos .f1 {
     left: 0;
-    top: calc(5 * var(--u));
-    width: calc(32 * var(--u));
+    top: 0;
+    width: calc(11 * var(--u));
   }
   .fotos .f3 {
-    left: calc(29 * var(--u));
-    top: 0;
-    width: calc(38 * var(--u));
+    left: calc(9 * var(--u));
+    top: calc(-0.5 * var(--u));
+    width: calc(15 * var(--u));
   }
   .fotos .f4 {
-    left: calc(27 * var(--u));
-    top: calc(37 * var(--u));
-    width: calc(38 * var(--u));
+    left: calc(12 * var(--u));
+    top: calc(8.5 * var(--u));
+    width: calc(16 * var(--u));
   }
   .fotos .f2 {
-    left: calc(57 * var(--u));
-    top: calc(10 * var(--u));
-    width: calc(34 * var(--u));
+    left: calc(26 * var(--u));
+    top: 0;
+    width: calc(11.5 * var(--u));
+  }
+  .vivo .decisoes {
+    display: contents;
+  }
+  .vivo .decisoes li {
+    grid-template-columns: calc(18.5 * var(--u)) 1fr;
+    gap: calc(2.2 * var(--u));
+  }
+  .vivo .par {
+    height: calc(22 * var(--u));
+  }
+  .vivo .par img {
+    width: calc(12 * var(--u));
+    padding: calc(0.5 * var(--u));
+  }
+  .vivo .par img:last-child {
+    left: calc(6.5 * var(--u));
+    top: calc(7.6 * var(--u));
+  }
+  .vivo .d-borracha img {
+    width: calc(10.4 * var(--u));
+  }
+  .vivo .d-borracha img:last-child {
+    left: calc(8.3 * var(--u));
+    top: calc(8.4 * var(--u));
+  }
+  .vivo .decisoes .d-volume {
+    grid-template-columns: calc(16.2 * var(--u)) 1fr;
+  }
+  .vivo .d-volume img:first-child {
+    width: calc(14.6 * var(--u));
+  }
+  .vivo .d-volume img:last-child {
+    left: calc(5.8 * var(--u));
+    top: calc(7.8 * var(--u));
+    width: calc(10.4 * var(--u));
+  }
+  .vivo .d-logo img {
+    width: calc(14.4 * var(--u));
+  }
+  .vivo .d-logo img:last-child {
+    left: calc(4 * var(--u));
+    top: calc(9.6 * var(--u));
   }
   .vivo .valores {
     left: 8%;
