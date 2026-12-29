@@ -64,6 +64,7 @@
     fecha();
     tela.classList.toggle('com-nota', !!n);
     marca.replaceChildren(...(n ? [selo] : []));
+    nota.classList.toggle('certo', !!n?.classList.contains('certo'));
     nota.innerHTML = n ? `<i class="pino${n.classList.contains('certo') ? ' certo' : ''}" aria-hidden="true">${n.textContent}</i><p>${texto(n)}</p>` : '';
     encaixa();
   });

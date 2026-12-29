@@ -51,15 +51,15 @@
 :is(.telas,.lb-marca) .c1{--x:594;--y:30;translate:-100% -50%}:is(.telas,.lb-marca) .c2{--x:187;--y:266;translate:-50% -100%}:is(.telas,.lb-marca) .c3{--x:72;--y:62}:is(.telas,.lb-marca) .c4{--x:460;--y:462;translate:-100% -50%}
 
 /* Cartão que sai do número: o problema no vermelho, a melhoria no verde */
-.cartao{position:absolute;z-index:4;width:min(320px,calc(100vw - 24px));padding:15px 18px 17px;border-radius:14px;background:var(--tinta);color:var(--claro);font-size:16px;line-height:1.42;text-wrap:pretty;box-shadow:0 8px 24px #0003;transform-origin:var(--bico) calc(100% + 12px);visibility:hidden;opacity:0;scale:.92;transition:opacity .14s,scale .18s cubic-bezier(.2,.9,.3,1.2),visibility 0s .14s}
-.cartao.abaixo{transform-origin:var(--bico) -12px}.cartao.aberto{visibility:visible;opacity:1;scale:1;transition-delay:0s}
+.cartao{position:absolute;z-index:4;width:min(320px,calc(100vw - 24px));padding:15px 18px 17px;border-radius:14px;background:#ff4848;color:var(--tinta);font-size:16px;line-height:1.42;text-wrap:pretty;box-shadow:0 8px 24px #0003;transform-origin:var(--bico) calc(100% + 12px);visibility:hidden;opacity:0;scale:.92;transition:opacity .14s,scale .18s cubic-bezier(.2,.9,.3,1.2),visibility 0s .14s}
+.cartao.certo{background:#77c96f}.cartao.abaixo{transform-origin:var(--bico) -12px}.cartao.aberto{visibility:visible;opacity:1;scale:1;transition-delay:0s}
 .cartao::after{content:"";position:absolute;left:var(--bico);top:100%;width:16px;height:8px;margin:-1px 0 0 -8px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}.cartao.abaixo::after{top:auto;bottom:100%;margin:0 0 -1px -8px;clip-path:polygon(50% 0,100% 100%,0 100%)}
 /* Tela cheia: o mesmo número sobre a imagem e o texto logo abaixo dela, sempre à vista */
 .lb-marca,.lb-nota{--tinta:#0d0d0d;pointer-events:none}.lb-marca{position:absolute}.lb.is-loading .lb-marca{opacity:0}
-.lb-nota{display:none;align-items:center;gap:16px;max-width:660px;font:400 18px/1.42 "Bricolage Grotesque",system-ui,sans-serif;text-wrap:pretty}.lb-nota b{font-weight:700}
+.lb-nota{display:none;align-items:center;gap:14px;max-width:660px;padding:11px 22px 12px 13px;border-radius:16px;background:#ff4848;color:var(--tinta);font:400 18px/1.42 "Bricolage Grotesque",system-ui,sans-serif;text-wrap:pretty}.lb-nota.certo{background:#77c96f}.lb-nota b{font-weight:700}.lb-nota .pino{box-shadow:none}
 .com-nota .lb-nota{display:flex}.com-nota .lb-stage{flex-direction:column;gap:20px;padding-top:24px}.com-nota .lb-img{max-height:calc(100% - var(--nota,60px) - 20px)}
-.com-nota.is-zoomed .lb-stage{padding:24px 0 130px}.com-nota.is-zoomed .lb-nota{position:fixed;left:50%;bottom:106px;translate:-50%;width:max-content;max-width:min(660px,calc(100vw - 24px));padding:12px 20px 12px 14px;border-radius:16px;background:#0d0f0cf0}
-@media(max-width:767px){.lb-nota{gap:12px;padding:0 18px;font-size:16px}.com-nota .lb-stage{gap:22px}.com-nota.is-zoomed .lb-nota{bottom:80px;padding:12px 16px 12px 12px}:is(.lb-marca .pino):not(.certo){right:8px}.lb-marca .p1{right:auto!important;left:8px}}
+.com-nota.is-zoomed .lb-stage{padding:24px 0 130px}.com-nota.is-zoomed .lb-nota{position:fixed;left:50%;bottom:106px;translate:-50%;width:max-content;max-width:min(660px,calc(100vw - 24px));box-shadow:0 8px 24px #0006}
+@media(max-width:767px){.lb-nota{gap:12px;margin:0 16px;padding:12px 18px 13px 12px;font-size:16px}.com-nota .lb-stage{gap:22px}.com-nota.is-zoomed .lb-nota{bottom:80px;margin:0}:is(.lb-marca .pino):not(.certo){right:8px}.lb-marca .p1{right:auto!important;left:8px}}
 @media(prefers-reduced-motion:reduce){.cartao,.telas .pino{transition:none}}
 
 /* Falas, números e tabela */
