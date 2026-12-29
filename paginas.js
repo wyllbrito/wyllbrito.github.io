@@ -159,6 +159,7 @@
     dica.classList.remove('is-visible');
     tela.classList.add('is-loading');
     img.alt = descricao(b);
+    tela.dispatchEvent(new CustomEvent('imagem', { detail: b })); // a página pode juntar algo à imagem (cafeteria: numeros.js)
     img.onload = () => {
       if (meu !== pedido) return;
       tela.classList.remove('is-loading');
