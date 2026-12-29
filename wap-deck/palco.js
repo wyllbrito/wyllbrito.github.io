@@ -36,10 +36,11 @@
     const [x, y, w, h] = quadros[nome]();
     moldura.style.transitionDuration = ja ? '0s' : ''; moldura.style.cssText += `;left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
   }
+  const U = () => Math.min(W / 160, H / 78);
   const lugares = { // centro x, centro y, largura
     capa: () => largo ? [W * .492, H * .42, Math.min(W * .42, H * .84)] : [W * .49, H * .39, W * .7],
     canto: () => largo ? [W * .925, H * .175, H * .17] : null,
-    final: () => largo ? [W * .2, H * .5, Math.min(W * .25, H * .5)] : [W * .49, H * .215, W * .6]
+    final: () => largo ? [W * .305 + 14 * U(), H * .285, 28 * U()] : [W * .49, H * .185, W * .5]
   };
   let largura0 = 1;
   function assinala(nome, ja) {
@@ -50,26 +51,11 @@
     assina.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - w * PROP / 2).toFixed(1)}px) scale(${(w / largura0).toFixed(4)})`;
   }
 
-  /* ---------- o modo gamer: só aqui, blocos de pixel cobrem a tela e saem ---------- */
-  const cortina = $('.cortina'), g = cortina.getContext('2d'), CORES = ['#ff00d2', '#b0059a', '#5b16c9', '#2a0538']; let corta = null;
-  function abreCortina(sentido) {
-    const lado = largo ? W / 26 : W / 11, cx = Math.ceil(W / lado), cy = Math.ceil(H / lado); cortina.width = cx; cortina.height = cy; cortina.style.visibility = 'visible';
-    corta = { i: agora(), cx, cy, s: sentido, r: Float32Array.from({ length: cx * cy }, Math.random), c: Uint8Array.from({ length: cx * cy }, () => Math.random() ** 1.6 * 4) }; pede();
-  }
-  function cortinado(t) {
-    if (!corta) return false;
-    const { cx, cy, r, c, s } = corta, q = (t - corta.i) / 250, sai = (t - corta.i - 300) / 330;
-    g.clearRect(0, 0, cx, cy);
-    if (sai >= 1) { corta = null; cortina.style.visibility = 'hidden'; return false; }
-    for (let y = 0; y < cy; y++) for (let x = 0; x < cx; x++) { const k = y * cx + x, d = (s > 0 ? x : cx - 1 - x) / cx * .62 + r[k] * .38; if (sai > 0 ? sai < d : q > d) { g.fillStyle = CORES[c[k]]; g.fillRect(x, y, 1, 1); } }
-    return true;
-  }
-
   /* ---------- o speaker e a caixa em 3D ---------- */
   const objeto = $('.objeto'), mexeBotao = $('.mexe-botao'); let tres = null, pedida = false, precisa = null;
   function chama3d() {
     if (pedida) return; pedida = true;
-    import(new URL('estudio.js?v=7', base)).then(m => m.monta(objeto, document.getElementById('wap-d').getAttribute('d'), avisa)).then(a => {
+    import(new URL('estudio.js?v=8', base)).then(m => m.monta(objeto, document.getElementById('wap-d').getAttribute('d'), avisa)).then(a => {
       tres = a; deck.classList.add('tem3d'); tres.tamanho(W, H, largo); if (precisa) tres.vai(precisa, agora(), false); pede();
     }).catch(() => deck.classList.add('sem3d')); // sem WebGL, ficam os renders do projeto
   }
@@ -98,9 +84,16 @@
   const puxaCaixa = (dx, fim) => tres?.gira(dx / Math.min(W, 700) * 3.6, fim);
   caixaMao.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { xCaixa = e.clientX; caixaMao.setPointerCapture(e.pointerId); } });
   caixaMao.addEventListener('pointermove', e => { if (xCaixa !== null) { puxaCaixa(e.clientX - xCaixa); xCaixa = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) caixaMao.addEventListener(n, () => { if (xCaixa !== null) puxaCaixa(0, true); xCaixa = null; });
+  // o QR da caixa é de verdade. Com mouse, o primeiro clique chega perto dele (para ler com o celular) e o segundo abre; no toque, abre direto
+  const codigo = $('.codigo'), dedoGrosso = matchMedia('(pointer: coarse)').matches; let chegou = false;
+  const chegaPerto = v => { if (chegou === v || (v && !tres)) return; chegou = v; palco.classList.toggle('perto-qr', v); tres?.perto(v); pede(); };
+  codigo.addEventListener('click', e => { if (!chegou && !dedoGrosso && e.detail) { e.preventDefault(); chegaPerto(true); } });
+  let puxou = 0; caixaMao.addEventListener('pointerdown', e => { puxou = e.clientX; }); caixaMao.addEventListener('click', e => { if (Math.abs(e.clientX - puxou) < 6) chegaPerto(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') chegaPerto(false); });
   const rotulos = { mic: [null, $('.s-mic .rotulo')], base: [$('.s-base .rotulo')] };
   function encosta() { // as áreas de toque e os nomes das lupas acompanham a peça desenhada
     if (precisa === 'botao') { const [x, y] = tres.ancora('botao'), [x2] = tres.ancora('beira'), r = Math.abs(x2 - x) * 1.32; mexeBotao.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${(r * 2).toFixed(1)}px;height:${(r * 2 * SEN).toFixed(1)}px`; return; }
+    if (precisa === 'caixa') { const q = tres.codigo(); codigo.classList.toggle('ve', !!q); if (q) codigo.style.cssText = `left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px;width:${q[2].toFixed(1)}px;height:${q[3].toFixed(1)}px`; return; }
     const alvo = precisa === 'mic' ? mudo : precisa === 'base' ? encaixe : null; if (!alvo) return;
     const [x, y, l, h] = tres.contorno(), lentes = tres.lentes(), p = precisa === 'mic' ? [lentes[0].x, lentes[0].y] : tres.ancora('meio'); if (precisa === 'mic') palco.style.setProperty('--lupa', lentes[0].r.toFixed(1) + 'px');
     alvo.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${l.toFixed(1)}px;height:${h.toFixed(1)}px;--tx:${(p[0] - x + l / 2).toFixed(1)}px;--ty:${(p[1] - y + h / 2).toFixed(1)}px`;
@@ -117,10 +110,10 @@
   function entra(n) {
     const antes = passos[etapa], P = passos[n], volta = n < etapa, primeira = etapa < 0; etapa = n;
     relogio.forEach(clearTimeout); relogio = [];
-    corpo.classList.toggle('fim', P.c.dataset.parte === 'final'); const jogo = !primeira && !volta && 'corte' in P.c.dataset; barra.style.scale = `${n / N()} 1`;
+    corpo.classList.toggle('fim', P.c.dataset.parte === 'final'); barra.style.scale = `${n / N()} 1`;
     if (P.c.dataset.obj || n >= 6) chama3d();
     for (const p of [P, passos[n + 1], passos[n + 2]]) { const v = p && filmes[p.c.dataset.f]; if (v) v.preload = 'auto'; }
-    if (jogo) { abreCortina(1); palco.classList.add('cortou'); daqui(265, () => mostra(P, volta, primeira)); } else { palco.classList.remove('cortou'); mostra(P, volta, primeira); }
+    mostra(P, volta, primeira); guia(n);
     // o cabeçalho que voltou por causa do gesto para cima não fica cobrindo a cena
     if (volta) daqui(1900, () => { if (!document.querySelector('#site:hover,#partes:hover,#site :focus-visible,#partes :focus-visible')) corpo.classList.remove('mostra-topo'); });
     pede();
@@ -132,16 +125,23 @@
       cenas.forEach(x => { x.classList.toggle('on', x === c); if (x !== c) x.classList.remove('viva'); });
       void c.offsetWidth; c.classList.add('viva'); contagem(c);
     }
-    emoldura(d.moldura || (de?.dataset.moldura === 'capa' && c.classList.contains('s-sala') ? 'fora' : ''), ja || palco.classList.contains('cortou')); assinala(d.marca, ja || palco.classList.contains('cortou'));
+    emoldura(d.moldura || (de?.dataset.moldura === 'capa' && c.classList.contains('s-sala') ? 'fora' : ''), ja); assinala(d.marca, ja);
     for (const [k, v] of Object.entries(filmes)) if (k === 'sala') { v.pause(); if (d.f === k) { if (d.marca === 'capa' || palco.classList.contains('volta')) toca(v); else { v.currentTime = 0; daqui(2400, () => toca(v, true)); } } } else if (k === d.f) { if (k !== 'final' || !mesma) toca(v, k === 'final'); } else v.pause();
     feitos[c.classList[1]]?.(c, P.p);
-    const q = d.obj || null, troca = (q === 'caixa') !== (precisa === 'caixa') && q && precisa; precisa = q;
+    chegaPerto(false); const q = d.obj || null, troca = (q === 'caixa') !== (precisa === 'caixa') && q && precisa; precisa = q;
     if (tres) { if (!q) daqui(360, () => tres.some()); tres.vai(q, agora(), ja && !!q); }
     objeto.classList.toggle('some', !q); if (troca) objeto.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
     // o ponto que sugere o toque: só no microfone e na base, depois que a cena já se mostrou sozinha, e some no primeiro uso
     const alvo = c.querySelector('.alvo'); if (alvo) { alvo.classList.remove('chama'); if (!usadas.has(q)) daqui(q === 'mic' ? 4800 : 3400, () => alvo.classList.add('chama')); }
     pede();
   }
+  // o guia: na capa, diz como passar; nas outras cenas é só a seta, e a frase volta se ninguém passar
+  const seta = $('.guia');
+  function guia(n) {
+    seta.classList.remove('ve', 'diz'); if (n >= N()) return;
+    daqui(n ? 2600 : 1900, () => { seta.classList.toggle('diz', !n); seta.classList.add('ve'); }); if (n) daqui(11000, () => seta.classList.add('diz'));
+  }
+  seta.addEventListener('click', () => vaiPara(lim(etapa + 1, 0, N())));
   const paginas = $$('.s-hq .pagina'), usadas = new Set();
   const feitos = {
     's-hq'(c, p) { // a primeira página tem dois tempos: a conversa muda, os quadros ficam
@@ -164,7 +164,7 @@
   }
   const pede = () => { if (!quadro && visivel && vivo) quadro = requestAnimationFrame(anda); };
   function anda(t) {
-    quadro = 0; let mexe = cortinado(t);
+    quadro = 0; let mexe = false;
     if (tres?.quadro(t)) { mexe = true; encosta(); }
     conta = conta.filter(({ e, i }) => { const k = lim((t - i) / 900); escreve(e, +e.dataset.conta * (1 - (1 - k) ** 3)); return k < 1; });
     if (mexe || conta.length) pede();
@@ -176,7 +176,6 @@
     const s = largo ? H * .83 / 930 : Math.max(HL / 1640, W / 1000), x = largo ? Math.min(0, .42 * W - 1150 * s) : .5 * W - 1150 * s, y = largo ? .13 * H - 480 * s : lim(.27 * H - 480 * s, HL - 1640 * s, 0);
     const c = largo ? Math.max(W / 2000, H / 960) : s; // na capa o vulto fica no meio, atrás do nome
     for (const [k, v] of [['--ss', s.toFixed(4)], ['--sx', x.toFixed(1) + 'px'], ['--sy', y.toFixed(1) + 'px'], ['--cs', c.toFixed(4)], ['--cx', (.5 * W - 1150 * c).toFixed(1) + 'px'], ['--cy', (largo ? lim(.1 * H - 480 * c, H - 1640 * c, 0) : y).toFixed(1) + 'px']]) sala.style.setProperty(k, v);
-    for (const v of Object.values(filmes)) { const n = largo ? v.dataset.pc : v.dataset.cel; if (n && !v.poster.includes(n)) { v.poster = `i/${n}.webp`; v.src = `i/${n}.mp4`; } }
     marcos.forEach(m => { const k = passos.findIndex(p => p.c === m.dono); m.style.top = pouso(k) + 'px'; });
     tres?.tamanho(W, H, largo);
     if (naTela) { emoldura(naTela.dataset.moldura, true); assinala(naTela.dataset.marca, true); }

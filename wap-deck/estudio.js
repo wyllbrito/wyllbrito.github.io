@@ -7,7 +7,7 @@ const suave = t => { t = lim(t); return t * t * (3 - 2 * t); }, rampa = (t, a, b
 const Z = { x: .5, y: .5, ty: .6, el: .24, k: .6, r: 0, s: 0, b: 0, sep: 0, o: 1, v: 0, c: 0, d: 1, px: 0 };
 const PC = {
   botao: { x: .68, y: .53, el: .72, k: 2.35, sep: 1 }, luz: { x: .65, y: .53, k: .6, r: -.32, el: .2 }, mic: { x: .65, y: .53, k: .6, r: Math.PI + .42, el: .2 }, base: { x: .65, y: .565, ty: .72, k: .45, r: TAU - .26, el: .34, s: .36 },
-  passivas: { x: .5, y: .535, k: .54, r: TAU + .5 }, caixa: { x: .56, y: .555, ty: .66, el: .3, k: .44, v: 1, c: 1, d: 2.2, folha: { x: .5, y: .56, el: .04, k: .235 }, longe: .27 }
+  passivas: { x: .5, y: .535, k: .54, r: TAU + .5 }, caixa: { x: .56, y: .54, ty: .66, el: .3, k: .42, v: 1, c: 1, d: 2.2, folha: { x: .5, y: .56, el: .04, k: .235 }, longe: .27 }
 };
 const CEL = {
   botao: { x: .5, y: .565, el: .72, k: 3, sep: 1 }, luz: { x: .44, y: .55, k: .56, r: -.32, el: .2 }, mic: { x: .42, y: .56, k: .58, r: Math.PI + .42, el: .2 }, base: { x: .44, y: .55, ty: .74, k: .46, r: TAU - .26, el: .34, s: .36 },
@@ -34,10 +34,10 @@ export async function monta(palco, marca, avisa) {
   const chave = luz(0xffffff, 2.7, [2.4, 4, -1.6]), lado = luz(0xffeee4, 1.05, [-3, 2, 2]), frente = luz(0xffffff, .5, [.6, 1.6, 4]);
   const azul = luz(0x3f6bff, .9, [-3, 1.1, -1.2]), rosa = luz(0xff3ad8, 1.3, [3, .7, -.8]);
   const sol = luz(0xfff4ea, 0, [-1.7, 3.6, 3.1]); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 6; sol.shadow.blurSamples = 16; sol.shadow.bias = -.0006; sol.shadow.normalBias = .012; Object.assign(sol.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -1.6, near: .5, far: 9 }); sol.target.position.set(0, .5, 0); cena.add(sol.target);
-  const caixa = await pacote(marca, render); cena.add(caixa.grupo);
+  const caixa = await pacote(render); cena.add(caixa.grupo);
   obj.grupo.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = o.receiveShadow = true; });
 
-  let W = 1, H = 1, M = 1, largo = true, nome = null, alvo = null, atual = null, de = null, inicio = 0, dura = 1, desde = 0, antes = 0, sem = true;
+  let W = 1, H = 1, M = 1, largo = true, nome = null, alvo = null, atual = null, de = null, inicio = 0, dura = 1, desde = 0, antes = 0, sem = true, pertinho = 0, querPerto = 0;
   // o que a pessoa controla, com o valor desejado e o valor que a peça já alcançou
   const ctrl = { vol: .3, on: 1, matiz: .87, mudo: 0, encaixe: 0, giro: 0 }, vivo = { vol: .3, on: 1, matiz: .87, mudo: 0, encaixe: 0, giro: 0, tecla: 0 }; let mexeu = false, seg = null, impulso = 0, fase = ''; const lembra = {};
   const estado = () => ({ ...Z, ...(largo ? PC : CEL)[nome], ...(nome === 'botao' && { ty: obj.topo + .14 }) });
@@ -47,7 +47,7 @@ export async function monta(palco, marca, avisa) {
   }
   function vai(n, agora, ja) {
     if (n === nome && !ja) return;
-    nome = n; desde = agora; fase = ''; seg = null; mexeu = !!lembra[n];
+    nome = n; querPerto = pertinho = 0; desde = agora; fase = ''; seg = null; mexeu = !!lembra[n];
     if (!n) return;
     alvo = estado(); ctrl.giro = vivo.giro = impulso = 0; if (n === 'base') ctrl.encaixe = vivo.encaixe = 0; if (n !== 'mic') ctrl.mudo = 0; ctrl.on = 1; if (mexeu) Object.assign(ctrl, lembra[n]);
     if (n === 'caixa') { if (ja) desde -= 9000; atual = { ...alvo }; de = null; sem = false; return; } // a caixa tem o seu próprio tempo
@@ -113,8 +113,10 @@ export async function monta(palco, marca, avisa) {
       obj.poca.material.opacity = .13; obj.sombra.material.opacity = .85 * entre(1, .6, lim(s * 2));
     }
     caixa.grupo.visible = cx;
-    const dist = D * a.d, recua = dentro ? dentro.recua : 0, ty = a.ty + recua * .5, el = a.el + recua * .16; cam.position.set(0, ty + dist * Math.sin(el), dist * Math.cos(el)); cam.lookAt(0, ty, 0);
-    cam.zoom = 2 * dist * TAN * (dentro ? entre(a.k, alvo.longe, recua) : a.k) * M / H; cam.setViewOffset(W, H, (.5 - a.x) * W, (.5 - a.y) * H, W, H);
+    const dist = D * a.d, recua = dentro ? dentro.recua : 0, ty = a.ty + recua * .5, el = a.el + recua * .16; cam.position.set(0, ty + dist * Math.sin(el), dist * Math.cos(el)); let k = dentro ? entre(a.k, alvo.longe, recua) : a.k, ax = a.x, ay = a.y; V.set(0, ty, 0);
+    // de perto e de frente para o QR
+    if (dentro) { pertinho += (querPerto - pertinho) * Math.min(1, dt * 7); if (Math.abs(querPerto - pertinho) < .001) pertinho = querPerto; if (pertinho) { const p = suave(pertinho), f = caixa.frente; f.updateWorldMatrix(true, false); const m = new T.Vector3().addVectors(caixa.QR[0], caixa.QR[2]).multiplyScalar(.5), n = new T.Vector3(m.x, m.y, dist).applyMatrix4(f.matrixWorld); f.localToWorld(m); V.lerp(m, p); cam.position.lerp(n, p); k = Math.exp(entre(Math.log(k), Math.log(largo ? 2.7 : 2.4), p)); ax = entre(ax, .5, p); ay = entre(ay, .52, p); } }
+    cam.lookAt(V); cam.zoom = 2 * dist * TAN * k * M / H; cam.setViewOffset(W, H, (.5 - ax) * W, (.5 - ay) * H, W, H);
     if (!cego) { const l = olha(t); render.render(cena, cam); if (l) { render.autoClear = false; render.render(vidro, plano); render.autoClear = true; } }
     return true;
   }
@@ -154,8 +156,15 @@ export async function monta(palco, marca, avisa) {
   const P = new T.Vector3(), PONTOS = { meio: [obj.corpo, 0, .5, 0], botao: [obj.corpo, 0, obj.topo + .04, 0], pino: [obj.corpo, 0, .735, -.35], anel: [obj.corpo, .2, obj.LUZ, .28], pogo: [obj.base, .1, .14, .04], tomada: [obj.base, 0, .105, -.51], beira: [obj.corpo, .0685, obj.topo + .04, 0], frente: [obj.corpo, 0, obj.topo + .04, .0685] };
   function ancora(n) { const [g, x, y, z] = PONTOS[n]; g.updateWorldMatrix(true, false); P.set(x, y, z).applyMatrix4(g.matrixWorld).project(cam); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; }
   let puxando = false;
+  // a área do QR na tela, só depois de a caixa pronta e com a frente virada para cá
+  function codigo() {
+    if (nome !== 'caixa' || atual.c < 1) return null;
+    caixa.frente.updateWorldMatrix(true, false); const q = caixa.QR.map(v => { P.copy(v); caixa.frente.localToWorld(P).project(cam); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; });
+    if ((q[1][0] - q[0][0]) * (q[2][1] - q[1][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[1][0]) < 60) return null;
+    const xs = q.map(p => p[0]), ys = q.map(p => p[1]), f = 6, x = Math.min(...xs) - f, y = Math.min(...ys) - f; return [x, y, Math.max(...xs) + f - x, Math.max(...ys) + f - y];
+  }
   return {
-    tamanho, vai, quadro, ancora, tela: render.domElement, ctrl, some() { sem = true; nome = null; render.clear(); },
+    tamanho, vai, quadro, ancora, codigo, perto(v) { querPerto = v ? 1 : 0; }, tela: render.domElement, ctrl, some() { sem = true; nome = null; render.clear(); },
     lentes: () => lentes, contorno() { const [x, y] = ancora('meio'), u = atual.k * M; return [x, y, u * 1.16, u * 1.5]; },
     // o que a pessoa escolhe fica guardado até a página recarregar
     poe(o) { if (!mexeu) { ctrl.on = 1; seg = null; } mexeu = true; lembra[nome] = { ...lembra[nome], ...o }; Object.assign(ctrl, o); },
@@ -165,8 +174,8 @@ export async function monta(palco, marca, avisa) {
 }
 
 /* ---------- a caixa: a planificação do projeto, dobrada nos vincos ---------- */
-async function pacote(marca, render) {
-  const tx = await new T.TextureLoader().loadAsync(new URL('i/planificada.webp?v=4', import.meta.url).href); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(16, render.capabilities.getMaxAnisotropy());
+async function pacote(render) {
+  const tx = await new T.TextureLoader().loadAsync(new URL('i/planificada.webp?v=5', import.meta.url).href); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(16, render.capabilities.getMaxAnisotropy());
   const E = .00258, TW = 1889, TH = 944, A = 509, G = .0085, grupo = new T.Group(), giro = new T.Group(), rec = new T.Group(); grupo.add(giro); giro.add(rec);
   // o papel: fibra bem leve no relevo, verniz por fora e cartão cru por dentro
   const fibra = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), im = g.createImageData(256, 256); let s = 7; const al = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 65536; i++) { const v = 118 + al() * 20; im.data.set([v, v, v, 255], i * 4); } g.putImageData(im, 0, 0); g.globalAlpha = .1; for (let i = 0; i < 500; i++) { g.strokeStyle = al() > .5 ? '#fff' : '#000'; g.beginPath(); const x = al() * 256, y = al() * 256, a = al() * 6.28; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.stroke(); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
@@ -186,9 +195,6 @@ async function pacote(marca, render) {
     abas.push([folha(e, C[k][0], ABA[k][0], C[k][1], Y0, 0, 1, cx, meio, f), folha(e, C[k][0], Y1, C[k][1], ABA[k][1], 0, -1, cx, -meio, f), k % 2, k]); return e; };
   const l3 = face(2, rec, 0, 0), l4 = face(3, l3, 1, 191.5), l2 = face(1, l3, -1, -191.5), l1 = face(0, l2, -1, -510); lados.push([l4, 1, .02, .15], [l2, -1, .06, .2], [l1, -1, .12, .27]);
   const cola = folha(l4, 1812, Y0, 1864, Y1, 1, 0, 510, 0, .01);
-  // o rótulo da tampa, como no render da caixa
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 576; const g2 = cv.getContext('2d'); g2.fillStyle = '#f3f3f3'; g2.setTransform(1.84, 0, 0, 1.84, -144, -84); g2.fill(new Path2D(marca));
-  const rotulo = new T.Mesh(new T.PlaneGeometry(.38, .214), new T.MeshStandardMaterial({ map: new T.CanvasTexture(cv), transparent: true, opacity: 0, depthWrite: false, roughness: .6, polygonOffset: true, polygonOffsetFactor: -4 })); rotulo.material.map.colorSpace = T.SRGBColorSpace; rotulo.rotation.set(-Math.PI / 2, 0, Math.PI / 2); giro.add(rotulo);
   // as quinas gastas pela dobra: um fio claro em cada vinco
   const mQuina = new T.MeshStandardMaterial({ color: 0xcfc6ba, roughness: .8, transparent: true, opacity: 0 }), quinas = new T.Group(), LA = 191.5 * E, LB = 255 * E, HB = meio * E; giro.add(quinas);
   const fio = (l, x, y, z, eixo) => { const m = new T.Mesh(new T.CylinderGeometry(.0042, .0042, l, 8), mQuina); m.position.set(x, y, z); if (eixo === 'x') m.rotation.z = Math.PI / 2; if (eixo === 'z') m.rotation.x = Math.PI / 2; quinas.add(m); };
@@ -208,8 +214,10 @@ async function pacote(marca, render) {
     rec.position.z = LB * w; rec.position.x = entre(meioDaFolha, 0, w); rec.position.y = meio * E;
     const vira = entre(-.5 * rampa(q, .12, .4), -1.06, rampa(q, .62, 1)) - .05 * Math.sin((t - 5.2) * .5) * lim((t - 5.2) / 2); giro.rotation.y = vira + mao;
     const alto = .52 * rampa(q, .03, .18) * (1 - rampa(q, .3, .41)); grupo.position.y = .04 * (1 - w) + alto; chao.position.y = -alto; parede.material.opacity = .5 * (1 - rampa(q, 0, .16)); contato.material.opacity = .8 * rampa(q, .1, .3); chao.material.opacity = .62 * rampa(q, .02, .2);
-    rotulo.position.set(0, meio * E * 2 + .0006, 0); rotulo.material.opacity = rampa(q, .93, .99); rotulo.visible = q > .92; mQuina.opacity = .55 * rampa(q, .92, .99); quinas.visible = q > .92;
+    mQuina.opacity = .55 * rampa(q, .92, .99); quinas.visible = q > .92;
     contato.material.opacity *= 1 - alto * 1.6; contato.position.y = .001 - alto; return { recua: rampa(q, .02, .2) * (1 - rampa(q, .62, .96)), r: vira + mao + Q };
   }
-  return { grupo, pinta };
+  // o QR impresso na frente: os quatro cantos, no plano da face
+  const QR = [[1724.5, 253.1], [1794.8, 253.1], [1794.8, 323.4], [1724.5, 323.4]].map(([x, y]) => new T.Vector3((x - 1302) * E, (472.5 - y) * E, .001));
+  return { grupo, pinta, frente: l4, QR };
 }

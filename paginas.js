@@ -58,6 +58,8 @@
     nav.classList.toggle('depois', resto > 12);
   }
   if (nav) { nav.addEventListener('scroll', pontas, { passive: true }); new ResizeObserver(pontas).observe(nav); }
+  // Numa cena presa à tela, subir é só voltar um passo: o cabeçalho não cobre a cena.
+  const presos = $$('[data-preso]'), preso = () => presos.some(e => { const r = e.getBoundingClientRect(); return r.top <= 2 && r.bottom >= innerHeight - 2; });
   let antesY = 0, soma = 0, sobe = false, quieto = 0, pediu = 0, atual = -1;
   function vai(y) {
     quieto = performance.now() + (calmo.matches ? 150 : 3000);
@@ -73,7 +75,7 @@
     const dentro = k >= 0 && $('#rodape').getBoundingClientRect().top > innerHeight * .72;
     const y = scrollY, d = y - antesY;
     antesY = y;
-    if (!dentro) { soma = 0; sobe = false; }
+    if (!dentro || preso()) { soma = 0; sobe = false; }
     else if (performance.now() < quieto) soma = 0;
     else if (d) {
       soma = Math.sign(d) === Math.sign(soma) ? soma + d : d;
