@@ -152,7 +152,7 @@ function leva(y){cancelAnimationFrame(voo);mira=y;const a=scrollY,d=y-a,t0=perfo
  for(const n of['pointerup','pointercancel'])addEventListener(n,solta)}
 
 /* ---------- o vídeo da abertura ---------- */
-{const v=$('#hero video'),pc=matchMedia('(min-width:1100px)');let perto=false;
+{const v=$('#hero video'),pc=matchMedia('(min-width:900px)');let perto=false;
  const veste=()=>{if(!perto||calmo||!lista())return v.pause();const f=`t/abre-${pc.matches?'pc':'cel'}.mp4`;if(v.getAttribute('src')!==f)v.src=f;v.play().catch(()=>{})};
  pc.addEventListener('change',veste);new IntersectionObserver(([e])=>{perto=e.isIntersecting;veste()},{rootMargin:'120px'}).observe(v)}
 

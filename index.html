@@ -774,6 +774,19 @@
             box-shadow: 6px 6px 0 var(--paper-shadow);
         }
 
+        /* Vídeo que cobre a capa enquanto o mouse está no projeto (projetos.js). */
+        .capa-viva {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .25s ease;
+        }
+        .capa-viva.no-ar { opacity: 1; }
+
         /* Tags: etiquetas de papel pequenas — mantêm a borda verde (cor e
            identidade), ganham só a sombra sólida da família. */
         .tag-pill {
@@ -1557,7 +1570,7 @@
     </script>
     <!-- Scripts clássicos, em ordem: o de cima fornece translations, currentLang e changeLang.
          projetos.js e textos.js atualizam o que já está no HTML com projetos.json e textos.json (Pages CMS). -->
-    <script src="projetos.js?v=20261224-1"></script>
+    <script src="projetos.js?v=20261229-1"></script>
     <script src="textos.js?v=20261224-1"></script>
     <script src="menu.js?v=3"></script>
 
