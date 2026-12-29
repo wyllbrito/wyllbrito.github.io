@@ -1,4 +1,5 @@
-// O onboarding proposto, funcionando: continuar e pular levam de tela em tela; os títulos ao lado são o índice.
+// O onboarding proposto, funcionando: continuar e pular levam de tela em tela; os títulos ao lado são o índice. A cena fica presa à janela
+// enquanto isso, e a rolagem também passa as telas: descer avança, subir volta.
 (() => {
   'use strict';
   const demo = document.querySelector('#demo'), telas = [...demo.querySelectorAll('section')], barras = [...demo.querySelectorAll('.barras i')];
@@ -13,11 +14,18 @@
     if (i === 0) demo.classList.remove('gostou');
     if (foco) telas[i].querySelector('[data-segue],[data-tela]').focus({ preventScroll: true });
   }
-  // A barra de cima não pode esconder nem a tela nem o título dela: quem mexe no protótipo o vê inteiro. No celular, conta a partir do título.
-  const titulo = document.querySelector('.ditos'), estreita = matchMedia('(max-width: 899px)');
+  const trilho = document.querySelector('#proposta'), cena = trilho.firstElementChild, presa = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const trecho = () => (trilho.offsetHeight - cena.offsetHeight) / fim;
+  // quem toca em continuar ou num título também anda na rolagem, para as duas coisas nunca discordarem
   function enquadra() {
-    const topo = (estreita.matches ? titulo : demo.closest('.celular')).getBoundingClientRect().top, pe = demo.getBoundingClientRect().bottom, folga = 76;
-    if ((topo < folga - 4 || pe > innerHeight) && pe - topo + folga <= innerHeight) dispatchEvent(new CustomEvent('ajeita', { detail: scrollY + topo - Math.max(folga, (innerHeight + 56 - (pe - topo)) / 2) }));
+    const y = scrollY + trilho.getBoundingClientRect().top;
+    if (presa) scrollTo({ top: y + i * trecho(), behavior: 'instant' }); else if (Math.abs(y - scrollY) > 40) dispatchEvent(new CustomEvent('ajeita', { detail: y }));
+  }
+  if (presa) {
+    trilho.classList.add('presa'); trilho.style.height = `calc(100svh + ${fim * 52}svh)`;
+    let pedido = 0;
+    const segue = () => { pedido = 0; const n = Math.max(0, Math.min(fim, Math.round(-trilho.getBoundingClientRect().top / trecho()))); if (n !== i) vai(n); };
+    addEventListener('scroll', () => { pedido ||= requestAnimationFrame(segue); }, { passive: true });
   }
   demo.addEventListener('click', e => {
     const b = e.target.closest('button');
