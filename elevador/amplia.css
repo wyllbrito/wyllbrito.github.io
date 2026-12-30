@@ -1,0 +1,320 @@
+/* Imagens em tela cheia (amplia.js). Cada projeto pode trocar o fundo, a cor da miniatura atual e a letra do título. */
+:is(img, div, figure)[data-amplia] {
+  cursor: zoom-in;
+}
+:is(img, div, figure)[data-amplia]:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.lb-thumb {
+  flex: 0 0 auto;
+  width: 88px;
+  height: 62px;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  scroll-snap-align: center;
+  border: 2px solid transparent;
+  opacity: 0.55;
+  background: rgb(0 0 0 / 0.06);
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+.lb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lb-thumb:hover {
+  opacity: 0.9;
+}
+.lb-thumb.is-active {
+  opacity: 1;
+  border-color: var(--lb-marca);
+}
+@media (min-width: 768px) {
+  .lb-thumb {
+    width: 104px;
+    height: 72px;
+  }
+}
+
+/* Visualizador em tela cheia */
+.lb {
+  --lb-fundo: #0d0f0c;
+  --lb-marca: #49a046;
+  --lb-fonte: "Petrona", serif;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--lb-fundo);
+  color: #f0ede5;
+}
+.lb[open] {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.lb::backdrop {
+  background: var(--lb-fundo);
+}
+.lb [hidden] {
+  display: none !important;
+}
+.lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  background: linear-gradient(var(--lb-fundo), color-mix(in srgb, var(--lb-fundo) 85%, transparent));
+}
+.lb-meta {
+  min-width: 0;
+}
+.lb-title {
+  margin: 0;
+  font-family: var(--lb-fonte);
+  font-size: 18px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lb-count {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #a9ada2;
+  font-variant-numeric: tabular-nums;
+}
+.lb-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.lb-btn,
+.lb-nav {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+  color: inherit;
+}
+.lb-btn:hover,
+.lb-nav:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #9fd39a;
+}
+.lb :is(button):focus-visible {
+  outline: 2px solid #9fd39a;
+  outline-offset: 2px;
+}
+.lb-stage {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 72px;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.lb-stage:focus-visible {
+  outline: none;
+}
+.lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.2s ease;
+}
+.lb.is-zoomed .lb-stage {
+  display: block;
+  padding: 0;
+}
+.lb.is-zoomed .lb-img {
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  cursor: zoom-out;
+}
+.lb.is-loading .lb-img {
+  opacity: 0.35;
+}
+.lb-loading {
+  position: absolute;
+  left: calc(50% - 16px);
+  top: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / 0.2);
+  border-top-color: #9fd39a;
+  animation: lb-spin 0.8s linear infinite;
+  display: none;
+  pointer-events: none;
+}
+.lb.is-loading .lb-loading {
+  display: block;
+}
+@keyframes lb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Aviso de "isto é uma imagem comprida, arraste" — só aparece em imagens scrolláveis e no topo. */
+.lb-scroll-hint {
+  grid-row: 2;
+  grid-column: 1;
+  place-self: start center;
+  margin-top: 18px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lb-scroll-hint.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.lb-scroll-hint-dot {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #49a046;
+  color: #fff;
+}
+.lb-scroll-hint-dot svg {
+  stroke-width: 3;
+}
+.lb-scroll-hint-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  background: color-mix(in srgb, var(--lb-fundo) 85%, transparent);
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lb-error {
+  text-align: center;
+  padding: 24px;
+}
+.lb-retry {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: transparent;
+  color: inherit;
+}
+.lb-nav {
+  position: absolute;
+  top: calc(50% - 26px);
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: rgb(13 15 12 / 0.7);
+}
+.lb-prev {
+  left: max(12px, env(safe-area-inset-left));
+}
+.lb-next {
+  right: max(12px, env(safe-area-inset-right));
+}
+.lb-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  justify-content: safe center;
+  padding: 10px max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(color-mix(in srgb, var(--lb-fundo) 85%, transparent), var(--lb-fundo));
+  scrollbar-width: thin;
+}
+.lb-thumb {
+  width: 64px;
+  height: 46px;
+  background: rgb(255 255 255 / 0.06);
+}
+@media (max-width: 767px) {
+  .lb-stage {
+    padding: 0;
+  }
+  .lb-nav {
+    top: auto;
+    bottom: 76px;
+    width: 46px;
+    height: 46px;
+  }
+  .lb.is-zoomed .lb-nav {
+    opacity: 0.7;
+  }
+}
+/* Em telas de toque, tocar na metade esquerda/direita da imagem já navega: as setas saem do caminho. */
+@media (pointer: coarse) {
+  .lb-nav {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .lb-thumbs {
+    display: none;
+  }
+}
+.lb {
+  font-family: Satoshi, system-ui, sans-serif;
+}
+.lb :is(button) {
+  cursor: pointer;
+}
+.lb p {
+  margin: 0;
+}
+.lb-actions button,
+.lb-nav {
+  font: inherit;
+}
+/* A dica divide a mesma linha com a imagem: cada parte tem o seu lugar fixo. */
+.lb-top {
+  grid-area: 1/1;
+}
+.lb-stage {
+  grid-area: 2/1;
+}
+.lb-thumbs {
+  grid-area: 3/1;
+}

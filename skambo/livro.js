@@ -1,6 +1,6 @@
 // A página do projeto: o vídeo da abertura, o brandbook em folhas que se cobrem, o evento que corre para o lado
 // e a entrada e a saída da montagem em 3D, que só é baixada por quem entra nela.
-import { $, $$, calmo, raiz, corpo, en, L_, trocas, lista, rabisca, abre, arq, idioma, ler } from './comum.js?v=4';
+import { $, $$, calmo, raiz, corpo, en, L_, trocas, lista, rabisca, abre, arq, idioma, ler } from './comum.js?v=5';
 const caixa = $('#ver'),
   P = Object.fromEntries(PARADAS.map((s) => [s.id, s])),
   T_ = (pt, eng) => (en() ? eng : pt),
@@ -38,7 +38,7 @@ const circulos = () => {
 /* ---------- as folhas ---------- */
 // Uma página só: cada folha vai até a borda, com o papel do projeto por baixo, e a seguinte sobe e cobre a anterior.
 const im = (n, w, h, alt, cls = '') =>
-  `<img class="${cls}" src="p/${n}.webp" alt="${alt ? L_(alt) : ''}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+  `<img class="${cls}"${alt && !n.endsWith('-logo') ? ' data-amplia' : ''} src="p/${n}.webp" alt="${alt ? L_(alt) : ''}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
 const tit = (pt, eng, cls = '') => {
   const t = T_(pt, eng),
     q = t.split('|');
@@ -136,28 +136,38 @@ function folhas() {
       'claro armorial',
       'armorial',
       `<div class="quadro"><h2 class="tit deita">armorial</h2><p class="credito">${T_('gravuras por: Gilvan Samico, J. Borges', 'woodcuts by: Gilvan Samico, J. Borges')}</p><p class="legenda">${quebra('referências em|xilogravuras,|forma &|estética|(o que mostra)', 'references in|woodcuts,|form &|aesthetics|(what it shows)')}</p><div class="gravuras">${[
-        [1, 500, 932],
-        [2, 620, 945],
-        [3, 540, 989],
-        [4, 450, 668],
-        [5, 1100, 665],
-        [6, 1000, 2008],
+        [
+          1,
+          500,
+          932,
+          ['Folha de símbolos armoriais: brasões, animais e uma serpente', 'Sheet of Armorial symbols: crests, animals and a serpent'],
+        ],
+        [2, 620, 945, ['Xilogravura de uma mulher à beira do rio, sob a lua cheia', 'Woodcut of a woman by the river under a full moon']],
+        [
+          3,
+          540,
+          989,
+          ['Capa da Orquestra Armorial, com aves, guerreiros e uma fera', 'Orquestra Armorial cover with birds, warriors and a beast'],
+        ],
+        [
+          4,
+          450,
+          668,
+          [
+            'O Monstro do Sertão, de J. Borges: um sol com corpo de fera',
+            'O Monstro do Sertão by J. Borges: a sun with the body of a beast',
+          ],
+        ],
+        [5, 1100, 665, ['Duas serpentes em volta de um pavão e de um peixe', 'Two serpents around a peacock and a fish']],
+        [6, 1000, 2008, ['Xilogravura de uma rainha-sol sobre peixes e asas', 'Woodcut of a sun queen over fish and wings']],
       ]
-        .map(([n, w, h]) =>
-          im(
-            'armorial' + n,
-            w,
-            h,
-            n === 6 ? ['Xilogravura de uma rainha-sol sobre peixes e asas', 'Woodcut of a sun queen over fish and wings'] : null,
-            `x${n}${/[134]/.test(n) ? ' some' : ''}`,
-          ),
-        )
+        .map(([n, w, h, alt]) => im('armorial' + n, w, h, alt, `x${n}${/[134]/.test(n) ? ' some' : ''}`))
         .join('')}</div></div>`,
     ),
     fl(
       'claro mangue',
       'mangue',
-      `<div class="quadro">${im('mangue-fundo', 862, 937, null, 'some fundo')}${im('mangue1', 900, 1153, ['Cantor de óculos escuros e chapéu ao microfone', 'Singer in sunglasses and hat at the microphone'], 'some voz')}${im('mangue4', 1250, 804, ['Grupo coberto de lama, gesticulando para a câmera', 'Group covered in mud, gesturing at the camera'], 'lama')}<div class="discos">${im('mangue2', 400, 405, ['Capa de disco do mundo livre s/a', 'mundo livre s/a album cover'])}${im('mangue3', 400, 382, ['Capa de Da Lama ao Caos, de Chico Science & Nação Zumbi', 'Cover of Da Lama ao Caos by Chico Science & Nação Zumbi'])}</div><p class="mono">${T_('hip-hop, colapso da modernidade, Caos, ataques de predadores marítimos (principalmente tubarões), moda, Jackson do Pandeiro, Josué de Castro, rádio, sexo não-virtual, sabotagem, música de rua, conflitos étnicos, midiotia, Malcom Maclaren, Os Simpsons e todos os avanços da química aplicados no terreno da alteração e expansão da consciência.', 'hip-hop, the collapse of modernity, Chaos, attacks by marine predators (mostly sharks), fashion, Jackson do Pandeiro, Josué de Castro, radio, non-virtual sex, sabotage, street music, ethnic conflicts, media idiocy, Malcolm McLaren, The Simpsons and every advance in chemistry applied to altering and expanding consciousness.')}</p><div class="fotos">${im('mangue5', 620, 812)}${im('mangue6', 620, 410)}${im('mangue7', 620, 464, ['Escultura de caranguejo gigante à beira do rio, no Recife', 'Giant crab sculpture by the river in Recife'])}</div><h2 class="tit deita">mangue</h2><p class="legenda">${quebra('referências em|posicionamento|político-social|(o que fala)', 'references in|political and|social stance|(what it says)')}</p></div>`,
+      `<div class="quadro">${im('mangue-fundo', 862, 937, null, 'some fundo')}${im('mangue1', 900, 1153, ['Cantor de óculos escuros e chapéu ao microfone', 'Singer in sunglasses and hat at the microphone'], 'some voz')}${im('mangue4', 1250, 804, ['Grupo coberto de lama, gesticulando para a câmera', 'Group covered in mud, gesturing at the camera'], 'lama')}<div class="discos">${im('mangue2', 400, 405, ['Capa de disco do mundo livre s/a', 'mundo livre s/a album cover'])}${im('mangue3', 400, 382, ['Capa de Da Lama ao Caos, de Chico Science & Nação Zumbi', 'Cover of Da Lama ao Caos by Chico Science & Nação Zumbi'])}</div><p class="mono">${T_('hip-hop, colapso da modernidade, Caos, ataques de predadores marítimos (principalmente tubarões), moda, Jackson do Pandeiro, Josué de Castro, rádio, sexo não-virtual, sabotagem, música de rua, conflitos étnicos, midiotia, Malcom Maclaren, Os Simpsons e todos os avanços da química aplicados no terreno da alteração e expansão da consciência.', 'hip-hop, the collapse of modernity, Chaos, attacks by marine predators (mostly sharks), fashion, Jackson do Pandeiro, Josué de Castro, radio, non-virtual sex, sabotage, street music, ethnic conflicts, media idiocy, Malcolm McLaren, The Simpsons and every advance in chemistry applied to altering and expanding consciousness.')}</p><div class="fotos">${im('mangue5', 620, 812, ['Banda no palco, com guitarra, cavaquinho e bateria', 'Band on stage with guitar, cavaquinho and drums'])}${im('mangue6', 620, 410, ['Chapéu coberto de fitas brilhantes coloridas', 'Hat covered in shiny coloured ribbons'])}${im('mangue7', 620, 464, ['Escultura de caranguejo gigante à beira do rio, no Recife', 'Giant crab sculpture by the river in Recife'])}</div><h2 class="tit deita">mangue</h2><p class="legenda">${quebra('referências em|posicionamento|político-social|(o que fala)', 'references in|political and|social stance|(what it says)')}</p></div>`,
     ),
     fl(
       'verde abre',
@@ -207,7 +217,7 @@ function folhas() {
     fl(
       'mural roupas',
       'aplicacoes',
-      `${im('loja', 1900, 1372, ['Loja com camisetas, moletons e bonés da SKAMBO', 'Shop with SKAMBO T-shirts, hoodies and caps'])}${im('roupas', 1200, 1091, ['Cinco peças de roupa com a marca', 'Five garments with the logo'])}${im('detalhes', 1900, 437)}<div class="placa">${tit('vestuário', 'clothing')}${aba('aplicacoes', 2)}</div>`,
+      `${im('loja', 1900, 1372, ['Loja com camisetas, moletons e bonés da SKAMBO', 'Shop with SKAMBO T-shirts, hoodies and caps'])}${im('roupas', 1200, 1091, ['Cinco peças de roupa com a marca', 'Five garments with the logo'])}${im('detalhes', 1900, 437, ['Detalhes das peças: etiqueta, estampa e costura', 'Garment details: label, print and stitching'])}<div class="placa">${tit('vestuário', 'clothing')}${aba('aplicacoes', 2)}</div>`,
     ),
     fl(
       'verde evento',
@@ -614,7 +624,14 @@ function leva(y) {
   );
   addEventListener('keydown', (e) => {
     const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
-    if (!s || !vale(e) || e.altKey || e.metaKey || e.target.closest?.('input,select,textarea' + (e.key === ' ' ? ',button,a' : ''))) return;
+    if (
+      !s ||
+      !vale(e) ||
+      e.altKey ||
+      e.metaKey ||
+      e.target.closest?.('input,select,textarea' + (e.key === ' ' ? ',button,a,[data-amplia]' : ''))
+    )
+      return;
     const y = mira ?? scrollY,
       p = seguinte(y, s);
     if (fora(y) || p == null) return;
@@ -702,7 +719,7 @@ function rotulos() {
     );
 }
 const adianta = () => {
-  for (const f of ['cena.js?v=16', 'lib/three.module.min.js', 'lib/three.core.min.js'])
+  for (const f of ['cena.js?v=17', 'lib/three.module.min.js', 'lib/three.core.min.js'])
     document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: f }));
 };
 // O convite cresce até ocupar a tela inteira e só então a cena assume, no mesmo enquadramento do vídeo
@@ -733,7 +750,7 @@ async function monta() {
   for (const x of [window.clarity, window.gtag]) x?.('event', 'montar_skate');
   try {
     const primeira = !cena,
-      m = await (cena ||= import('./cena.js?v=16'));
+      m = await (cena ||= import('./cena.js?v=17'));
     if (!primeira && !lista()) m.retoma();
     $('#folhas h1')?.focus({ preventScroll: true });
   } catch (e) {

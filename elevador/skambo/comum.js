@@ -133,7 +133,12 @@ export function idioma(l) {
   $('#idioma').value = l;
   for (const [e, t] of TXT) if (e.isConnected) e.innerHTML = en() ? e.dataset.en : t;
   for (const [e, t] of ROT) e.setAttribute('aria-label', en() ? e.dataset.enLabel : t);
+  for (const e of $$('img[data-en-alt]')) {
+    e.dataset.ptAlt ??= e.alt;
+    e.alt = en() ? e.dataset.enAlt : e.dataset.ptAlt;
+  }
   trocas.forEach((f) => f());
+  document.dispatchEvent(new CustomEvent('idioma', { detail: l }));
 }
 $('#idioma').onchange = (e) => {
   idioma(e.target.value);

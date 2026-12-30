@@ -902,6 +902,42 @@ section h2 {
   display: block;
   cursor: zoom-in;
 }
+/* O caderno em 3D: o desenho ocupa a largura da tela, porque as folhas viradas saem pela esquerda e passam por cima do título */
+.caderno {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  z-index: 2;
+}
+#livro.caderno3d {
+  aspect-ratio: 16/9;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: zoom-in;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a página cabe inteira na janela, e o que sobra à esquerda mostra as folhas já viradas */
+.quadro:has(> .caderno3d) {
+  max-width: max(560px, calc((100svh - 132px) * 16 / 9));
+  margin-left: auto;
+}
+#livro.caderno3d:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 14px;
+}
+#livro.vira {
+  cursor: e-resize;
+}
+#livro.pega {
+  cursor: grabbing;
+}
+.caderno ~ .seta {
+  z-index: 3;
+}
 .seta {
   position: absolute;
   top: 50%;

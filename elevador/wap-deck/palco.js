@@ -721,7 +721,7 @@
     addEventListener('touchcancel', larga);
     palco.addEventListener('click', (e) => {
       // tocar nas laterais também passa
-      if (!vivo || e.target.closest('button,a,dialog,input,[data-mexe]')) return;
+      if (!vivo || e.target.closest('button,a,dialog,input,[data-mexe],[data-amplia]')) return;
       const s = e.clientX < innerWidth * 0.18 ? -1 : e.clientX > innerWidth * 0.82 ? 1 : 0;
       if (s) vaiPara(lim(etapa + s, 0, N()));
     });
@@ -832,7 +832,7 @@
       e.ctrlKey ||
       e.altKey ||
       e.metaKey ||
-      e.target.closest?.('dialog,input,select,textarea' + (e.key === ' ' ? ',button,a' : ''))
+      e.target.closest?.('dialog,input,select,textarea' + (e.key === ' ' ? ',button,a,[data-amplia]' : ''))
     )
       return;
     if (livre(y, s)) return;

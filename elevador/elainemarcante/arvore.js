@@ -1243,9 +1243,8 @@
     ['Despedida', 'Farewell', 36],
   ];
   const LIVRO = Array.from({ length: 38 }, (_, i) => String(i).padStart(2, '0'));
-  $('livro').innerHTML = LIVRO.map((n, i) => pag(n, i, altLivro(i))).join('');
   let capAtual = -1;
-  const livro = fita($('livro'), $('la'), $('lp'), $('ln'), (i) => {
+  const capitulo = (i) => {
     const n = CAP.findLastIndex((x) => x[2] <= i);
     if (n === capAtual) return;
     capAtual = n;
@@ -1256,10 +1255,50 @@
     });
     const b = cs.children[n];
     b && cs.scrollTo({ left: b.offsetLeft - cs.offsetLeft - cs.clientWidth / 2 + b.offsetWidth / 2, behavior: suave() });
-  });
+  };
+  // O caderno em 3D (caderno.js). Sem WebGL 2, o e-book continua como uma fita de imagens
+  const deitaFita = () => {
+      $('livro').className = 'fita';
+      $('livro').removeAttribute('role');
+      $('livro').innerHTML = LIVRO.map((n, i) => pag(n, i, altLivro(i))).join('');
+      return fita($('livro'), $('la'), $('lp'), $('ln'), capitulo);
+    },
+    caderno = window.CADERNO?.($('livro'), {
+      arquivo: (i) => `e/${LIVRO[i]}.jpg`,
+      aoMudar: (i) => {
+        $('ln').textContent = $('ln2').textContent = `${i + 1} ${de()} ${LIVRO.length}`;
+        $('la').disabled = i < 1;
+        $('lp').disabled = i >= LIVRO.length - 1;
+        $('livro').setAttribute('aria-label', altLivro(i));
+        capitulo(i);
+      },
+      aoAbrir: () => amplia(),
+      calmo,
+      escuro: () => raiz.classList.contains('dark'),
+    });
+  let livro = caderno || deitaFita();
+  if (caderno) {
+    $('livro').className = 'caderno3d';
+    $('livro').setAttribute('role', 'button');
+    $('la').onclick = () => livro.vai(livro.at() - 1);
+    $('lp').onclick = () => livro.vai(livro.at() + 1);
+    $('livro').addEventListener('keydown', (e) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || livro !== caderno) return;
+      e.preventDefault();
+      amplia();
+    });
+    // se a placa de vídeo desistir no meio, a fita assume na mesma página
+    caderno.perdeu = () => {
+      const i = caderno.at();
+      caderno.tela.remove();
+      livro = deitaFita();
+      livro.vai(i, 'auto');
+      livro.conta();
+    };
+  }
   $('caps').onclick = (e) => {
     const b = e.target.closest('button');
-    b && livro.vai(+b.dataset.i, 'auto');
+    b && livro.vai(+b.dataset.i, caderno ? undefined : 'auto');
   };
   // Com o e-book à vista, as setas laterais viram as páginas mesmo sem clicar nele antes
   addEventListener('keydown', (e) => {

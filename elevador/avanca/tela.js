@@ -239,10 +239,13 @@
     const pt = idioma !== 'en',
       T = TEXTOS[pt ? 'pt' : 'en'];
     const pos = (x, y, w, mais = '') => `style="--x:${x};--y:${y};--w:${w};${mais}"`;
-    const img = (f, alt = '', mais = '') => `<img src="${PASTA}${f}" alt="${alt}"${lugar(f)} loading="lazy" decoding="async"${mais}>`;
+    const img = (f, alt = '', mais = '') =>
+      `<img${abre(f)} src="${PASTA}${f}" alt="${alt}"${lugar(f)} loading="lazy" decoding="async"${mais}>`;
+    // as fotos e colagens abrem em tela cheia, na ordem da tela
+    const abre = (f) => (/^(retrato|baixo|vinil|crisalida-|registro-)/.test(f) ? ' data-amplia="fotos"' : '');
     // imagem solta
     const q = (f, x, y, w, alt, m, cls = '') =>
-      `<img class="q ${cls}" src="${PASTA}${f}" alt="${alt || ''}"${lugar(f)} loading="lazy" decoding="async" ${pos(x, y, w, m ? `--m:${m}` : '')}>`;
+      `<img class="q ${cls}"${abre(f)} src="${PASTA}${f}" alt="${alt || ''}"${lugar(f)} loading="lazy" decoding="async" ${pos(x, y, w, m ? `--m:${m}` : '')}>`;
     // letreiro desenhado: continua em português e ganha legenda na versão em inglês
     const let_ = (f, x, y, w, texto, m, lado) =>
       `<h3 class="q let" ${pos(x, y, w, `--m:${m}`)}>${img(f, pt ? texto : '')}${pt ? '' : `<span class="leg${lado ? ' lado' : ''}" style="display:block">${texto}</span>`}</h3>`;
@@ -311,9 +314,9 @@ ${s(
   ${q('flor-meio.webp', 720, 22, 702, '', '88%')}
   ${q('flor-esq.webp', 248, 54, 364, '', '', 'so-pc')}
   ${txt('azul', 256, 293, 1440, 43.5, 58, T.mae)}
-  <div class="q grupo" ${pos(784, 448, 1106, '--a:1097')}>
+  <div class="q grupo" data-amplia="fotos" aria-label="${T.tv}" ${pos(784, 448, 1106, '--a:1097')}>
     <img src="${PASTA}tv.webp" alt="${T.tv}" loading="lazy" style="--x:0;--y:0;--w:100">
-    <div class="tela-tv" style="--x:9.2;--y:9.1;--w:84.2"><video data-src="tv.mp4" poster="${PASTA}tv-0.webp" muted loop playsinline preload="none" aria-hidden="true"></video><img class="abertura" src="${PASTA}tv-abertura.webp" alt=""></div>
+    <div class="tela-tv" style="--x:9.2;--y:9.1;--w:84.2"><video data-src="${PASTA}tv.mp4" poster="${PASTA}tv-0.webp" muted loop playsinline preload="none" aria-hidden="true"></video><img class="abertura" src="${PASTA}tv-abertura.webp" alt=""></div>
   </div>
   ${txt('azul it', 256, 422, 460, 43.5, 58.6, T.bowie)}`,
 )}
@@ -324,7 +327,7 @@ ${s(
   `
   <img class="rasgo r-esq" src="${PASTA}pincel-topo.svg" alt=""><img class="rasgo r-dir" src="${PASTA}pincel-base.svg" alt="">
   ${q('vinil.webp', 154, 44, 596, T.vinil, '74%')}
-  <div class="grupo colagem" role="img" aria-label="${T.casulos}" ${pos(770, 52, 1140, '--a:1495')}>
+  <div class="grupo colagem" role="group" aria-label="${T.casulos}" ${pos(770, 52, 1140, '--a:1495')}>
     ${q('crisalida-b.webp', 44.3, 11.5, 51.9, '', '', 'foto')}
     ${q('crisalida-a.webp', 5.9, 0, 45.4, '', '', 'foto')}
     ${q('fita-2.webp', 67.5, 0.2, 6.7)}
@@ -341,8 +344,8 @@ ${s(
   'escura',
   fio(E, T.hino, 508) + fio(D, T.eu, 570, '55%'),
   `
-  <div class="q player" role="img" aria-label="${T.show}" ${pos(864, 0, 998, '--a:1545;--m:100%')}>
-    <video data-src="show.mp4" poster="${PASTA}show.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <div class="q player" data-amplia="fotos" role="img" aria-label="${T.show}" ${pos(864, 0, 998, '--a:1545;--m:100%')}>
+    <video data-src="${PASTA}show.mp4" poster="${PASTA}show.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
     <div class="barra"><span>03:33</span><svg viewBox="0 0 380 56" fill="none" stroke="#fff" stroke-width="5"><rect x="22" y="6" width="30" height="46" rx="4"/><path d="M12 16v26M4 20v18M62 16v26M70 20v18"/><path d="M108 22a40 40 0 0 1 56 0M117 32a27 27 0 0 1 38 0M126 42a14 14 0 0 1 20 0" stroke-width="6"/><circle cx="136" cy="50" r="4" fill="#fff" stroke="none"/><path fill="#fff" stroke="none" d="M196 34h13v18h-13zM214 22h13v30h-13zM232 8h13v44h-13z"/><path d="M276 10h24v42h-24zM283 4h10M281 42h14M281 34h14M281 26h14"/><text x="312" y="42" font-size="30" fill="#fff" stroke="none" font-family="Arial,sans-serif">33%</text></svg></div>
     <div class="faixa">rock 'n'<br>roll<br>suicide</div><div class="artista">david bowie</div><div class="disco">ziggy stardust and the spiders from mars</div><div class="tempo"></div>
   </div>
@@ -363,7 +366,7 @@ ${s(
   ${let_('realidade.svg', 1130, 232, 786, T.realidade, '90%')}
   ${q('onda-azul.svg', 1174, pt ? 462 : 490, 672, '', '70%')}
   ${txt('md', 1176, pt ? 660 : 690, 660, 47, 71.7, T.real)}
-  <div class="q grupo" role="img" aria-label="${T.caderno}" ${pos(1484, 1204, 520, '--a:470;--m:56%')}>
+  <div class="q grupo" data-amplia="fotos" role="img" aria-label="${T.caderno}" ${pos(1484, 1204, 520, '--a:470;--m:56%')}>
     <img src="${PASTA}caderno.webp" alt="" loading="lazy" style="--x:0;--y:0;--w:78.5"><i class="papel" style="--x:40.5;--y:73.6;--w:31"></i><img class="lapis" src="${PASTA}lapis.webp" alt="" loading="lazy" style="--x:79.2;--y:9.4;--w:16.9">
   </div>`,
 )}
@@ -490,7 +493,7 @@ ${s(
             v.pause();
             return;
           }
-          if (!v.src) v.src = PASTA + v.dataset.src;
+          if (!v.src) v.src = v.dataset.src;
           v.muted = true;
           v.play().catch(() => {});
         }),
