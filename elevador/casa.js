@@ -173,10 +173,14 @@ async function fotos(ordem) {
     pe = cel;
   for (const i of ordem) {
     if (FT[i]?.cel === pe) continue;
-    const m = await imagem(`i/f-${FOTOS[i].n}${pe ? '-c' : ''}.webp`);
-    await m?.decode().catch(() => 0);
+    const vem = imagem(`i/f-${FOTOS[i].n}${pe ? '-c' : ''}.webp`).then(async (m) => {
+      await m?.decode().catch(() => 0);
+      if (!m || pe !== cel || FT[i]?.cel === pe) return;
+      FT[i] = { t: g.tex(m, !pe, FT[i]?.t), cel: pe };
+      if (document.body.classList.contains('pronta')) gira();
+    });
+    await noPrazo(vem, 5000); // uma foto presa não segura as outras: ela entra quando chegar
     if (eu != fotosN) return; // a tela virou no meio do caminho: outra leva já começou
-    if (m) FT[i] = { t: g.tex(m, !pe, FT[i]?.t), cel: pe };
     if (document.body.classList.contains('pronta')) {
       gira();
       await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 700 }) : setTimeout(r, 60)));

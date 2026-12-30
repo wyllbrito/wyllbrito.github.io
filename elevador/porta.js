@@ -576,8 +576,9 @@ addEventListener('resize', () => {
     gira();
   }, 90);
 });
-// a letra certa vem primeiro, mas a falta dela não segura a página
-const letra = (f) => Promise.race([document.fonts.load(f).catch(() => 0), new Promise((r) => setTimeout(r, 4000))]);
+// o que não chega no prazo não segura a página
+const noPrazo = (p, ms = 4000) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+const letra = (f) => noPrazo(document.fonts.load(f).catch(() => 0));
 const imagem = (s) =>
   new Promise((r) => {
     const i = new Image();
@@ -592,11 +593,14 @@ const imagem = (s) =>
   const h = location.hash.slice(1),
     i = P.findIndex((p) => p.id == h),
     andar = i >= 0 ? P[i].a : h == 'contato' || h == 'sobre' ? FIM : 0;
-  const [, rf, wp] = await Promise.all([fotos([andar]), imagem('i/vidro.webp'), cel ? null : imagem('i/wb-p.png'), cel ? null : moldura(), letra('600 16px G'), letra('700 40px N')]);
+  // nenhuma imagem segura a página: numa conexão ruim ela abre sem a que falta, que entra quando chegar
+  const vd = imagem('i/vidro.webp');
+  const [, rf, wp] = await Promise.all([noPrazo(fotos([andar])), noPrazo(vd), cel ? null : noPrazo(imagem('i/wb-p.png')), cel ? null : noPrazo(moldura()), letra('600 16px G'), letra('700 40px N')]);
   const cps = Promise.all(P.map((p, i) => imagem(`../capas/${p.id}-640.webp`).then((m) => (CAPAS[i] = m))));
   const veio = await Promise.race([cps.then(() => 1), new Promise((r) => setTimeout(r, 1200))]);
   wbImg = wp;
   REF = g.tex(rf);
+  if (!rf) vd.then((m) => m && (g.tex(m, 0, REF), gira()));
   mede();
   borda();
   botoesBarra();
