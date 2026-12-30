@@ -139,49 +139,86 @@ const branco = folha(4, 4, (x) => {
   x.fillRect(0, 0, 9, 9);
 }).t;
 
-/* ---------- papel de parede: dia, tarde e noite ---------- */
-const CEU = [];
-let papelImg;
-function ceu() {
-  const lay = (stops, al, extra) => {
-    const c = document.createElement('canvas');
-    c.width = 1536;
-    c.height = 864;
-    const x = c.getContext('2d');
-    x.drawImage(papelImg, 0, 0);
-    if (stops) {
-      const d = x.createLinearGradient(0, 0, 0, 864);
-      stops.forEach(([p, k]) => d.addColorStop(p, k));
-      x.globalCompositeOperation = 'multiply';
-      x.globalAlpha = al;
-      x.fillStyle = d;
-      x.fillRect(0, 0, 1536, 864);
-      x.globalAlpha = 1;
-      x.globalCompositeOperation = 'source-over';
+/* ---------- papel de parede: uma foto por andar, do dia para a noite ---------- */
+// fotos tiradas pelo Wyll. Cada uma tem dois cortes: deitado para o computador e em pé (-c) para o celular.
+// Em cada corte, [y, t]: a linha y da foto fica na altura t da tela (as duas de 0 a 1). Nas pontas, y é o chão onde a setinha pisa.
+// veu: quanto a foto escurece atrás do texto do projeto
+const FOTOS = [
+  { n: 'rio', pc: [0.7, 0.9], cel: [0.5, 0.5] },
+  { n: 'vale', pc: [0.45, 0.45], cel: [0.5, 0.5], veu: 0.86 },
+  { n: 'campo', pc: [0.5, 0.5], cel: [0.5, 0.5], veu: 0.86 },
+  { n: 'trilhos', pc: [0.6, 0.55], cel: [0.5, 0.5], veu: 0.74 },
+  { n: 'rosa', pc: [0.4, 0.4], cel: [0.5, 0.5], veu: 0.6 },
+  { n: 'museu', pc: [0.6, 0.6], cel: [0.5, 0.5], veu: 0.5 },
+  // luz: lâmpadas e faróis da rua, que respiram de leve (x, y, raio)
+  {
+    n: 'rua',
+    pc: [0.75, 0.78],
+    cel: [0.47, 0.42],
+    luz: {
+      pc: [
+        [0.4545, 0.305, 0.028],
+        [0.584, 0.488, 0.02],
+        [0.495, 0.686, 0.018],
+        [0.6, 0.679, 0.022],
+      ],
+      cel: [],
+    },
+  },
+];
+const FT = []; // texturas prontas, na ordem dos andares
+let fotosN = 0;
+async function fotos(ordem) {
+  const eu = ++fotosN,
+    pe = cel;
+  for (const i of ordem) {
+    if (FT[i]?.cel === pe) continue;
+    const m = await imagem(`i/f-${FOTOS[i].n}${pe ? '-c' : ''}.webp`);
+    await m?.decode().catch(() => 0);
+    if (eu != fotosN) return; // a tela virou no meio do caminho: outra leva já começou
+    if (m) FT[i] = { t: g.tex(m, !pe, FT[i]?.t), cel: pe };
+    if (document.body.classList.contains('pronta')) {
+      gira();
+      await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 700 }) : setTimeout(r, 60)));
     }
-    extra?.(x);
-    return g.tex(c, 1);
-  };
-  CEU[0] = lay();
-  CEU[1] = lay([[0, '#e07a4a'], [0.55, '#ff9d5c'], [1, '#b9643a']], 0.8);
-  CEU[2] = lay([[0, '#0e1a48'], [0.5, '#1c2c62'], [0.72, '#2b3a63'], [1, '#2a3a52']], 0.93, (x) => {
-    let s = 7;
-    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    x.fillStyle = '#fff';
-    for (let i = 0; i < 150; i++) {
-      x.globalAlpha = 0.25 + 0.75 * r();
-      x.beginPath();
-      x.arc(r() * 1536, r() * 380, 0.5 + r() * 1.1, 0, 7);
-      x.fill();
-    }
-  });
+  }
 }
-// altura da grama ao longo do desenho
-const MORRO = [[0, 622], [128, 600], [256, 584], [400, 566], [640, 545], [800, 536], [1000, 541], [1152, 552], [1300, 572], [1536, 606]];
-const morro = (x) => {
-  for (let i = 1; i < MORRO.length; i++) if (x <= MORRO[i][0]) return mix(MORRO[i - 1][1], MORRO[i][1], (x - MORRO[i - 1][0]) / (MORRO[i][0] - MORRO[i - 1][0]));
-  return MORRO[MORRO.length - 1][1];
+// as fotos que faltam, começando pelas mais próximas do andar atual
+const vizinhas = () => FOTOS.map((f, i) => i).sort((a, b) => Math.abs(a - S) - Math.abs(b - S));
+// onde cada foto fica na tela, com uma folga para ela acompanhar o elevador e o mouse
+const enquadra = (f, W, H, A) => {
+  const [w, h] = cel ? [800, 1600] : [1600, 900],
+    [fy, ty] = cel ? f.cel : f.pc,
+    s = Math.max((W * 1.02) / w, (H + 28) / h);
+  return { w: w * s, h: h * s, x: (W - w * s) / 2, y: lim(A * ty - fy * h * s, H + 14 - h * s, -14), chao: fy * h * s };
 };
+
+/* ---------- moldura do monitor ---------- */
+// uma imagem só, esticada pelo meio dos lados para os cantos nunca deformarem.
+// É desenhada de uma vez, em pixels inteiros: montada em pedaços pelo CSS, sobrava um fio escuro em cada emenda.
+const MOL = { im: null, r: null };
+async function moldura() {
+  MOL.im ??= imagem('i/moldura.webp');
+  const im = await MOL.im;
+  if (!im || !MOL.r || cel) return;
+  const c = $('#mold'),
+    d = devicePixelRatio || 1,
+    [x, y, w, h, f] = MOL.r,
+    n = [x, y, w, h, f, d, innerWidth, innerHeight].join();
+  if (MOL.n == n) return;
+  MOL.n = n;
+  c.width = Math.round(innerWidth * d);
+  c.height = Math.round(innerHeight * d);
+  const q = c.getContext('2d'),
+    corta = (o, t, a, b, total) => [[0, a, total - b, total], [o, o + a * f, o + t - b * f, o + t].map((v) => Math.round(v * d))],
+    [sx, dx] = corta(x, w, 520, 520, im.width),
+    [sy, dy] = corta(y, h, 240, 308, im.height);
+  q.imageSmoothingQuality = 'high';
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++)
+      if (i != 1 || j != 1)
+        q.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]);
+}
 
 /* ---------- medidas ---------- */
 function mede() {
@@ -207,9 +244,6 @@ function mede() {
     const fx = 350 * f - lado,
       fy = 84 * f - topo,
       fb = 145 * f - base;
-    const dpr = devicePixelRatio || 1,
-      px = (v) => Math.round(v * dpr) / dpr;
-    mo.borderWidth = `${px(240 * f)}px ${px(520 * f)}px ${px(308 * f)}px ${px(520 * f)}px`;
     x = Math.round(lado - 2);
     y = Math.round(topo - 3);
     Wr = VW - x * 2 - Math.round(14 * f);
@@ -220,7 +254,8 @@ function mede() {
       x += so;
       Wr -= so * 2;
     }
-    mo.inset = `${px(-fy)}px ${px(so - fx)}px ${px(-fb)}px`;
+    MOL.r = [so - fx, -fy, VW - 2 * (so - fx), VH + fy + fb, f];
+    moldura();
     const hw = lim(base * 0.66, 26, 42);
     wb.setProperty('--h', hw + 'px');
     wb.left = x + Wr / 2 + 'px';
@@ -290,17 +325,8 @@ function mede() {
     c[NA] = c[NA - 1] + M.jh / 2 + M.vao + M.ex.H / 2;
   }
   c[FIM] = c[NA] + Math.max(M.F, M.ex.H) / 2 + A / 2 + 60 + (cel ? 180 : 0);
-  /* papel de parede: a mesma colina no começo e no fim, mais perto no fim */
-  const fundo = (sb, ix, tx, iy, ty) => {
-    const bl = lim(tx - ix * sb, W - 1536 * sb, 0),
-      bt = lim(ty - iy * sb, H - 864 * sb, 0);
-    return { s: sb, x: bl, y: bt };
-  };
-  const s0 = Math.max((W * (cel ? 1 : 1.02)) / 1536, (H + 24) / 864, cel ? 0.94 : 0);
-  M.b0 = fundo(s0, cel ? 1010 : 1152, cel ? W * 0.62 : W * 0.79, 550, A * (cel ? 0.8 : 0.84));
-  const ty = A * (cel ? lim(A * 0.0009 - 0.17, 0.35, 0.43) : 0.7),
-    s1 = cel ? Math.max(s0 * 1.05, (H - ty) / 300) : s0 * 1.24;
-  M.b1 = fundo(s1, cel ? 900 : 1152, cel ? W * 0.5 : W * 0.87, 556, ty);
+  /* papel de parede */
+  M.fo = FOTOS.map((f) => enquadra(f, W, H, A));
   /* área de trabalho */
   const mx = (M.ctx ??= document.createElement('canvas').getContext('2d'));
   mx.font = FN(100);
@@ -330,8 +356,7 @@ function mede() {
   /* térreo */
   M.eh = cel ? lim(A * 0.26, 128, 205) : lim(A * 0.45, 200, 350);
   M.gx = cel ? W * 0.43 : W * 0.6;
-  M.gix = (M.gx - M.b1.x) / M.b1.s;
-  M.gy = M.b1.y + (morro(M.gix) + (cel ? 14 : 46)) * M.b1.s;
+  M.gy = M.fo[FIM].y + M.fo[FIM].chao;
   M.bh = cel ? M.eh * 0.6 : M.eh * 0.58; // altura do visitante no térreo
   M.vx = M.gx + (M.eh / 728) * 292 + M.bh * 0.2; // onde ele para, ao alcance da mão
   M.th = EB * 1.62;
@@ -675,7 +700,7 @@ function borda() {
   });
   /* escurecido atrás da coluna de texto */
   X.veu = folha(64, 4, (x) => {
-    x.fillStyle = grad(x, 0, 0, 64, 0, [0, '#081c4cd0'], [0.45, '#0a2358a0'], [0.8, '#0a235840'], [1, '#0a235800']);
+    x.fillStyle = grad(x, 0, 0, 64, 0, [0, '#070d14d0'], [0.45, '#0a121ba8'], [0.8, '#0a121b48'], [1, '#0a121b00']);
     x.fillRect(0, 0, 64, 9);
   });
   /* o nome de quem visita, uma etiqueta por época; a última é a do cursor do térreo */
@@ -1059,25 +1084,34 @@ function pinta(dt) {
     q = peso(S),
     e = era(S);
   g.comeca(W, H, M.fw / W);
-  /* fundo */
-  const kz = io(pa(S, FIM - 1, FIM)),
-    b0 = M.b0,
-    b1 = M.b1,
-    sb = mix(b0.s, b1.s, kz),
-    pan = -Math.min(S, NA) * 1.4 * (cel ? 2 : 4),
-    bl = mix(b0.x, b1.x, kz) + mxs * -3,
-    bt = mix(b0.y + pan, b1.y, kz) + mys * -2;
-  const nt = pa(S, 4.5, 5.9);
-  g.mundo(CEU, g.ret(Math.min(0, bl), Math.min(0, bt), Math.max(1536 * sb, W - Math.min(0, bl)), 864 * sb), pa(S, 2.4, 4.4) * (1 - pa(S, 5.3, 6)), nt);
-  // estrelas que piscam e uma que cai de vez em quando
-  if (nt > 0.4) {
-    for (let i = 0; i < 16; i++) g.luz(bl + ((i * 383) % 1536) * sb, bt + (20 + ((i * 97) % 300)) * sb, 2.2, 2.2, [1, 0.97, 0.9], (nt - 0.4) * Math.max(0, Math.sin(tempo * 1.7 + i * 2.2)) * 0.9);
-    const z = (tempo % 11) / 0.7;
-    if (z < 1) for (let i = 0; i < 9; i++) g.luz(W * 0.18 + (z * 300 - i * 9) * 1.2, A * 0.1 + (z * 120 - i * 3.6), 3 - i * 0.25, 3 - i * 0.25, [1, 1, 1], (nt - 0.4) * Math.sin(z * 3.14) * (0.9 - i * 0.09));
-  }
-  const veu = pa(S, 0.35, 0.95) * (1 - pa(S, FIM - 0.75, FIM - 0.25));
-  if (!cel) g.quad(X.veu.t, g.ret(M.tx - 110, 0, W - M.tx + 110, A), [1, 0, 0, 1], veu * mix(0.95, 0.6, nt));
-  else g.cor(g.ret(0, 0, W, A), [0.03, 0.09, 0.26], veu * 0.42);
+  /* fundo: a foto do andar, que se desmancha na do andar seguinte */
+  const fi = Math.min(Math.floor(S), FIM - 1),
+    fk = io(pa(S - fi, 0.2, 0.8)),
+    foto = (i, al) => {
+      const f = M.fo[i],
+        bx = f.x + mxs * -3,
+        by = f.y + (i - S) * 9 + mys * -2;
+      if (FT[i]?.cel === cel) g.quad(FT[i].t, g.ret(bx, by, f.w, f.h), undefined, al);
+      else if (al == 1) g.cor(g.ret(0, 0, W, H), [0.07, 0.1, 0.11]);
+      const l = FOTOS[i].luz?.[cel ? 'cel' : 'pc'];
+      if (l)
+        l.forEach(([x, y, r], j) =>
+          g.luz(
+            bx + x * f.w,
+            by + y * f.h,
+            r * f.w,
+            r * f.w,
+            [1, 0.8, 0.5],
+            al * (0.16 + 0.07 * Math.sin(tempo * (1.1 + j * 0.37) + j * 2) + 0.04 * Math.sin(tempo * 7.3 + j)),
+          ),
+        );
+      return by;
+    };
+  if (fk < 1) foto(fi, 1);
+  if (fk > 0) foto(fi + 1, fk);
+  const veu = mix(FOTOS[fi].veu ?? 0, FOTOS[fi + 1].veu ?? 0, pa(S - fi, 0.25, 0.75));
+  if (!cel) g.quad(X.veu.t, g.ret(M.tx - 110, 0, W - M.tx + 110, A), [1, 0, 0, 1], veu);
+  else g.cor(g.ret(0, 0, W, A), [0.02, 0.04, 0.06], veu * 0.52);
   /* área de trabalho */
   if (S < 1.05) {
     const dy = -S * A * 1.04,
@@ -1188,7 +1222,7 @@ function pinta(dt) {
     const y = A / 2 + M.pos[NA] - c - M.ex.H / 2 - 4 + M.ex.dy;
     if (y > -60 && y < A) poeT(X.expl, M.bx + 2, y, lim((S - 3.2) * 3));
   } else coluna(X.txe, NA);
-  Gente.dy = (chaoEm(M.gx, bl, bt, sb) - M.gy) * M.z;
+  Gente.dy = ((FIM - S) * 9 + mys * -2) * M.z;
   /* barra de rolagem, que é o elevador. No celular ela é um trilho fino e abre quando a tela anda */
   tocada = Math.max(0, tocada - dt);
   const dentro = tg < 0.3 && (Vis.m == 'cabine' || Vis.m == 'puxa' || Vis.m == 'olha') && !CALMO,
@@ -1260,7 +1294,12 @@ let ratoT = -99,
   dedoX = 0;
 function chaoDe(a) {
   const { W, EW, A } = M;
-  if (!a) return [cel ? (Gente.mesa.foi ? 34 : W * (A < 660 ? 0.8 : 0.5)) : W * 0.7, cel ? W - EW - 32 : W * 0.87, (x) => (cel ? A - 37 : M.b0.y + (morro((x - M.b0.x) / M.b0.s) + 20) * M.b0.s) - S * A * 0.35];
+  if (!a)
+    return [
+      cel ? (Gente.mesa.foi ? 34 : W * (A < 660 ? 0.8 : 0.5)) : W * 0.79,
+      cel ? W - EW - 32 : W * 0.87,
+      (x) => (cel ? A - 37 : M.fo[0].y + M.fo[0].chao) - S * A * 0.35,
+    ];
   const js = P.map((p, i) => (p.a == a ? i : -1)).filter((i) => i >= 0 && i <= NA - 1),
     ab = js.filter((i) => !P[i].min);
   if (!ab.length) {
@@ -1585,7 +1624,6 @@ function quemVisita(dt, e, xc, cy) {
   }
 }
 const h2 = (h) => Math.min(h, 70);
-const chaoEm = (x, bl, bt, sb) => bt + (morro((x - bl) / sb) + (cel ? 14 : 46)) * sb;
 const TC = 3.35; // instante em que o copo muda de mão
 const FZ = 1.3; // quanto dura a festa de quem chega ao térreo
 let fz = 0;

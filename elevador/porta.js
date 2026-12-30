@@ -224,8 +224,9 @@ $('#palco').addEventListener('pointerdown', (e) => {
   to = { y: e.clientY, x: e.clientX, s: S, a: Math.round(Alvo), t: performance.now(), m: false, e: e.target };
 });
 addEventListener('pointermove', (e) => {
-  if (e.pointerType == 'mouse') {
-    const b = $('#tela').getBoundingClientRect();
+  // antes de a tela ter tamanho a conta daria um número impossível, e o fundo sumiria
+  const b = e.pointerType == 'mouse' && $('#tela').getBoundingClientRect();
+  if (b && b.width) {
     mx = lim(((e.clientX - b.left) / b.width) * 2 - 1, -1.2, 1.2);
     my = lim(((e.clientY - b.top) / b.height) * 2 - 1, -1.2, 1.2);
     mexeu = performance.now();
@@ -313,11 +314,16 @@ function desliga(e) {
 $('#wb').addEventListener('click', desliga);
 
 /* ---------- textos do contato ---------- */
+// o monitor é um modelo 3D com licença CC BY 4.0, que pede autoria, link e aviso de que foi adaptado
+const MONITOR = () => {
+  const a = (u, s) => `<a href="${u}" target=_blank rel=noopener>${s}</a>`;
+  return `${L ? '3D monitor' : 'Monitor 3D'}: ${a('https://skfb.ly/o9BvF', 'fizyman')} (${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}), ${L ? 'adapted' : 'adaptado'}`;
+};
 function escreve() {
   contato.innerHTML = `<h2>${t(HOME['contact-title']).replace(') ', ')<br>')}</h2><p>${t(HOME['contact-desc'])}</p>
 <button class="mail" id=mail><span class=en>wyllbrito@outlook.com</span><b><i>${t(HOME['contact-copy'])}</i><i>${L ? 'Email copied' : 'E-mail copiado'}</i></b></button>
 <div class=lk><a href="https://www.linkedin.com/in/wyllamsbrito/" target=_blank rel=noopener>LinkedIn</a><a href="${CV()}" target=_blank rel=noopener>${L ? 'Download résumé (PDF)' : 'Baixar currículo (PDF)'}</a></div>
-<div class=pe><button id=sobe>${L ? 'Back to top' : 'Voltar ao início'}</button><small>${t(HOME['footer-rights'])}<br>${t(HOME['footer-credit'])}</small><a class=wbm aria-label="${t(E.v1)}"><img src="i/wb.webp" alt="" draggable=false></a></div>`;
+<div class=pe><button id=sobe>${L ? 'Back to top' : 'Voltar ao início'}</button><small>${t(HOME['footer-rights'])}<br>${t(HOME['footer-credit'])}${cel ? '' : `<br>${MONITOR()}`}</small><a class=wbm aria-label="${t(E.v1)}"><img src="i/wb.webp" alt="" draggable=false></a></div>`;
   const wm = $('.wbm', contato),
     wb = $('#wb');
   wm.href = wb.href;
@@ -559,6 +565,7 @@ addEventListener('resize', () => {
   clearTimeout(rz);
   rz = setTimeout(() => {
     mede();
+    if (FT[0]?.cel !== cel) fotos(vizinhas()); // virou de lado: o corte da foto é outro
     borda();
     botoesBarra();
     nomes();
@@ -576,21 +583,21 @@ const imagem = (s) =>
     i.src = s;
   });
 (async () => {
-  const [pp, rf, wp] = await Promise.all([imagem('i/papel.webp'), imagem('i/vidro.webp'), cel ? null : imagem('i/wb-p.png'), letra('600 16px G'), letra('700 40px N')]);
+  cel = innerWidth < 760 || innerHeight > innerWidth;
+  // endereço direto: #projeto, #contato ou #sobre
+  const h = location.hash.slice(1),
+    i = P.findIndex((p) => p.id == h),
+    andar = i >= 0 ? P[i].a : h == 'contato' || h == 'sobre' ? FIM : 0;
+  const [, rf, wp] = await Promise.all([fotos([andar]), imagem('i/vidro.webp'), cel ? null : imagem('i/wb-p.png'), cel ? null : moldura(), letra('600 16px G'), letra('700 40px N')]);
   const cps = Promise.all(P.map((p, i) => imagem(`../capas/${p.id}-640.webp`).then((m) => (CAPAS[i] = m))));
   const veio = await Promise.race([cps.then(() => 1), new Promise((r) => setTimeout(r, 1200))]);
-  papelImg = pp;
   wbImg = wp;
-  ceu();
   REF = g.tex(rf);
   mede();
   borda();
   botoesBarra();
   escreve();
   document.body.dataset.e = 1;
-  // endereço direto: #projeto, #contato ou #sobre
-  const h = location.hash.slice(1),
-    i = P.findIndex((p) => p.id == h);
   if (i >= 0 || h == 'contato' || h == 'sobre') liga = 9;
   if (i >= 0) {
     passoH('replaceState', null, location.pathname);
@@ -603,6 +610,7 @@ const imagem = (s) =>
   if (i >= 0) abre(i);
   if (h == 'contato') vai(FIM, null, 1);
   if (h == 'sobre') sobre();
+  fotos(vizinhas());
   await Promise.all(P.map((p) => K.carrega(p)));
   Gente.ok = 1;
 })();

@@ -37,11 +37,6 @@ window.Motor = function (cv, op = {}) {
       'in vec2 c;uniform vec4 q;uniform float r,mk;uniform vec2 z;out vec4 o;void main(){float a=1.;if(r>0.){vec2 h=abs(c*z-z*.5)-z*.5+r;a=1.-smoothstep(-.7,.7,length(max(h,0.))-r);}if(mk>0.&&a<.5)discard;o=vec4(q.rgb*q.a,q.a)*a;}',
       VS,
     ),
-    // papel de parede: do dia à noite
-    PM = prog(
-      'in vec2 v;uniform sampler2D t,t2,t3;uniform float a,b;out vec4 o;void main(){vec3 c=mix(texture(t,v).rgb,texture(t2,v).rgb,a);o=vec4(mix(c,texture(t3,v).rgb,b),1.);}',
-      VS,
-    ),
     // capa de projeto vista numa tela antiga: menos cores, com o pontilhado de quem não tinha todas, e o branco amarelado do tubo
     PF = prog(
       `in vec2 v;uniform sampler2D t;uniform float al,an,n,pt;uniform vec3 mu;out vec4 o;
@@ -211,16 +206,6 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.colorMask(true, true, true, true);
     gl.stencilFunc(gl.EQUAL, 1, 255);
     gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
-  };
-  G.mundo = (t, q, a, b) => {
-    const u = usa(PM);
-    t.forEach((x, i) => liga(i, x));
-    gl.uniform1i(u.t, 0);
-    gl.uniform1i(u.t2, 1);
-    gl.uniform1i(u.t3, 2);
-    gl.uniform1f(u.a, a);
-    gl.uniform1f(u.b, b);
-    vai(u, q, UV);
   };
   // recorte: só desenha dentro do retângulo (em px da tela)
   G.corte = (x, y, w, h) => {
