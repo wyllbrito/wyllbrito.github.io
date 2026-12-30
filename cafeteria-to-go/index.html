@@ -63,7 +63,7 @@
     />
     <link rel="stylesheet" href="../projeto.css?v=9" />
     <link rel="stylesheet" href="../paginas.css?v=7" />
-    <link rel="stylesheet" href="pagina.css?v=10" />
+    <link rel="stylesheet" href="pagina.css?v=11" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -664,36 +664,29 @@
 
         <section id="fluxo-proposto" class="parte">
           <h2 data-en="/proposed flow">/fluxo proposto</h2>
+          <div class="abre">
+            <p
+              data-en="Before opening Figma, I had to work out how to fit the same features into the <b>fewest screens possible</b> without making the information tiresome. <b>On a napkin from the coffee shop itself</b>, I mapped out ways to do that and, after some trial and error, found this to be the most satisfying solution."
+            >
+              Antes de abrir o Figma, precisei analisar como concentrar as mesmas funcionalidades na
+              <b>menor quantidade de telas possível</b> sem que as informações se tornassem maçantes ao usuário.
+              <b>No guardanapo do próprio café</b>, estruturei possibilidades de fazer isso e, após tentativas e erros, achei essa a solução
+              mais satisfatória.
+            </p>
+          </div>
           <div class="rascunho">
-            <figure>
-              <div class="rabisco">
+            <div class="folha">
+              <figure class="rabisco">
                 <button type="button" data-amplia="guardanapo">
                   <img
-                    src="t/guardanapo.webp"
-                    width="616"
-                    height="915"
-                    alt="Rascunho a caneta das novas telas em guardanapos do café"
-                    data-en-alt="Pen sketch of the new screens on napkins from the coffee shop"
+                    src="t/guardanapo-1.webp"
+                    width="1386"
+                    height="660"
+                    alt="Primeiro guardanapo: tela inicial com o botão iniciar e cardápio com os produtos à vista"
+                    data-en-alt="First napkin: home screen with the start button and menu with the products in sight"
                     loading="lazy"
                     decoding="async"
                   /></button
-                ><svg class="lacos" viewBox="0 0 616 915" aria-hidden="true">
-                  <path
-                    pathLength="1"
-                    d="M112 47C108 27 150 21 190 20C236 17 266 26 264 44C262 64 222 68 184 69C148 70 117 66 113 50C112 42 118 34 130 30"
-                  />
-                  <path
-                    pathLength="1"
-                    d="M299 98C301 82 372 80 440 78C514 74 568 76 573 92C578 118 576 170 570 188C540 202 430 201 350 204C308 205 298 200 297 178C295 150 296 118 300 94"
-                  />
-                  <path
-                    pathLength="1"
-                    d="M62 392C60 370 118 374 176 370C232 366 262 368 263 386C266 430 266 490 264 522C262 536 210 532 150 536C96 538 64 536 63 516C60 470 61 430 63 384"
-                  />
-                  <path
-                    pathLength="1"
-                    d="M198 634C198 612 270 612 350 610C440 606 500 606 503 628C508 700 506 800 502 872C500 892 420 890 340 894C250 896 202 896 200 872C196 790 197 700 200 626"
-                  /></svg
                 ><button
                   type="button"
                   class="pino certo g1"
@@ -711,7 +704,43 @@
                   data-diz="cada retângulo com um X é um produto. as categorias viraram um filtro no topo."
                   data-diz-en="each box with an X is a product. categories became a filter at the top."
                 >
-                  2</button
+                  2
+                </button>
+              </figure>
+              <div class="decisao">
+                <i class="pino certo" aria-hidden="true">1</i>
+                <p
+                  data-en="I considered removing the home screen to leave users fewer taps away from the final one, but decided to keep it: right away, it lets them check payment methods and the menu translation before seeing any product, which adds to <b>transparency and service for people from anywhere</b>."
+                >
+                  Analisei se seria oportuno remover a tela inicial para deixar o usuário a menos cliques da tela final, mas decidi manter,
+                  pois ela dá ao usuário logo de cara a oportunidade de conferir as formas de pagamento e a tradução do cardápio antes de
+                  ver qualquer produto, o que contribui para <b>transparência e atendimento globalizado</b>.
+                </p>
+              </div>
+              <div class="decisao">
+                <i class="pino certo" aria-hidden="true">2</i>
+                <p
+                  data-en="One criterion for the new format was that no name would change, to keep the identity of products the brand has established over the years. But I rearranged the first screen so that, after tapping start, <b>users come face to face with the products</b>, not with categories. While browsing, customers discover the categories as they see the products, instead of one step at a time."
+                >
+                  Defini como critério do novo formato que nenhuma nomenclatura fosse alterada, para manter a identidade dos produtos já
+                  consolidados pela marca durante os anos, mas reorganizei a tela inicial para que, ao clicar em iniciar,
+                  <b>o usuário desse de cara com o produto</b>, e não com categorias. Assim, ao navegar, o cliente vai descobrindo as
+                  categorias enquanto vê os produtos, e não uma etapa por vez.
+                </p>
+              </div>
+            </div>
+            <div class="folha">
+              <figure class="rabisco">
+                <button type="button" data-amplia="guardanapo">
+                  <img
+                    src="t/guardanapo-2.webp"
+                    width="1386"
+                    height="660"
+                    alt="Segundo guardanapo: pop-up de personalização e cardápio com o botão de continuar para o pagamento"
+                    data-en-alt="Second napkin: customization pop-up and menu with the button to continue to payment"
+                    loading="lazy"
+                    decoding="async"
+                  /></button
                 ><button
                   type="button"
                   class="pino certo g3"
@@ -720,7 +749,31 @@
                   data-diz="uma janela por cima do cardápio: leite, açúcar, temperatura e consumo de uma vez."
                   data-diz-en="a window over the menu: milk, sugar, temperature and dine-in or to go, all at once."
                 >
-                  3</button
+                  3
+                </button>
+              </figure>
+              <div class="decisao">
+                <i class="pino certo" aria-hidden="true">3</i>
+                <p
+                  data-en="I used a <b>pop-up to save screens</b> and give users the idea that they are not leaving the menu, just customizing their drink."
+                >
+                  Pensei em utilizar o <b>pop-up para economizar telas</b> e dar ao usuário a ideia de que ele não está saindo do cardápio,
+                  apenas personalizando sua bebida.
+                </p>
+              </div>
+            </div>
+            <div class="folha">
+              <figure class="rabisco">
+                <button type="button" data-amplia="guardanapo">
+                  <img
+                    src="t/guardanapo-3.webp"
+                    width="693"
+                    height="660"
+                    alt="Terceiro guardanapo: pagamento, bônus do barista, CPF e nome em uma tela só"
+                    data-en-alt="Third napkin: payment, barista tip, tax ID and name on a single screen"
+                    loading="lazy"
+                    decoding="async"
+                  /></button
                 ><button
                   type="button"
                   class="pino certo g4"
@@ -731,65 +784,25 @@
                 >
                   4
                 </button>
+              </figure>
+              <div class="decisao">
+                <i class="pino certo" aria-hidden="true">4</i>
+                <p
+                  data-en="Here, the idea was to <b>merge all payment screens</b> into a single simplified selection area, smaller in scale but still visible enough."
+                >
+                  Aqui, a ideia foi <b>unificar todas as telas de pagamento</b> em uma área de seleção simplificada, relativamente menor em
+                  escala, mas ainda assim visível o suficiente.
+                </p>
               </div>
-            </figure>
-            <div>
-              <p
-                data-en="Before opening Figma, I had to work out how to fit the same features into the <b>fewest screens possible</b> without making the information tiresome. <b>On a napkin from the coffee shop itself</b>, I mapped out ways to do that and, after some trial and error, found this to be the most satisfying solution."
-              >
-                Antes de abrir o Figma, precisei analisar como concentrar as mesmas funcionalidades na
-                <b>menor quantidade de telas possível</b> sem que as informações se tornassem maçantes ao usuário.
-                <b>No guardanapo do próprio café</b>, estruturei possibilidades de fazer isso e, após tentativas e erros, achei essa a
-                solução mais satisfatória.
-              </p>
-              <ol class="lista">
-                <li>
-                  <i class="pino certo" aria-hidden="true">1</i>
-                  <p
-                    data-en="I considered removing the home screen to leave users fewer taps away from the final one, but decided to keep it: right away, it lets them check payment methods and the menu translation before seeing any product, which adds to <b>transparency and service for people from anywhere</b>."
-                  >
-                    Analisei se seria oportuno remover a tela inicial para deixar o usuário a menos cliques da tela final, mas decidi
-                    manter, pois ela dá ao usuário logo de cara a oportunidade de conferir as formas de pagamento e a tradução do cardápio
-                    antes de ver qualquer produto, o que contribui para <b>transparência e atendimento globalizado</b>.
-                  </p>
-                </li>
-                <li>
-                  <i class="pino certo" aria-hidden="true">2</i>
-                  <p
-                    data-en="One criterion for the new format was that no name would change, to keep the identity of products the brand has established over the years. But I rearranged the first screen so that, after tapping start, <b>users come face to face with the products</b>, not with categories. While browsing, customers discover the categories as they see the products, instead of one step at a time."
-                  >
-                    Defini como critério do novo formato que nenhuma nomenclatura fosse alterada, para manter a identidade dos produtos já
-                    consolidados pela marca durante os anos, mas reorganizei a tela inicial para que, ao clicar em iniciar,
-                    <b>o usuário desse de cara com o produto</b>, e não com categorias. Assim, ao navegar, o cliente vai descobrindo as
-                    categorias enquanto vê os produtos, e não uma etapa por vez.
-                  </p>
-                </li>
-                <li>
-                  <i class="pino certo" aria-hidden="true">3</i>
-                  <p
-                    data-en="I used a <b>pop-up to save screens</b> and give users the idea that they are not leaving the menu, just customizing their drink."
-                  >
-                    Pensei em utilizar o <b>pop-up para economizar telas</b> e dar ao usuário a ideia de que ele não está saindo do
-                    cardápio, apenas personalizando sua bebida.
-                  </p>
-                </li>
-                <li>
-                  <i class="pino certo" aria-hidden="true">4</i>
-                  <p
-                    data-en="Here, the idea was to <b>merge all payment screens</b> into a single simplified selection area, smaller in scale but still visible enough."
-                  >
-                    Aqui, a ideia foi <b>unificar todas as telas de pagamento</b> em uma área de seleção simplificada, relativamente menor
-                    em escala, mas ainda assim visível o suficiente.
-                  </p>
-                </li>
-              </ol>
-              <p
-                data-en="The napkin sketch helped me see and define what had to be done: bring the 4 tip and payment screens together into one, to reduce friction for the user."
-              >
-                O rascunho no guardanapo auxiliou a visualizar e definir o que precisaria ser feito: concentrar as 4 telas de gorjeta e
-                pagamento em uma só, para diminuir a fricção do usuário.
-              </p>
             </div>
+          </div>
+          <div class="abre">
+            <p
+              data-en="The napkin sketch helped me see and define what had to be done: bring the 4 tip and payment screens together into one, to reduce friction for the user."
+            >
+              O rascunho no guardanapo auxiliou a visualizar e definir o que precisaria ser feito: concentrar as 4 telas de gorjeta e
+              pagamento em uma só, para diminuir a fricção do usuário.
+            </p>
           </div>
           <h3 data-en="/the 6 screens">/as 6 telas</h3>
           <ol class="telas seis" tabindex="0" aria-label="As 6 telas do fluxo proposto" data-en-label="The 6 screens of the proposed flow">
@@ -1183,7 +1196,7 @@
     </footer>
     <script src="../paginas.js?v=7"></script>
     <script src="tablet.js?v=2"></script>
-    <script src="numeros.js?v=4"></script>
+    <script src="numeros.js?v=5"></script>
     <script src="../fita.js?v=1"></script>
     <script src="../menu.js?v=6"></script>
   </body>

@@ -1,4 +1,4 @@
-// Números das telas e do guardanapo: o vermelho abre um cartão com o problema, o verde com a melhoria. Mouse em cima, toque ou teclado.
+// Números das telas e dos guardanapos: o vermelho abre um cartão com o problema, o verde com a melhoria. Mouse em cima, toque ou teclado.
 (() => {
   'use strict';
   const caso = document.querySelector('.caso'),
@@ -89,63 +89,12 @@
   );
   window.addEventListener('resize', fecha);
 
-  // Guardanapo: os laços se desenham na chegada; o da decisão que está sendo lida (ou apontada) fica mais forte.
-  const rabisco = document.querySelector('.rabisco'),
-    lacos = [...rabisco.querySelectorAll('path')],
-    pinos = [...rabisco.querySelectorAll('.pino')],
-    itens = [...document.querySelectorAll('.rascunho .lista li')];
-  const lado = matchMedia('(min-width:768px)');
-  let lido = -1,
-    apontado = -1,
-    pediu = 0;
-  const pinta = () => {
-    const k = apontado < 0 ? lido : apontado;
-    [lacos, pinos].forEach((g) => g.forEach((x, i) => x.classList.toggle('lendo', i === k)));
-  };
-  const le = () => {
-    pediu = 0;
-    const r = rabisco.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    const k = lado.matches ? itens.findLastIndex((li) => li.getBoundingClientRect().top < innerHeight * 0.52) : -1;
-    if (k !== lido) {
-      lido = k;
-      pinta();
-    }
-  };
-  addEventListener(
-    'scroll',
-    () => {
-      pediu ||= requestAnimationFrame(le);
-    },
-    { passive: true },
-  );
-  [itens, pinos].forEach((g) =>
-    g.forEach((x, i) => {
-      x.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') {
-          apontado = i;
-          pinta();
-        }
-      });
-      x.addEventListener('pointerleave', () => {
-        apontado = -1;
-        pinta();
-      });
-    }),
-  );
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    rabisco.classList.add('chega');
-    new IntersectionObserver(
-      (es, o) => {
-        if (es.some((e) => e.isIntersecting)) {
-          rabisco.classList.add('viu');
-          o.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    ).observe(rabisco);
-  }
-  le();
+  // Guardanapos: o mouse no texto de uma decisão destaca o número dela no desenho.
+  document.querySelectorAll('.decisao').forEach((d) => {
+    const n = document.querySelector(`.rabisco .g${d.querySelector('.pino').textContent}`);
+    for (const ev of ['pointerenter', 'pointerleave'])
+      d.addEventListener(ev, (e) => n.classList.toggle('lendo', ev === 'pointerenter' && e.pointerType === 'mouse'));
+  });
 
   // Tela cheia: a imagem ampliada leva o número no mesmo lugar e o texto logo abaixo.
   const tela = document.querySelector('.lb'),
@@ -170,16 +119,7 @@
       selo = n && Object.assign(document.createElement('i'), { className: n.className, textContent: n.textContent });
     fecha();
     tela.classList.toggle('com-nota', !!n);
-    marca.replaceChildren(
-      ...(n
-        ? [selo]
-        : rabisco.contains(e.detail)
-          ? [
-              rabisco.querySelector('.lacos').cloneNode(true),
-              ...pinos.map((x) => Object.assign(document.createElement('i'), { className: x.className, textContent: x.textContent })),
-            ]
-          : []),
-    );
+    marca.replaceChildren(...(n ? [selo] : []));
     nota.classList.toggle('certo', !!n?.classList.contains('certo'));
     nota.innerHTML = n
       ? `<i class="pino${n.classList.contains('certo') ? ' certo' : ''}" aria-hidden="true">${n.textContent}</i><p>${texto(n)}</p>`

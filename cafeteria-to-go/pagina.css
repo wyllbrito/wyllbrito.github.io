@@ -752,28 +752,19 @@ section.parte[id] {
 }
 
 /* Rascunho, vídeo, antes e depois */
+/* Guardanapos: no computador, as cinco telas em linha, na ordem do uso, e as decisões em duas colunas. No celular, cada folha vem com o seu texto.
+   --h é a altura das folhas: duas telas, duas telas e uma, todas na proporção 1,05. */
 .rascunho {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  gap: 56px;
-  align-items: start;
+  gap: 48px;
+  margin: 48px 0;
 }
-.rascunho > div {
+.folha {
   display: grid;
-  gap: 26px;
-}
-.rascunho > div > p {
-  padding-left: 22px;
-  border-left: 1px solid var(--linha);
-}
-.rascunho figure {
-  position: sticky;
-  top: 84px;
+  gap: 24px;
 }
 .rabisco {
   position: relative;
-  width: min(100%, (100svh - 130px) * 0.6732);
-  margin: auto;
 }
 .rabisco [data-amplia] {
   display: block;
@@ -781,65 +772,36 @@ section.parte[id] {
 }
 .rabisco img {
   width: 100%;
-  filter: drop-shadow(0 6px 10px #0003);
+  box-shadow:
+    0 1px 2px #0002,
+    0 8px 18px #0000001f;
 }
-/* Cada decisão tem o seu laço de caneta verde no guardanapo. O da decisão que está sendo lida fica mais forte (numeros.js). */
-.lacos {
+.decisao {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.decisao p {
+  padding-top: 4px;
+  font-size: clamp(17px, 1.3vw, 19px);
+}
+/* O número fica sempre em cima, na esquerda da tela a que se refere, sem cobrir o desenho. */
+.rabisco .pino {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-  stroke: #1f9a14;
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.lacos path {
-  opacity: 0.42;
-  transition:
-    opacity 0.25s,
-    stroke-width 0.25s;
-}
-.lacos path.lendo {
-  opacity: 1;
-  stroke-width: 5;
-}
-.rabisco.chega path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.rabisco.chega.viu path {
-  stroke-dashoffset: 0;
-  transition:
-    stroke-dashoffset 0.8s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--n, 0) * 0.22s),
-    opacity 0.25s,
-    stroke-width 0.25s;
-}
-.lacos path:nth-child(2) {
-  --n: 1;
-}
-.lacos path:nth-child(3) {
-  --n: 2;
-}
-.lacos path:nth-child(4) {
-  --n: 3;
-}
-:is(.rabisco, .lb-marca) .pino[class*=" g"] {
-  position: absolute;
-  left: var(--gx);
-  top: var(--gy);
+  left: var(--gx, 0);
+  top: 0;
   right: auto;
   margin: 0;
-  translate: -50% -50%;
+  translate: 0 -76%;
   padding: 0;
   border: 2.5px solid #0d0d0d;
   background: #77c96f;
   color: #0d0d0d;
   cursor: pointer;
   transition: scale 0.15s;
+}
+.rabisco .g2 {
+  --gx: 50%;
 }
 .rabisco .pino::after {
   content: "";
@@ -850,21 +812,42 @@ section.parte[id] {
 .rabisco .pino:is(:hover, .lendo, [aria-describedby]) {
   scale: 1.18;
 }
-.g1 {
-  --gx: 18.2%;
-  --gy: 5.1%;
-}
-.g2 {
-  --gx: 93.2%;
-  --gy: 20.6%;
-}
-.g3 {
-  --gx: 9.9%;
-  --gy: 58.4%;
-}
-.g4 {
-  --gx: 81.6%;
-  --gy: 67.4%;
+@media (min-width: 900px) {
+  .rascunho {
+    --h: calc((100% - 56px) / 5.25);
+    grid-template-columns:
+      calc(2.1 * var(--h)) 28px calc(0.525 * var(--h) - 28px) 56px calc(1.575 * var(--h) - 28px)
+      28px calc(1.05 * var(--h));
+    gap: 0;
+    margin: 56px 0 52px;
+  }
+  .folha {
+    display: contents;
+  }
+  .rabisco {
+    grid-row: 1;
+  }
+  .folha:nth-child(1) .rabisco {
+    grid-column: 1;
+  }
+  .folha:nth-child(2) .rabisco {
+    grid-column: 3 / 6;
+  }
+  .folha:nth-child(3) .rabisco {
+    grid-column: 7;
+  }
+  .decisao {
+    grid-area: 2 / 1 / auto / 4;
+    margin-top: 40px;
+  }
+  .decisao + .decisao,
+  .folha:nth-child(3) .decisao {
+    grid-column: 5 / 8;
+  }
+  .folha:nth-child(n + 2) .decisao {
+    grid-row: 3;
+    margin-top: 30px;
+  }
 }
 .testa {
   display: flex;
@@ -1309,26 +1292,18 @@ h3 + .nota {
   .tabela p:last-child {
     padding: 18px 20px 20px;
   }
-  .rascunho,
   .fecho {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
-  .rascunho figure {
-    position: relative;
-    top: 0;
-  }
-  .rabisco {
-    width: min(100%, 430px);
+  .folha:nth-child(3) .rabisco {
+    width: 60%;
   }
   .rabisco .pino {
     width: 30px;
     height: 30px;
     font-size: 17px;
     border-width: 2px;
-  }
-  .rascunho > div > p {
-    padding-left: 16px;
   }
   .testa {
     margin-top: 48px;
