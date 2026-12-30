@@ -106,7 +106,7 @@ const vidro = $('#vidro'),
   g = Motor(vidro);
 if (!g) {
   // sem placa de vídeo disponível: os mesmos caminhos, em texto
-  document.body.innerHTML = `<main id="sem"><h1>Wyll Brito</h1>${P.map((p) => `<p><a href="${p.id}/index.html">${t(p.n)}</a></p>`).join('')}<p><a href="mailto:wyllbrito@outlook.com">wyllbrito@outlook.com</a></p></main>`;
+  document.body.innerHTML = `<main id="sem"><h1>Wyll Brito</h1>${P.map((p) => `<p><a href="../${p.id}/">${t(p.n)}</a></p>`).join('')}<p><a href="mailto:wyllbrito@outlook.com">wyllbrito@outlook.com</a></p></main>`;
   throw new Error('WebGL 2 indisponível');
 }
 const K = Capas(g, P),

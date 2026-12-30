@@ -435,7 +435,7 @@ function abre(i, deHist) {
     quadroP.title = t(p.n);
     quadroP.name = 'casa';
     quadroP.allow = 'fullscreen; accelerometer; gyroscope; autoplay; clipboard-write';
-    quadroP.src = p.id + '/index.html';
+    quadroP.src = `../${p.id}/`;
     proj.prepend(quadroP);
     espera(retTela(i));
     recebe(i);
@@ -480,7 +480,7 @@ function troca(id) {
       if (q != quadroP) return;
       espera(retTela(j));
       recebe(j);
-      q.contentWindow.location.replace(new URL(id + '/index.html', location.href));
+      q.contentWindow.location.replace(new URL(`../${id}/`, location.href));
       setTimeout(() => q.pronto(), 5000);
     }, CALMO ? 1 : 240);
   };
@@ -577,7 +577,7 @@ const imagem = (s) =>
   });
 (async () => {
   const [pp, rf, wp] = await Promise.all([imagem('i/papel.webp'), imagem('i/vidro.webp'), cel ? null : imagem('i/wb-p.png'), letra('600 16px G'), letra('700 40px N')]);
-  const cps = Promise.all(P.map((p, i) => imagem(`capas/${p.id}-640.webp`).then((m) => (CAPAS[i] = m))));
+  const cps = Promise.all(P.map((p, i) => imagem(`../capas/${p.id}-640.webp`).then((m) => (CAPAS[i] = m))));
   const veio = await Promise.race([cps.then(() => 1), new Promise((r) => setTimeout(r, 1200))]);
   papelImg = pp;
   wbImg = wp;

@@ -24,7 +24,7 @@
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Mesma análise de visitas do restante do site -->
-    <script src="../medicao.js?v=20261231-1"></script>
+    <script src="../medicao.js?v=20261231-2"></script>
     <script>
       gtag('event', 'page_view', {
         send_to: 'G-CJ2NC0T4LF',
@@ -52,7 +52,6 @@
       })();
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Fondamento&family=Petrona:wght@700&family=Poppins:ital,wght@0,400;0,600;1,700&display=swap"
@@ -60,6 +59,11 @@
     <link rel="stylesheet" href="../projeto.css?v=9" />
     <link rel="stylesheet" href="pagina.css?v=20261231-3" />
     <link rel="stylesheet" href="../barra.css?v=2" />
+    <!-- Elevador: a mesma página serve aos dois portfólios. Aberta dentro do elevador, ganha a abertura dele. -->
+    <script>
+      if (window.name === 'casa' && parent !== window) document.write('<script src="../elevador/projeto.js?v=3605ceb2"><\/script>');
+    </script>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -139,7 +143,7 @@
               <h2 data-en="My role">Meu papel</h2>
               <p data-en="E-book production and logomark ideation">Confecção do e&#8209;book junto à cliente e ideação da logomarca</p>
             </div>
-            <div>
+            <div class="no-pe">
               <h2 data-en="Year">Ano de realização</h2>
               <p data-en="2026">2026</p>
             </div>
@@ -376,6 +380,9 @@
     <script src="arvore.js?v=20261231-4"></script>
     <script src="../fita.js?v=1"></script>
     <script src="../menu.js?v=6"></script>
-    <script src="../barra.js?v=2"></script>
+    <script src="../barra.js?v=3"></script>
+    <script>
+      window.Elevador?.abre();
+    </script>
   </body>
 </html>

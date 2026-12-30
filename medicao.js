@@ -1,6 +1,11 @@
 // Análise de visitas (Google Analytics e Microsoft Clarity) e a escolha de quem visita.
 // Usado pela página inicial e pela página da Elaine. Quem rejeita não carrega nenhum dos dois.
 (() => {
+  // Dentro do elevador (portfólio 2) nada é medido.
+  if (window.name === 'casa' && parent !== window) {
+    window.gtag = () => {};
+    return;
+  }
   const GA = 'G-CJ2NC0T4LF',
     CLARITY = 'yvkoj5k2bx',
     CHAVE = 'wyll-analytics';

@@ -12,7 +12,7 @@ const Iniciar = (() => {
   function escreve() {
     wb.setAttribute('aria-label', t(E.v1));
     const cartao = (p, i) =>
-      `<button type=button class=cartao data-i=${i}><span class=im><img src="capas/${p.id}-640.webp" alt="" draggable=false>${p.vd ? `<video muted loop playsinline preload=none src="capas/${p.id}.mp4"></video>` : ''}</span><b>${t(p.n)}</b><small>${tipo(p)}</small></button>`;
+      `<button type=button class=cartao data-i=${i}><span class=im><img src="../capas/${p.id}-640.webp" alt="" draggable=false>${p.vd ? `<video muted loop playsinline preload=none src="../capas/${p.id}.mp4"></video>` : ''}</span><b>${t(p.n)}</b><small>${tipo(p)}</small></button>`;
     el.setAttribute('aria-label', t(E.todos));
     el.innerHTML = `<h2>${t(E.todos)}</h2><div class=grade>${P.map(cartao).join('')}<div class=atalhos><button type=button data-v=sobre>${t(E.sobre)}</button><button type=button data-v=cont>${t(E.cont)}</button><a href="${CV()}" target=_blank rel=noopener>${L ? 'Résumé' : 'Currículo'}</a></div></div>`;
     for (const c of $$('.cartao', el)) {

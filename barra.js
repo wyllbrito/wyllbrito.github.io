@@ -1,6 +1,7 @@
 /* A barra de rolagem do portfólio, na página inicial e nos projetos: um elevador com a setinha dentro. Parada, ela
    encolhe. No fim da página a setinha sai, acena e leva junto quem clicar. */
 (() => {
+  if (window.Elevador) return; // dentro do elevador (portfólio 2) a barra já é a dele
   const raiz = document.documentElement,
     casa = new URL('elevador/', document.currentScript.src).href,
     calmo = matchMedia('(prefers-reduced-motion: reduce)'),

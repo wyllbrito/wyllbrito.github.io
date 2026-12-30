@@ -18,7 +18,7 @@ window.Capas = (g, P) => {
         r(c);
       };
       i.onerror = () => r(null);
-      i.src = `capas/${p.id}-${p.vd ? 1024 : 640}.webp`;
+      i.src = `../capas/${p.id}-${p.vd ? 1024 : 640}.webp`;
     }));
   }
   function video(p) {
@@ -29,7 +29,7 @@ window.Capas = (g, P) => {
     v.muted = v.loop = v.playsInline = true;
     v.setAttribute('muted', '');
     v.preload = 'auto';
-    v.src = `capas/${p.id}.mp4`;
+    v.src = `../capas/${p.id}.mp4`;
     const novo = () => {
       c.novo = 1;
       v.requestVideoFrameCallback?.(novo);

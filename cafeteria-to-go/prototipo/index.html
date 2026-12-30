@@ -333,7 +333,7 @@ const TEXTOS = {
 <script>/* medição dos testes: um pedido, uma linha na planilha do autor. só liga com um endereço em PLANILHA e para quem não rejeitou
    o analytics do portfólio. o que a pessoa escreve nunca sai daqui: do nome vai só a quantidade de letras */
 const PLANILHA = 'https://script.google.com/macros/s/AKfycbw1cF2PJSrIVwhNGAXQZ6Ip-RBBekh_smYI0g1dBykP78Gbv137z9r2aQhiojUGjNpipw/exec';
-const medindo = !!PLANILHA && (() => { try { return localStorage.getItem('wyll-analytics') !== 'nao'; } catch { return true; } })();
+const medindo = !!PLANILHA && window.name !== 'casa' && (() => { try { return localStorage.getItem('wyll-analytics') !== 'nao'; } catch { return true; } })();
 let teste = null;
 const emPt = k => TEXTOS[k][0];
 /* o pedido por escrito, sempre em português: só o que mudou do padrão */

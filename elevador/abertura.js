@@ -21,7 +21,7 @@
     VAO = 12,
     FUNDO = { 1: '#d9dadd', 2: '#dbe5f0', 3: '#eff0f3', 4: '#1b2550' }[B.e];
   const AT = new Image(); // todas em miniatura
-  AT.src = '../i/m-' + B.id + '.webp';
+  AT.src = `${Elevador.pasta}i/m-${B.id}.webp`;
   const cheias = new Map(); // as que já foram vistas de perto, em tamanho real
   const cheia = (i) => {
     let c = cheias.get(i);
@@ -402,7 +402,7 @@
   }
   const guarda = () => {
     if (max) maxima();
-    casa ? diz('guarda') : (location.href = '../index.html');
+    diz('guarda');
   };
   bt.children[0].onclick = bt.children[2].onclick = guarda;
   bt.children[1].onclick = maxima;
@@ -517,7 +517,7 @@
   function totem(de) {
     const d = document.createElement('div');
     d.id = 'totem';
-    d.innerHTML = `<div class="tt"><span>totem.exe</span><button type="button" aria-label="${en() ? 'Close the prototype' : 'Fechar o protótipo'}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7l-7 7"/></svg></button></div><iframe title="${en() ? 'Prototype' : 'Protótipo'}" src="prototipo/index.html"></iframe>`;
+    d.innerHTML = `<div class="tt"><span>totem.exe</span><button type="button" aria-label="${en() ? 'Close the prototype' : 'Fechar o protótipo'}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7l-7 7"/></svg></button></div><iframe title="${en() ? 'Prototype' : 'Protótipo'}" name="casa" src="prototipo/"></iframe>`;
     const fecha = () => {
       removeEventListener('keydown', tecla, true);
       d.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: CALMO ? 1 : 180, fill: 'forwards' }).onfinish = () => {
@@ -544,7 +544,7 @@
     (e) => {
       const a = e.target.closest?.('a[href]');
       if (!a || e.defaultPrevented || !casa || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-      if (B.mold && a.matches('.teste')) {
+      if (a.matches('.teste')) {
         e.preventDefault();
         return totem(a);
       }

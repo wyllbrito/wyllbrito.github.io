@@ -26,7 +26,7 @@
     <meta property="og:locale" content="pt_BR" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Mesma análise de visitas do restante do site -->
-    <script src="../medicao.js?v=20261231-1"></script>
+    <script src="../medicao.js?v=20261231-2"></script>
     <script>
       gtag('event', 'page_view', {
         send_to: 'G-CJ2NC0T4LF',
@@ -56,7 +56,6 @@
       })();
     </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Fondamento&family=Inter:wght@600;700&family=Oranienbaum&family=Petrona:wght@700&family=Roboto:ital,wght@1,300&display=swap"
@@ -66,6 +65,11 @@
     <link rel="stylesheet" href="../amplia.css?v=2" />
     <link rel="stylesheet" href="pagina.css?v=11" />
     <link rel="stylesheet" href="../barra.css?v=2" />
+    <!-- Elevador: a mesma página serve aos dois portfólios. Aberta dentro do elevador, ganha a abertura dele. -->
+    <script>
+      if (window.name === 'casa' && parent !== window) document.write('<script src="../elevador/projeto.js?v=3605ceb2"><\/script>');
+    </script>
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap" rel="stylesheet" />
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -148,7 +152,7 @@
               <h2 data-en="My role">Meu papel</h2>
               <p>End-to-end UX Designer</p>
             </div>
-            <div>
+            <div class="no-pe">
               <h2 data-en="Year">Ano de realização</h2>
               <p>2026</p>
             </div>
@@ -1202,6 +1206,9 @@
     <script src="numeros.js?v=5"></script>
     <script src="../fita.js?v=1"></script>
     <script src="../menu.js?v=6"></script>
-    <script src="../barra.js?v=2"></script>
+    <script src="../barra.js?v=3"></script>
+    <script>
+      window.Elevador?.abre();
+    </script>
   </body>
 </html>
