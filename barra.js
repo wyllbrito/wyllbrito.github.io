@@ -1,19 +1,21 @@
-/* A barra de rolagem da página inicial: um elevador com a setinha dentro. No fim da página ela sai, acena e leva junto quem clicar. */
+/* A barra de rolagem do portfólio, na página inicial e nos projetos: um elevador com a setinha dentro. Parada, ela
+   encolhe. No fim da página a setinha sai, acena e leva junto quem clicar. */
 (() => {
   const raiz = document.documentElement,
+    casa = new URL('elevador/', document.currentScript.src).href,
     calmo = matchMedia('(prefers-reduced-motion: reduce)'),
     en = () => raiz.lang.startsWith('en');
   const b = document.createElement('div');
   b.id = 'barra';
-  b.innerHTML = `<div class="poco"></div><div class="viagem"><div class="cabine"><div class="caixa"><i></i><i></i></div>
-<a class="visita" href="elevador/" inert><svg viewBox="-55 -136 110 140" aria-hidden="true"><g class="gente"><path class="traco membro perna" d="M-5-24Q-8-12-8-2h-3"/><path class="traco membro perna" d="M5-24Q8-12 8-2h5"/><g transform="rotate(-7 0 -22)"><path class="traco membro" d="M-10-36Q-20-34-23-22"/><path class="traco corpo" d="M0-94 33-37 11.500-41 9.500-22h-19L-11.500-41-33-37Z"/><g class="rosto"><g class="olhos"><ellipse cx="-7.500" cy="-54" rx="3.200" ry="4.400"/><ellipse cx="7.500" cy="-54" rx="3.200" ry="4.400"/></g><path class="traco" style="stroke-width:2.6" d="M-3.500-46.500Q0-42.500 3.500-46.500"/></g><path class="traco membro baixo" d="M10-36Q22-34 24-22"/><path class="traco membro oi" d="M10-36Q32-38 34-72"/></g></g></svg></a></div></div>`;
+  b.innerHTML = `<div class="b-poco"></div><div class="b-viagem"><div class="b-cabine"><div class="b-fio"></div><div class="b-cheia"><div class="b-caixa"><i></i><i></i></div>
+<a class="b-visita" href="${casa}" inert><svg viewBox="-55 -136 110 140" aria-hidden="true"><g class="b-gente"><path class="b-traco b-membro b-perna" d="M-5-24Q-8-12-8-2h-3"/><path class="b-traco b-membro b-perna" d="M5-24Q8-12 8-2h5"/><g transform="rotate(-7 0 -22)"><path class="b-traco b-membro" d="M-10-36Q-20-34-23-22"/><path class="b-traco b-corpo" d="M0-94 33-37 11.500-41 9.500-22h-19L-11.500-41-33-37Z"/><g class="b-rosto"><g class="b-olhos"><ellipse cx="-7.500" cy="-54" rx="3.200" ry="4.400"/><ellipse cx="7.500" cy="-54" rx="3.200" ry="4.400"/></g><path class="b-traco" style="stroke-width:2.6" d="M-3.500-46.500Q0-42.500 3.500-46.500"/></g><path class="b-traco b-membro b-baixo" d="M10-36Q22-34 24-22"/><path class="b-traco b-membro b-oi" d="M10-36Q32-38 34-72"/></g></g></svg></a></div></div></div>`;
   document.body.append(b);
   raiz.classList.add('tem-barra');
-  const poco = b.querySelector('.poco'),
-    viagem = b.querySelector('.viagem'),
-    cabine = b.querySelector('.cabine'),
-    caixa = b.querySelector('.caixa'),
-    visita = b.querySelector('.visita');
+  const poco = b.querySelector('.b-poco'),
+    viagem = b.querySelector('.b-viagem'),
+    cabine = b.querySelector('.b-cabine'),
+    caixa = b.querySelector('.b-caixa'),
+    visita = b.querySelector('.b-visita');
 
   const escreve = () =>
     visita.setAttribute('aria-label', en() ? 'This portfolio, in the elevator version' : 'Este portfólio, na versão do elevador');
@@ -24,12 +26,11 @@
   function mede() {
     let teto = 0,
       chao = 0;
-    for (const e of document.querySelectorAll('header, nav')) {
-      if (getComputedStyle(e).position != 'fixed' && getComputedStyle(e).position != 'sticky') continue;
-      const r = e.getBoundingClientRect();
-      if (!r.height || r.height > innerHeight / 3) continue;
-      if (r.bottom < innerHeight / 2) teto = Math.max(teto, r.bottom);
-      else chao = Math.max(chao, innerHeight - r.top);
+    // o lugar deles, mesmo quando estão recolhidos: nos projetos os menus somem durante a leitura
+    for (const e of document.querySelectorAll('#main-header nav, #site, body > nav:not(#partes)')) {
+      if (getComputedStyle(e).position != 'fixed' || !e.offsetHeight) continue;
+      if (e.offsetTop < innerHeight / 2) teto = Math.max(teto, e.offsetTop + e.offsetHeight);
+      else chao = Math.max(chao, innerHeight - e.offsetTop);
     }
     b.style.setProperty('--teto', Math.round(teto + 8) + 'px');
     b.style.setProperty('--chao', Math.round(chao) + 'px');
@@ -41,26 +42,25 @@
   /* a cabine acompanha a rolagem; onde o navegador sabe fazer isso sozinho, não há script no caminho */
   const resta = () => raiz.scrollHeight - innerHeight;
   const sozinha = CSS.supports('animation-timeline: scroll()') && !calmo.matches;
-  b.classList.toggle('linha', sozinha);
+  b.classList.toggle('b-linha', sozinha);
   function anda() {
     const p = Math.min(1, Math.max(0, scrollY / Math.max(1, resta())));
     poco.style.setProperty('--p', p);
     viagem.style.transform = `translateY(${p * 100}%)`;
     cabine.style.transform = `translateY(${-p * 100}%)`;
   }
-  const toque = matchMedia('(hover: none), (pointer: coarse)');
+  /* e só fica inteira enquanto a página corre */
   let para = 0,
     correndo = false;
   function rola() {
     if (!sozinha) anda();
-    if (!toque.matches) return;
-    if (!correndo) b.classList.add('correndo');
+    if (!correndo) b.classList.add('b-correndo');
     correndo = true;
     clearTimeout(para);
     para = setTimeout(() => {
       correndo = false;
-      b.classList.remove('correndo');
-    }, 700);
+      b.classList.remove('b-correndo');
+    }, 800);
   }
   addEventListener('scroll', rola, { passive: true });
   if (!sozinha) {
@@ -76,12 +76,12 @@
   pe.append(fim);
   let passo = 0;
   function sai(v) {
-    if (b.classList.contains('indo') || b.classList.contains('fora') == v) return;
+    if (b.classList.contains('b-indo') || b.classList.contains('b-fora') == v) return;
     clearTimeout(passo);
-    b.classList.toggle('fora', v);
+    b.classList.toggle('b-fora', v);
     visita.inert = !v;
-    b.classList.add('andando');
-    passo = setTimeout(() => b.classList.remove('andando'), calmo.matches ? 0 : v ? 800 : 420);
+    b.classList.add('b-andando');
+    passo = setTimeout(() => b.classList.remove('b-andando'), calmo.matches ? 0 : v ? 800 : 420);
   }
   new IntersectionObserver(([e]) => (e.intersectionRatio > 0.8 ? sai(true) : e.isIntersecting || sai(false)), {
     threshold: [0, 0.85],
@@ -92,13 +92,13 @@
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || calmo.matches) return;
     e.preventDefault();
     clearTimeout(passo);
-    b.classList.remove('fora');
-    b.classList.add('indo', 'andando');
+    b.classList.remove('b-fora');
+    b.classList.add('b-indo', 'b-andando');
     setTimeout(() => (location.href = visita.href), 1140);
   });
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    b.classList.remove('indo', 'andando');
+    b.classList.remove('b-indo', 'b-andando');
     sai(resta() - scrollY < 30);
   });
 
@@ -109,13 +109,18 @@
       h = cabine.offsetHeight;
     scrollTo({ top: ((y - r.top) / (r.height - h)) * resta(), behavior: jeito });
   };
-  caixa.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
-    e.preventDefault();
-    pega = e.clientY - caixa.getBoundingClientRect().top;
-    caixa.setPointerCapture(e.pointerId);
-  });
-  caixa.addEventListener('pointermove', (e) => pega != null && leva(e.clientY - pega, 'instant'));
-  for (const f of ['pointerup', 'pointercancel']) caixa.addEventListener(f, () => (pega = null));
-  poco.addEventListener('pointerdown', (e) => e.button || leva(e.clientY - cabine.offsetHeight / 2, calmo.matches ? 'instant' : 'smooth'));
+  // quem mira no traço, colado na borda, também pega a cabine
+  for (const e of [caixa, poco]) {
+    e.addEventListener('pointerdown', (v) => {
+      if (v.button) return;
+      const r = cabine.getBoundingClientRect();
+      if (v.clientY < r.top || v.clientY > r.bottom) return leva(v.clientY - r.height / 2, calmo.matches ? 'instant' : 'smooth');
+      v.preventDefault();
+      pega = v.clientY - r.top;
+      e.setPointerCapture(v.pointerId);
+      b.classList.add('b-pega');
+    });
+    e.addEventListener('pointermove', (v) => pega != null && leva(v.clientY - pega, 'instant'));
+    for (const f of ['pointerup', 'pointercancel']) e.addEventListener(f, () => ((pega = null), b.classList.remove('b-pega')));
+  }
 })();

@@ -1,5 +1,8 @@
 /* Projeto Avança em uma tela só. No computador, tudo é posicionado na medida da arte original
    (1999 de largura): --u é um ponto dela. No celular, as mesmas peças seguem em coluna. */
+:root {
+  --cabine: #2f7f86;
+}
 @font-face {
   font-family: Urbanist;
   src: url(p/urbanist.woff2) format("woff2");

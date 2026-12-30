@@ -6,6 +6,7 @@
   initial-value: 0px;
 }
 :root {
+  --cabine: #f95419;
   --p-fundo: #1f1f1f;
   --p-letra: #fff;
   --p-aqui: #f95419;

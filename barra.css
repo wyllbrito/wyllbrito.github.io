@@ -1,6 +1,8 @@
-/* A barra de rolagem da página inicial: um elevador com a setinha dentro. No fim da página ela sai e acena. */
+/* A barra de rolagem do portfólio: um elevador com a setinha dentro. Parada, encolhe até virar um traço na borda; abre
+   quando a página anda ou o mouse chega. No fim da página ela sai e acena. */
 html.tem-barra {
   scrollbar-width: none;
+  scrollbar-gutter: auto;
 }
 html.tem-barra::-webkit-scrollbar {
   display: none;
@@ -20,28 +22,81 @@ html.tem-barra::-webkit-scrollbar {
   width: var(--cl);
   pointer-events: none;
 }
+/* nos projetos ela fica abaixo do menu, e some na experiência em tela cheia */
+#site ~ #barra {
+  z-index: 5;
+}
+.montagem #barra {
+  display: none;
+}
 .dark #barra {
   --tinta: #0b0c0b;
   --folha: #f3eee3;
 }
-/* o cabo e o trilho, que também aceita o clique */
-#barra .poco {
+/* o cabo e o trilho, que também aceita o clique: encolhido, ele só ocupa a faixa de uma barra comum */
+#barra .b-poco {
   position: absolute;
   inset: 0 -7px 0 0;
-  overflow: hidden;
+  clip-path: inset(0 0 0 17px);
   pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.3s;
 }
-#barra .poco::before {
+#barra:is(:hover, .b-correndo, .b-pega) .b-poco {
+  clip-path: inset(0);
+  opacity: 1;
+}
+/* no fim, sem o cabo riscando as capas */
+#barra.b-fora .b-poco {
+  opacity: 0;
+}
+/* o traço e a cabine inteira ocupam o mesmo lugar, e um vira o outro */
+#barra .b-fio {
+  position: absolute;
+  top: 3px;
+  bottom: 5px;
+  right: -3px;
+  width: 5px;
+  border-radius: 3px;
+  background: var(--cabine, #3f8a3d);
+  box-shadow: 0 0 0 1px rgb(251 247 238 / 0.4);
+  transition: opacity 0.2s 0.12s;
+}
+.dark #barra .b-fio {
+  box-shadow: none;
+}
+#barra .b-cheia {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(3px) scale(0.2, 0.8);
+  transform-origin: 100% 50%;
+  transition:
+    transform 0.34s cubic-bezier(0.5, 0, 0.2, 1),
+    opacity 0.16s 0.16s;
+}
+#barra:is(:hover, .b-correndo, .b-pega, .b-fora, .b-andando, .b-indo) .b-cheia {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.24s cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 0.1s;
+}
+#barra:is(:hover, .b-correndo, .b-pega, .b-fora, .b-andando, .b-indo) .b-fio {
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+#barra .b-poco::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 calc(var(--cl) / 2 - 0.5px);
   width: 1px;
-  background: currentColor;
-  opacity: 0.3;
+  background: rgb(21 23 28 / 0.34);
+  box-shadow: 1px 0 rgb(251 247 238 / 0.34);
   /* o cabo só existe acima da cabine: cresce conforme ela desce */
   transform: translateY(calc((var(--p, 0) - 1) * 100%));
 }
-#barra.linha .poco::before {
+#barra.b-linha .b-poco::before {
   animation: barra-cabo linear both;
   animation-timeline: scroll(root);
 }
@@ -54,20 +109,20 @@ html.tem-barra::-webkit-scrollbar {
   }
 }
 /* desce a altura toda do poço; a cabine desconta a própria altura e nunca passa do chão */
-#barra .viagem {
+#barra .b-viagem {
   position: absolute;
   inset: 0;
 }
-#barra .cabine {
+#barra .b-cabine {
   position: absolute;
   inset: 0 0 auto;
   height: var(--ca);
 }
-#barra.linha .viagem {
+#barra.b-linha .b-viagem {
   animation: barra-desce linear both;
   animation-timeline: scroll(root);
 }
-#barra.linha .cabine {
+#barra.b-linha .b-cabine {
   animation: barra-sobe linear both;
   animation-timeline: scroll(root);
 }
@@ -81,26 +136,30 @@ html.tem-barra::-webkit-scrollbar {
     transform: translateY(-100%);
   }
 }
-#barra .caixa {
+#barra .b-caixa {
   position: absolute;
   inset: 0 0 2px;
   overflow: hidden;
   border: 1.5px solid var(--tinta);
   border-radius: 6px;
-  background: #3f8a3d;
-  box-shadow: 2px 2px 0 var(--tinta);
+  background: var(--cabine, #3f8a3d);
+  /* o fio claro em volta só se nota sobre os cenários escuros dos projetos */
+  box-shadow:
+    2px 2px 0 var(--tinta),
+    0 0 0 1px rgb(251 247 238 / 0.6),
+    2px 2px 0 1px rgb(251 247 238 / 0.6);
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
 }
-.dark #barra .caixa {
+.dark #barra .b-caixa {
   border-color: #dfe8d9;
   box-shadow: none;
 }
-#barra .caixa:active {
+#barra .b-caixa:active {
   cursor: grabbing;
 }
-#barra .caixa i {
+#barra .b-caixa i {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -108,28 +167,28 @@ html.tem-barra::-webkit-scrollbar {
   background: var(--folha);
   transition: transform 0.4s cubic-bezier(0.5, 0, 0.2, 1);
 }
-#barra .caixa i:first-child {
+#barra .b-caixa i:first-child {
   left: 0;
   transform: translateX(-101%);
   border-right: 0.75px solid var(--tinta);
 }
-#barra .caixa i:last-child {
+#barra .b-caixa i:last-child {
   right: 0;
   transform: translateX(101%);
   border-left: 0.75px solid var(--tinta);
 }
-#barra.fora .caixa i {
+#barra.b-fora .b-caixa i {
   transform: none;
   transition-delay: 0.38s;
 }
 /* ao ser chamada: as portas abrem, ela entra, fecham na frente dela e o elevador desce */
-#barra.indo .caixa i {
+#barra.b-indo .b-caixa i {
   animation: barra-porta 0.78s cubic-bezier(0.4, 0, 0.3, 1) both;
 }
-#barra .caixa i:first-child {
+#barra .b-caixa i:first-child {
   --abre: -101%;
 }
-#barra .caixa i:last-child {
+#barra .b-caixa i:last-child {
   --abre: 101%;
 }
 @keyframes barra-porta {
@@ -144,7 +203,7 @@ html.tem-barra::-webkit-scrollbar {
 }
 
 /* a setinha */
-#barra .visita {
+#barra .b-visita {
   position: absolute;
   left: 50%;
   bottom: 3px;
@@ -156,66 +215,66 @@ html.tem-barra::-webkit-scrollbar {
   transition: transform 0.42s cubic-bezier(0.5, 0, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
 }
-#barra.fora .visita {
+#barra.b-fora .b-visita {
   bottom: 0;
   transform: translateX(calc((var(--cl) + var(--va) * 0.8) / -2 - 3px));
   transition-duration: 0.8s;
   pointer-events: auto;
 }
-#barra .visita svg {
+#barra .b-visita svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-#barra .traco {
+#barra .b-traco {
   fill: none;
   stroke: var(--tinta);
   stroke-width: 5.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.dark #barra .traco.membro {
+.dark #barra .b-traco.b-membro {
   stroke: #f3eee3;
 }
-#barra .corpo {
+#barra .b-corpo {
   fill: #fff;
   stroke-width: 6;
 }
-#barra .rosto {
+#barra .b-rosto {
   fill: var(--tinta);
 }
-#barra .olhos {
+#barra .b-olhos {
   transform-origin: 0 -54px;
 }
-#barra .oi {
+#barra .b-oi {
   display: none;
   transform-origin: 10px -36px;
 }
-#barra .perna {
+#barra .b-perna {
   transform-origin: 0 -24px;
 }
-#barra.fora:not(.andando) .oi {
+#barra.b-fora:not(.b-andando) .b-oi {
   display: inline;
   animation: barra-oi 3.6s 0.1s ease-in-out infinite;
 }
-#barra.fora:not(.andando) .baixo {
+#barra.b-fora:not(.b-andando) .b-baixo {
   display: none;
 }
-#barra .visita:is(:hover, :focus-visible) .oi {
+#barra .b-visita:is(:hover, :focus-visible) .b-oi {
   animation-duration: 0.9s !important;
   animation-name: barra-oi2 !important;
 }
-#barra.fora .olhos {
+#barra.b-fora .b-olhos {
   animation: barra-pisca 4.3s linear infinite;
 }
-#barra.andando .perna {
+#barra.b-andando .b-perna {
   animation: barra-passo 0.26s ease-in-out infinite alternate;
 }
-#barra.andando .perna + .perna {
+#barra.b-andando .b-perna + .b-perna {
   animation-direction: alternate-reverse;
 }
-#barra.andando .gente {
+#barra.b-andando .b-gente {
   animation: barra-pulinho 0.26s ease-in-out infinite;
 }
 @keyframes barra-oi {
@@ -268,26 +327,26 @@ html.tem-barra::-webkit-scrollbar {
     transform: translateY(-4px);
   }
 }
-#barra .visita:focus-visible {
-  outline: 2px solid #3f8a3d;
+#barra .b-visita:focus-visible {
+  outline: 2px solid var(--cabine, #3f8a3d);
   outline-offset: 3px;
   border-radius: 8px;
 }
-#barra.indo .visita {
+#barra.b-indo .b-visita {
   opacity: 0;
   transition:
     transform 0.42s cubic-bezier(0.5, 0, 0.3, 1),
     opacity 0.12s 0.6s;
 }
-#barra.indo .cabine {
+#barra.b-indo .b-cabine {
   translate: 0 130%;
   transition: translate 0.34s 0.8s cubic-bezier(0.6, 0, 0.9, 0.5);
 }
-#barra.indo {
+#barra.b-indo {
   clip-path: inset(-100px -20px 0 -300px);
 }
 
-/* no toque ela é só um sinal: aparece enquanto a página corre e fica no fim */
+/* no toque ela é só um sinal: não recebe o dedo, a não ser a setinha no fim */
 @media (hover: none), (pointer: coarse) {
   #barra {
     --cl: 19px;
@@ -295,24 +354,21 @@ html.tem-barra::-webkit-scrollbar {
     --va: 58px;
     --dentro: 0.41;
     right: 4px;
-    opacity: 0;
-    transition: opacity 0.4s 0.5s;
   }
-  #barra:is(.correndo, .fora, .indo, .andando) {
-    opacity: 1;
-    transition: opacity 0.15s;
+  #barra .b-fio {
+    right: -2px;
+    width: 4px;
   }
-  #barra :is(.poco, .caixa) {
+  #barra :is(.b-poco, .b-caixa) {
     pointer-events: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #barra :is(.visita, .caixa i, .cabine),
-  #barra {
+  #barra :is(.b-visita, .b-caixa i, .b-cabine, .b-cheia, .b-fio, .b-poco) {
     transition-duration: 0.01s !important;
     transition-delay: 0s !important;
   }
-  #barra :is(.oi, .olhos, .perna, .gente) {
+  #barra :is(.b-oi, .b-olhos, .b-perna, .b-gente) {
     animation: none !important;
   }
 }

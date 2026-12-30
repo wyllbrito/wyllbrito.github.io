@@ -62,7 +62,6 @@ const E = {
   todos: ['Meus projetos', 'My projects'],
   v1: ['Primeira versão do portfólio', 'First version of the portfolio'],
   rec: ['O Wyll está no térreo', 'Wyll is on the ground floor'],
-  arte: ['Paisagem e monitor gerados com\u00a0IA.', 'Landscape and monitor generated with\u00a0AI.'],
 };
 // títulos, descrições e tags são os do portfólio 1. n: nome curto, das pastas; r: título; s: descrição, com *destaques*; c: a mesma, curta; a: andar; co: lugar no andar das explorações; vd: a capa tem vídeo
 const P = [
