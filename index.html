@@ -280,6 +280,70 @@
         animation: wb-coin-flip 1.4s cubic-bezier(0.65, 0, 0.35, 1) 1;
       }
 
+      .wordmark-abbreviation {
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+
+      .wordmark-abbreviation.fundo {
+        transform: translate(2px, 2px) scale(0.93);
+        text-shadow: 0 0 0 var(--sombra-letra);
+        transition-duration: 0.7s;
+      }
+
+      .portas {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        overflow: hidden;
+        visibility: hidden;
+      }
+
+      .portas i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50.1%;
+        background:
+          linear-gradient(90deg, rgb(0 0 0 / 0.5), transparent 9%, transparent 91%, rgb(0 0 0 / 0.42)),
+          repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+          linear-gradient(180deg, #a9aca9, #8a8e8a 46%, #6f736f);
+        transition: transform 0.62s cubic-bezier(0.7, 0, 0.25, 1);
+      }
+
+      .portas i:first-child {
+        left: 0;
+        transform: translateX(-101%);
+      }
+
+      .portas i:last-child {
+        right: 0;
+        transform: translateX(101%);
+      }
+
+      .portas::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #0a0a0c;
+        opacity: 0;
+        transition: opacity 0.3s 0.72s;
+      }
+
+      .portas.fecha {
+        visibility: visible;
+      }
+
+      .portas.fecha i {
+        transform: none;
+      }
+
+      .portas.fecha::after {
+        opacity: 1;
+      }
+
       /* Mesma família de "etiqueta" do WB, só que contida — para as palavras em
            destaque de "Sobre mim" e "Contato", que antes eram só um preenchimento
            verde liso. Reaproveita a sombra sólida do sistema de papel do site. */
@@ -2641,6 +2705,49 @@
           wb.addEventListener('animationend', () => wb.classList.remove('is-flipping'));
         });
         if (CHEGADA === 'inicio') girar();
+
+        // toque longo
+        const destino = 'elevador/';
+        let espera = 0,
+          portas = null;
+        const solta = () => {
+          clearTimeout(espera);
+          marcas.forEach((wb) => wb.classList.remove('fundo'));
+        };
+        const entra = () => {
+          solta();
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void (location.href = destino);
+          portas = document.createElement('div');
+          portas.className = 'portas';
+          portas.innerHTML = '<i></i><i></i>';
+          document.body.append(portas);
+          void portas.offsetWidth;
+          portas.classList.add('fecha');
+          setTimeout(() => (location.href = destino), 1040);
+        };
+        marcas.forEach((wb) => {
+          wb.addEventListener('pointerdown', (e) => {
+            if (e.button || portas) return;
+            wb.classList.add('fundo');
+            espera = setTimeout(entra, 850);
+          });
+          for (const tipo of ['pointerup', 'pointerleave', 'pointercancel']) wb.addEventListener(tipo, solta);
+          wb.addEventListener('contextmenu', (e) => e.preventDefault());
+          wb.addEventListener(
+            'click',
+            (e) => {
+              if (!portas) return;
+              e.preventDefault();
+              e.stopImmediatePropagation();
+            },
+            true,
+          );
+        });
+        window.addEventListener('pageshow', (e) => {
+          if (!e.persisted || !portas) return;
+          portas.remove();
+          portas = null;
+        });
       })();
     </script>
     <script>

@@ -1,0 +1,168 @@
+{
+  "projetos": [
+    {
+      "titulo": {
+        "pt": "Otimizando UX em uma cafeteria to-go",
+        "en": "Optimizing UX in a to-go coffee shop"
+      },
+      "tag": [
+        {
+          "pt": "Estudo de caso em UX",
+          "en": "UX Case Study"
+        }
+      ],
+      "descricao": {
+        "pt": "Como utilizei conhecimentos em arquitetura da informação para redesenhar o aplicativo de autoatendimento da cafeteria e *reduzir pela metade um fluxo exaustivo de 12 telas*, sob a perspectiva de quem atua na linha de frente do café.",
+        "en": "How I applied information architecture to redesign a coffee shop self-service app, *cutting an exhausting 12-screen flow in half*, from the perspective of a front-line barista."
+      },
+      "capa": "capas/cafeteria-to-go.webp",
+      "secao": "principal",
+      "endereco": "cafeteria-to-go/"
+    },
+    {
+      "titulo": {
+        "pt": "Elaine Marcante",
+        "en": "Elaine Marcante"
+      },
+      "tag": [
+        {
+          "pt": "Identidade Visual",
+          "en": "Visual Identity"
+        },
+        {
+          "pt": "Editorial",
+          "en": "Editorial"
+        },
+        {
+          "pt": "Interativo",
+          "en": "Interactive"
+        }
+      ],
+      "descricao": {
+        "pt": "*E-book real e identidade visual* com logomarca, aplicações e conceitos para uma empreendedora no segmento de árvores de Natal. Projeto acadêmico pela matéria de “Projeto Empreendedor”, na faculdade de Design.",
+        "en": "*Real e-book and visual identity* including a logo, applications and concepts for an entrepreneur in the Christmas tree business. Academic project for the “Entrepreneurial Project” course in the Design program."
+      },
+      "capa": "capas/elainemarcante.webp",
+      "secao": "principal",
+      "endereco": "elainemarcante/",
+      "fala": {
+        "pt": "eu amei o e-⁠book que você criou… até me emocionei",
+        "en": "I loved the e-⁠book you made… I even got emotional",
+        "autor_pt": "Elaine, cliente",
+        "autor_en": "Elaine, client"
+      }
+    },
+    {
+      "titulo": {
+        "pt": "WAP Deck",
+        "en": "WAP Deck"
+      },
+      "tag": [
+        {
+          "pt": "Design de Produto",
+          "en": "Product Design"
+        },
+        {
+          "pt": "Pesquisa",
+          "en": "Research"
+        }
+      ],
+      "descricao": {
+        "pt": "Smart speaker *com assistente de voz própria, luz personalizável e base de carregamento magnética*, criado em grupo para a WAP. Os requisitos vieram de 16 entrevistas presenciais e 38 respostas online. Projeto acadêmico, apresentado à empresa.",
+        "en": "Smart speaker *with its own voice assistant, customizable light and a magnetic charging base*, created by a team for WAP. The requirements came from 16 in-person interviews and 38 online responses. Academic project, presented to the company."
+      },
+      "capa": "capas/wap-deck.webp",
+      "secao": "principal",
+      "endereco": "wap-deck/"
+    },
+    {
+      "titulo": {
+        "pt": "SKAMBO",
+        "en": "SKAMBO"
+      },
+      "tag": [
+        {
+          "pt": "Branding",
+          "en": "Branding"
+        },
+        {
+          "pt": "Interativo",
+          "en": "Interactive"
+        }
+      ],
+      "descricao": {
+        "pt": "Marca de skate com arte brasileira que *nasce em Recife e anda em Curitiba*, o mesmo caminho que eu fiz. Projeto acadêmico de Branding.",
+        "en": "Skateboarding brand built on Brazilian art, *born in Recife and riding in Curitiba*, the same path I took. Academic Branding project."
+      },
+      "capa": "capas/skambo.jpg",
+      "secao": "principal",
+      "endereco": "skambo/"
+    },
+    {
+      "titulo": {
+        "pt": "TudoGostoso (Sprint)",
+        "en": "TudoGostoso (Sprint)"
+      },
+      "tag": [
+        {
+          "pt": "Estudo de caso em UX",
+          "en": "UX Case Study"
+        },
+        {
+          "pt": "Onboarding",
+          "en": "Onboarding"
+        }
+      ],
+      "descricao": {
+        "pt": "Projeto desenvolvido como um exercício proposto durante processo da Apple Developer Academy, *feito em apenas 1 dia*. O objetivo principal não foi o refinamento visual, mas sim treinar a velocidade de execução em pesquisa e a capacidade de reconhecer e seguir o processo Double Diamond.",
+        "en": "Project developed as an exercise during the Apple Developer Academy selection process, *completed in just one day*. The primary goal was not visual refinement, but rather practicing execution speed in research and the ability to recognize and follow the “Double Diamond” design process."
+      },
+      "capa": "capas/tudogostoso.jpg",
+      "secao": "exploracoes",
+      "endereco": "tudogostoso/"
+    },
+    {
+      "titulo": {
+        "pt": "Solace",
+        "en": "Solace"
+      },
+      "tag": [
+        {
+          "pt": "Design de Produto",
+          "en": "Product Design"
+        }
+      ],
+      "descricao": {
+        "pt": "Projeto universitário de *desenvolvimento de mobiliário* com base em briefing, pesquisa, dados ergonômicos e outras metodologias de design.",
+        "en": "University *furniture design project* based on a brief, research, ergonomic data and other design methodologies."
+      },
+      "capa": "capas/solace.webp",
+      "secao": "exploracoes",
+      "endereco": "solace/"
+    },
+    {
+      "titulo": {
+        "pt": "Avança",
+        "en": "Avança"
+      },
+      "tag": [
+        {
+          "pt": "Processo de Aprendizagem",
+          "en": "Apprenticeship Process"
+        }
+      ],
+      "descricao": {
+        "pt": "Meu *primeiro projeto completo como designer*, de 2022. Uma apresentação em tela contínua, feita no curso de aprendizagem da ESPRO, e o começo da estética que sigo desenvolvendo.",
+        "en": "My *first complete project as a designer*, from 2022. A presentation on one continuous canvas, made during the ESPRO apprenticeship course, and the start of the aesthetic I keep developing."
+      },
+      "bonus": {
+        "pt": "Onde tudo começou",
+        "en": "Where it all began"
+      },
+      "capa": "capas/avanca.webp",
+      "capa_ajuste": "preencher",
+      "secao": "exploracoes",
+      "endereco": "avanca/"
+    }
+  ]
+}
