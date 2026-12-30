@@ -314,6 +314,10 @@ function desliga(e) {
 $('#wb').addEventListener('click', desliga);
 
 /* ---------- textos do contato ---------- */
+const CREDITO = [
+  ['Direção criativa, design e fotografias: Wyllams\u00a0Brito.', 'Código e animação com apoio de IA.'],
+  ['Creative direction, design and photography: Wyllams\u00a0Brito.', 'Code and animation with AI support.'],
+];
 // o monitor é um modelo 3D com licença CC BY 4.0, que pede autoria, link e aviso de que foi adaptado
 const MONITOR = () => {
   const a = (u, s) => `<a href="${u}" target=_blank rel=noopener>${s}</a>`;
@@ -323,7 +327,7 @@ function escreve() {
   contato.innerHTML = `<h2>${t(HOME['contact-title']).replace(') ', ')<br>')}</h2><p>${t(HOME['contact-desc'])}</p>
 <button class="mail" id=mail><span class=en>wyllbrito@outlook.com</span><b><i>${t(HOME['contact-copy'])}</i><i>${L ? 'Email copied' : 'E-mail copiado'}</i></b></button>
 <div class=lk><a href="https://www.linkedin.com/in/wyllamsbrito/" target=_blank rel=noopener>LinkedIn</a><a href="${CV()}" target=_blank rel=noopener>${L ? 'Download résumé (PDF)' : 'Baixar currículo (PDF)'}</a></div>
-<div class=pe><button id=sobe>${L ? 'Back to top' : 'Voltar ao início'}</button><small>${t(HOME['footer-rights'])}<br>${t(HOME['footer-credit'])}${cel ? '' : `<br>${MONITOR()}`}</small><a class=wbm aria-label="${t(E.v1)}"><img src="i/wb.webp" alt="" draggable=false></a></div>`;
+<div class=pe><button id=sobe>${L ? 'Back to top' : 'Voltar ao início'}</button><small><span>${t(HOME['footer-rights'])}</span>${CREDITO[L].map((s) => `<span>${s}</span>`).join('')}${cel ? '' : `<span>${MONITOR()}</span>`}</small><a class=wbm aria-label="${t(E.v1)}"><img src="i/wb.webp" alt="" draggable=false></a></div>`;
   const wm = $('.wbm', contato),
     wb = $('#wb');
   wm.href = wb.href;

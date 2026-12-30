@@ -142,7 +142,7 @@ const branco = folha(4, 4, (x) => {
 /* ---------- papel de parede: uma foto por andar, do dia para a noite ---------- */
 // fotos tiradas pelo Wyll. Cada uma tem dois cortes: deitado para o computador e em pé (-c) para o celular.
 // Em cada corte, [y, t]: a linha y da foto fica na altura t da tela (as duas de 0 a 1). Nas pontas, y é o chão onde a setinha pisa.
-// veu: quanto a foto escurece atrás do texto do projeto
+// veu: quanto a foto escurece atrás do texto do projeto; zoom: só no celular, para a rua subir até o cartão de contato
 const FOTOS = [
   { n: 'rio', pc: [0.7, 0.9], cel: [0.5, 0.5] },
   { n: 'vale', pc: [0.45, 0.45], cel: [0.5, 0.5], veu: 0.86 },
@@ -154,7 +154,7 @@ const FOTOS = [
   {
     n: 'rua',
     pc: [0.75, 0.78],
-    cel: [0.47, 0.42],
+    cel: [0.47, 0.4216], zoom: 1.2,
     luz: {
       pc: [
         [0.4545, 0.305, 0.028],
@@ -189,7 +189,7 @@ const vizinhas = () => FOTOS.map((f, i) => i).sort((a, b) => Math.abs(a - S) - M
 const enquadra = (f, W, H, A) => {
   const [w, h] = cel ? [800, 1600] : [1600, 900],
     [fy, ty] = cel ? f.cel : f.pc,
-    s = Math.max((W * 1.02) / w, (H + 28) / h);
+    s = Math.max((W * 1.02) / w, (H + 28) / h) * ((cel && f.zoom) || 1);
   return { w: w * s, h: h * s, x: (W - w * s) / 2, y: lim(A * ty - fy * h * s, H + 14 - h * s, -14), chao: fy * h * s };
 };
 
