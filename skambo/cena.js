@@ -2,7 +2,7 @@
 // Tudo é função de est.t, a parada atual com fração: cada quadro pode ser desenhado em qualquer ordem.
 import * as T from 'three';
 import { TRAJETOS, PARA, pose, meu } from './bonde.js?v=7';
-import { $, $$, calmo, raiz, corpo, en, L_, trocas, lista, rabisca, abre } from './comum.js?v=5';
+import { $, $$, calmo, raiz, corpo, en, L_, trocas, lista, rabisca, abre } from './comum.js?v=6';
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   mix = (a, b, k) => a + (b - a) * k;
 const suave = (x) => x * x * x * (x * (x * 6 - 15) + 10);

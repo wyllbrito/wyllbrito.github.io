@@ -4054,16 +4054,11 @@
 .perto-qr .s-embalagem .titulo {
   opacity: 0;
 }
-/* Imagens em tela cheia: o visualizador com a cara do projeto. A moldura das cartas não fica no caminho do clique. */
+/* Imagens em tela cheia: o visualizador com a cara do projeto. */
 .lb {
   --lb-fundo: #0d020b;
   --lb-marca: #ff00d2;
   --lb-fonte: "Sofia Sans Semi Condensed", system-ui, sans-serif;
-}
-.placas,
-.vaga:after,
-.ficha:after {
-  pointer-events: none;
 }
 .vivo .cena.on [data-amplia] {
   pointer-events: auto;

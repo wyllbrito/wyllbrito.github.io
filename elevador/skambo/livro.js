@@ -1,6 +1,6 @@
 // A página do projeto: o vídeo da abertura, o brandbook em folhas que se cobrem, o evento que corre para o lado
 // e a entrada e a saída da montagem em 3D, que só é baixada por quem entra nela.
-import { $, $$, calmo, raiz, corpo, en, L_, trocas, lista, rabisca, abre, arq, idioma, ler } from './comum.js?v=5';
+import { $, $$, calmo, raiz, corpo, en, L_, trocas, lista, rabisca, abre, arq, idioma, ler } from './comum.js?v=6';
 const caixa = $('#ver'),
   P = Object.fromEntries(PARADAS.map((s) => [s.id, s])),
   T_ = (pt, eng) => (en() ? eng : pt),
@@ -38,7 +38,7 @@ const circulos = () => {
 /* ---------- as folhas ---------- */
 // Uma página só: cada folha vai até a borda, com o papel do projeto por baixo, e a seguinte sobe e cobre a anterior.
 const im = (n, w, h, alt, cls = '') =>
-  `<img class="${cls}"${alt && !n.endsWith('-logo') ? ' data-amplia' : ''} src="p/${n}.webp" alt="${alt ? L_(alt) : ''}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
+  `<img class="${cls}" src="p/${n}.webp" alt="${alt ? L_(alt) : ''}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false">`;
 const tit = (pt, eng, cls = '') => {
   const t = T_(pt, eng),
     q = t.split('|');
@@ -624,14 +624,7 @@ function leva(y) {
   );
   addEventListener('keydown', (e) => {
     const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
-    if (
-      !s ||
-      !vale(e) ||
-      e.altKey ||
-      e.metaKey ||
-      e.target.closest?.('input,select,textarea' + (e.key === ' ' ? ',button,a,[data-amplia]' : ''))
-    )
-      return;
+    if (!s || !vale(e) || e.altKey || e.metaKey || e.target.closest?.('input,select,textarea' + (e.key === ' ' ? ',button,a' : ''))) return;
     const y = mira ?? scrollY,
       p = seguinte(y, s);
     if (fora(y) || p == null) return;
@@ -719,7 +712,7 @@ function rotulos() {
     );
 }
 const adianta = () => {
-  for (const f of ['cena.js?v=17', 'lib/three.module.min.js', 'lib/three.core.min.js'])
+  for (const f of ['cena.js?v=18', 'lib/three.module.min.js', 'lib/three.core.min.js'])
     document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: f }));
 };
 // O convite cresce até ocupar a tela inteira e só então a cena assume, no mesmo enquadramento do vídeo
@@ -750,7 +743,7 @@ async function monta() {
   for (const x of [window.clarity, window.gtag]) x?.('event', 'montar_skate');
   try {
     const primeira = !cena,
-      m = await (cena ||= import('./cena.js?v=17'));
+      m = await (cena ||= import('./cena.js?v=18'));
     if (!primeira && !lista()) m.retoma();
     $('#folhas h1')?.focus({ preventScroll: true });
   } catch (e) {

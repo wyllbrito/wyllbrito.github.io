@@ -1,4 +1,5 @@
 :root {
+  --cabine: #0b7a4b;
   --verde: #024128;
   --fundo: #01301e;
   --lima: #e2f7bb;
@@ -1833,10 +1834,4 @@ dialog .quadro {
   .palco.on {
     transition: none;
   }
-}
-/* Imagens em tela cheia, com as cores do projeto */
-.lb {
-  --lb-fundo: #0a1610;
-  --lb-marca: var(--lima);
-  --lb-fonte: Satoshi, "Helvetica Neue", Arial, system-ui, sans-serif;
 }

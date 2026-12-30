@@ -1,6 +1,7 @@
 /* Solace: o relatório e o memorial em texto, com o próprio móvel em 3D mostrando as sete etapas de uso.
    Cinza frio, manchas de cor e o preto e branco do tecido vêm das pranchas; não mudam com o tema. */
 :root {
+  --cabine: #d99a1c;
   --p-fundo: #2b2c2d;
   --p-letra: #eef0f2;
   --p-aqui: #e3e7eb;

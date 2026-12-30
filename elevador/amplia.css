@@ -1,8 +1,8 @@
 /* Imagens em tela cheia (amplia.js). Cada projeto pode trocar o fundo, a cor da miniatura atual e a letra do título. */
-:is(img, div, figure)[data-amplia] {
+img[data-amplia] {
   cursor: zoom-in;
 }
-:is(img, div, figure)[data-amplia]:focus-visible {
+img[data-amplia]:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
