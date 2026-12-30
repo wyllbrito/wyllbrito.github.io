@@ -9,6 +9,11 @@ const Gente = (() => {
   caixa.hidden = true;
   caixa.innerHTML = `<div class="cp">${COPO}</div><div class="cp">${COPO}</div><div class="cs voce">${SETA}<div class="eti"><b></b><span></span></div></div><div class="cs wyll">${SETA}<div class="eti"><b>wyll</b><span></span></div></div><svg id="tim" viewBox="-50 -50 100 100"><path d="M0-22v-17M19-11l15-9M-19-11l-15-9M19 11l13 8M-19 11l-13 8"/></svg>`;
   $('#tela').append(caixa);
+  // o café de quem está com o mouse passa por trás do cartão e da carta, visto através do vidro
+  const atras = document.createElement('div');
+  atras.id = 'atras';
+  atras.setAttribute('aria-hidden', 'true');
+  $('#contato').before(atras);
   const [c1, c2, eV, eW, tim] = caixa.children;
   const raio = tim.cloneNode(true);
   raio.id = '';
@@ -71,6 +76,7 @@ const Gente = (() => {
       z = M.z;
     G = cel ? 1 : Math.max(1, z);
     caixa.style.setProperty('--g', G);
+    atras.style.setProperty('--g', G);
     // contato pode estar entrando: usa a posição final dele, que não depende da animação
     ar = cel
       ? { x0: 16, y0: 18, x1: M.Wr - M.EW * z - 14, y1: Math.max(200, Math.min(p.top - b.top, M.Hr * 0.56) - 8) }
@@ -131,6 +137,7 @@ const Gente = (() => {
     if (rato) [v.x, v.y] = p;
     v.e.classList.toggle('mouse', !!rato && !fora);
     caixa.classList.toggle('ui', !!rato && sobreUI);
+    atras.classList.toggle('sob', sobreUI);
     const p1 = pulo();
     poe(v, v.x, v.y - p1);
     const g1 = p1 && fo > 1 ? Math.sin((fe / PU) * Math.PI) * 9 : 0;
@@ -365,7 +372,6 @@ const Gente = (() => {
       q = [w.x, w.y];
       f = 5;
       if (brinda > 1.3 && toque > 1.7) brinda = 0;
-      diz = t(E.m[8]);
     }
     if (tg > 0.6 && tg < 2.35) diz = t(E.m[5]);
     else if (tg > 2.5 && tg < 3.85) diz = t(E.m[6]);
@@ -421,7 +427,8 @@ const Gente = (() => {
       c.k += c.vk * dt;
       const g = lim(c.vx * 0.028, -24, 24) * (1 - up) - lado * up * (12 + jun * 8);
       c.e.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${g.toFixed(1)}deg) scale(${(c.k * (1 + up * 0.18)).toFixed(3)})`;
-      c.e.classList.toggle('meu', o == v);
+      const tras = o == v && !!rato;
+      if (tras != !!c.tras) (c.tras = tras) ? atras.append(c.e) : caixa.prepend(c.e);
       c.e.classList.toggle('chao', !o);
     });
   }

@@ -369,20 +369,57 @@ function sobre() {
 }
 cartaB.onclick = () => Carta.abre(cartaB.getBoundingClientRect());
 
-/* ---------- projetos: a janela cresce e vira a página ---------- */
+/* ---------- projetos ----------
+   A janela da página sai de cima da janela do monitor e desliza até o lugar dela. Quem se mexe é a janela de verdade,
+   em tamanho cheio: nenhuma foto é esticada. */
 const proj = $('#proj'),
-  capa = $('#capa');
-let quadroP = null,
-  anP = null;
-const curvaA = 'cubic-bezier(.6,.02,.16,1)';
+  barraP = $('#abrindo'),
+  palco = $('#palco');
+let quadroP = null;
+// a imagem da capa na janela i, em px da página
 function retTela(i) {
   const [x, y] = lugar(i),
     v = T.x.jan[i].v,
+    w = P[i].ex && !cel ? Math.min(v.w, (v.h * 16) / 9) : v.w,
     p = naTela(x + v.x, y + v.y),
-    q = naTela(x + v.x + v.w, y + v.y + v.h);
+    q = naTela(x + v.x + w, y + v.y + v.h);
   return [M.x + p[0], M.y + p[1], q[0] - p[0], q[1] - p[1]];
 }
-const caixa = ([x, y, w, h]) => ({ left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+// o monitor chega um pouco mais perto enquanto a página entra, e se afasta na volta
+function chega(r, sim) {
+  if (CALMO) return;
+  palco.style.transformOrigin = `${r[0] + r[2] / 2}px ${r[1] + r[3] / 2}px`;
+  const k = [{ transform: 'none' }, { transform: `scale(${cel ? 1.05 : 1.08})` }];
+  palco.animate(sim ? k : k.reverse(), { duration: sim ? 520 : 460, easing: sim ? 'cubic-bezier(.4,0,.2,1)' : 'cubic-bezier(.2,.7,.2,1)' });
+}
+function espera(r) {
+  barraP.style.cssText = `left:${r[0]}px;top:${r[1] + r[3] - 4}px;width:${r[2]}px`;
+  barraP.getAnimations().forEach((a) => a.cancel());
+  barraP.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 260, fill: 'both' });
+  barraP.firstChild.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(.92)' }], { duration: 3200, delay: 200, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'both' });
+}
+// quando a página avisa que está pronta, ela entra por cima
+function recebe(i) {
+  const q = quadroP;
+  let foi = 0;
+  q.pronto = () => {
+    if (foi++ || q != quadroP) return;
+    const r = retTela(i);
+    q.title = t(P[i].n);
+    q.contentWindow.postMessage({ casa: 'entra', vt: K.C[P[i].id]?.v?.currentTime || 0, de: r }, '*');
+    barraP.getAnimations().forEach((a) => a.cancel());
+    // a página põe a janela no ponto de partida antes de aparecer
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        q.classList.add('on');
+        chega(r, true);
+        parado = true;
+        for (const p of P) K.toca(p, false);
+        q.focus();
+      }),
+    );
+  };
+}
 function abre(i, deHist) {
   if (aberto >= 0) return;
   P[i].min = 0;
@@ -393,38 +430,20 @@ function abre(i, deHist) {
   if (!deHist) passoH('pushState', { p: i }, '#' + p.id);
   tamH = history.length;
   foto = () => {
-    const r = retTela(i),
-      dp = vidro.width / M.Wr;
-    capa.width = r[2] * dp;
-    capa.height = r[3] * dp;
-    capa.getContext('2d').drawImage(vidro, (r[0] - M.x) * dp, (r[1] - M.y) * dp, r[2] * dp, r[3] * dp, 0, 0, capa.width, capa.height);
     proj.hidden = false;
-    proj.className = 'e' + p.e;
     quadroP = document.createElement('iframe');
     quadroP.title = t(p.n);
     quadroP.name = 'casa';
     quadroP.allow = 'fullscreen; accelerometer; gyroscope; autoplay; clipboard-write';
     quadroP.src = p.id + '/index.html';
     proj.prepend(quadroP);
-    const tm = CALMO ? 1 : 620;
-    const cheio = [0, 0, innerWidth, innerHeight];
-    anP = capa.animate([{ ...caixa(r), opacity: 1 }, { ...caixa(cheio), opacity: 1 }], { duration: tm, easing: curvaA, fill: 'forwards' });
-    let foi = 0;
-    const mostra = () => {
-      if (foi++ || !quadroP) return;
-      const f = () => {
-        quadroP?.classList.add('on');
-        quadroP?.contentWindow.postMessage({ casa: 'entra', vt: K.C[p.id]?.v?.currentTime || 0 }, '*');
-        for (const q of P) K.toca(q, false);
-        capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 60, fill: 'forwards' });
-        quadroP?.focus();
-        parado = true;
-      };
-      anP.playState == 'finished' ? f() : (anP.onfinish = f);
-    };
-    quadroP.pronto = mostra;
-    quadroP.addEventListener('load', () => setTimeout(mostra, 3600));
-    setTimeout(mostra, 7000);
+    espera(retTela(i));
+    recebe(i);
+    const q = quadroP;
+    q.addEventListener('load', () => setTimeout(() => q.pronto(), 3600), { once: true });
+    setTimeout(() => q.pronto(), 7000);
+    // no celular o monitor descansa, e a página carrega com a máquina livre
+    if (cel) parado = true;
   };
   gira();
 }
@@ -443,7 +462,7 @@ function fecha(f) {
     fechaJa();
   }
 }
-/* de um projeto direto para outro: a casa troca de andar por trás */
+/* de um projeto direto para outro: aparece o andar do outro, e a janela dele entra */
 function troca(id) {
   const j = P.findIndex((p) => p.id == id);
   if (j < 0 || aberto < 0 || !quadroP) return;
@@ -454,29 +473,16 @@ function troca(id) {
   Vel = 0;
   passoH('replaceState', { p: j }, '#' + id);
   const q = quadroP;
-  q.classList.remove('on');
   parado = false;
   foto = () => {
-    const [x, y, w, h] = retTela(j),
-      dp = vidro.width / M.Wr;
-    capa.width = w * dp;
-    capa.height = h * dp;
-    capa.getContext('2d').drawImage(vidro, (x - M.x) * dp, (y - M.y) * dp, w * dp, h * dp, 0, 0, capa.width, capa.height);
-    proj.className = 'e' + P[j].e;
-    capa.animate([{ ...caixa([0, 0, innerWidth, innerHeight]), opacity: 0 }, { ...caixa([0, 0, innerWidth, innerHeight]), opacity: 1 }], { duration: CALMO ? 1 : 320, fill: 'forwards' }).onfinish = () => {
-      let foi = 0;
-      q.pronto = () => {
-        if (foi++) return;
-        q.title = t(P[j].n);
-        q.classList.add('on');
-        q.contentWindow.postMessage({ casa: 'entra' }, '*');
-        capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 60, fill: 'forwards' });
-        q.focus();
-        parado = true;
-      };
+    q.classList.remove('on');
+    setTimeout(() => {
+      if (q != quadroP) return;
+      espera(retTela(j));
+      recebe(j);
       q.contentWindow.location.replace(new URL(id + '/index.html', location.href));
       setTimeout(() => q.pronto(), 5000);
-    };
+    }, CALMO ? 1 : 240);
   };
   gira();
 }
@@ -495,23 +501,29 @@ function fechaJa() {
   parado = false;
   gira();
   const r = retTela(i),
-    tm = CALMO ? 1 : 480;
-  quadroP?.classList.remove('on');
-  capa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.min(tm, 160), fill: 'forwards' });
-  const a = capa.animate([caixa([0, 0, innerWidth, innerHeight]), caixa(r)], { duration: tm, delay: CALMO ? 0 : 90, easing: curvaA, fill: 'forwards' });
-  a.onfinish = () => {
-    quadroP?.remove();
-    quadroP = null;
-    capa.getAnimations().forEach((q) => q.cancel());
-    proj.hidden = true;
-    aberto = -1;
-    fechando = false;
-    poe();
-    HT.find((h) => h.id == 'j' + i)?.e.focus({ preventScroll: true });
-    const f = depois;
-    depois = null;
-    f?.();
-  };
+    q = quadroP;
+  barraP.getAnimations().forEach((a) => a.cancel());
+  if (q?.classList.contains('on')) {
+    q.contentWindow.postMessage({ casa: 'sai', para: r }, '*');
+    q.classList.add('sai');
+    q.classList.remove('on');
+    chega(r, false);
+  }
+  setTimeout(
+    () => {
+      q?.remove();
+      quadroP = null;
+      proj.hidden = true;
+      aberto = -1;
+      fechando = false;
+      poe();
+      HT.find((h) => h.id == 'j' + i)?.e.focus({ preventScroll: true });
+      const f = depois;
+      depois = null;
+      f?.();
+    },
+    CALMO ? 20 : 430,
+  );
 }
 addEventListener('popstate', (e) => {
   if (Carta.aberta) Carta.fechaJa();

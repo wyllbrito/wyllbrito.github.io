@@ -456,34 +456,48 @@
   });
   new MutationObserver(() => setTimeout(mede, 30)).observe(raiz, { attributes: true, attributeFilter: ['lang'] });
 
-  /* ---------- chegada ---------- */
+  /* ---------- chegada e saída ----------
+     A janela desliza de onde estava no monitor até aqui, e volta para lá. Só a posição e o tamanho mudam, nunca o desenho. */
+  // onde a janela precisa estar para a imagem dela cobrir o retângulo r
+  function sobreRet(r) {
+    const b = cv.getBoundingClientRect(),
+      a = ab.getBoundingClientRect(),
+      s = r[2] / b.width;
+    ab.style.transformOrigin = `${b.left - a.left}px ${b.top - a.top}px`;
+    const dy = innerWidth < 900 ? 0 : (r[3] - b.height * s) / 2;
+    return `translate(${r[0] - b.left}px,${r[1] + dy - b.top}px) scale(${s})`;
+  }
   let foi = false;
-  function entra() {
+  function entra(de) {
     if (foi) return;
     foi = true;
     const fim = () => raiz.classList.remove('ab-cheio', 'ab-vai');
-    raiz.classList.add('ab-vai');
     comecou = true;
     espera = casa && !CALMO ? 2.3 : 1.2;
     if (CALMO) vaiPara(-1, 0.001);
     acorda();
     if (CALMO || !raiz.classList.contains('ab-cheio') || !v) return fim();
-    const b = cv.getBoundingClientRect(),
-      s = Math.max(innerWidth / b.width, innerHeight / b.height) * 1.02,
-      dx = innerWidth / 2 - (b.left + b.width / 2),
-      dy = innerHeight / 2 - (b.top + b.height / 2);
-    // a origem é o centro da imagem, não o da janela
-    const r = ab.getBoundingClientRect();
-    ab.style.transformOrigin = `${b.left + b.width / 2 - r.left}px ${b.top + b.height / 2 - r.top}px`;
-    ab.getAnimations().forEach((a) => a.cancel());
-    ab.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transform: 'none' }], { duration: 900, delay: 120, fill: 'backwards', easing: 'cubic-bezier(.6,.02,.16,1)' });
-    setTimeout(() => raiz.classList.remove('ab-cheio'), 60);
-    setTimeout(fim, 1700);
+    if (de) ab.animate([{ transform: sobreRet(de) }, { transform: 'none' }], { duration: 640, delay: 60, fill: 'backwards', easing: 'cubic-bezier(.4,.04,.1,1)' });
+    // dois quadros parada no ponto de partida, até a casa mostrar a página
+    setTimeout(() => {
+      raiz.classList.add('ab-vai');
+      raiz.classList.remove('ab-cheio');
+    }, 60);
+    setTimeout(fim, 1300);
+  }
+  function sai(para) {
+    vid?.pause();
+    if (CALMO || !v) return;
+    raiz.classList.add('ab-sai');
+    // rolada para baixo, a janela já não está à vista: a página só se apaga
+    if (scrollY < ab.offsetHeight * 0.6 && !max) ab.animate([{ transform: 'none' }, { transform: sobreRet(para) }], { duration: 400, fill: 'forwards', easing: 'cubic-bezier(.4,.04,.1,1)' });
   }
   addEventListener('message', (e) => {
-    if (e.source != casa || e.data?.casa != 'entra') return;
+    if (!casa || e.source != casa) return;
+    if (e.data?.casa == 'sai') return sai(e.data.para);
+    if (e.data?.casa != 'entra') return;
     if (vid && e.data.vt) vid.currentTime = e.data.vt; // a capa continua do ponto em que estava
-    entra();
+    entra(e.data.de);
   });
 
   (async () => {
@@ -492,13 +506,6 @@
     await Promise.race([Promise.all([document.fonts.load('600 15px G').catch(() => 0), carregou(AT), c.im.decode ? c.im.decode().catch(() => 0) : 0]), new Promise((r) => setTimeout(r, 3500))]);
     if (c.im.width) c.ok = c.k = 1;
     mede();
-    if (raiz.classList.contains('ab-cheio')) {
-      const b = cv.getBoundingClientRect(),
-        r = ab.getBoundingClientRect(),
-        s = Math.max(innerWidth / b.width, innerHeight / b.height) * 1.02;
-      ab.style.transformOrigin = `${b.left + b.width / 2 - r.left}px ${b.top + b.height / 2 - r.top}px`;
-      ab.animate([{ transform: `translate(${innerWidth / 2 - b.left - b.width / 2}px,${innerHeight / 2 - b.top - b.height / 2}px) scale(${s})` }], { duration: 1, fill: 'forwards' });
-    }
     acorda();
     diz({ casa: 'pronto', id: B.id });
     if (!casa) entra();

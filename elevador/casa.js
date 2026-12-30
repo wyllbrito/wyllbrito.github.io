@@ -51,10 +51,9 @@ const E = {
     ['a fila tá grande', 'the line is so long'],
     ['peguei dois', 'got two'],
     ['acho que tô te vendo', 'i think i can see you'],
-    ['opa, achei você', 'hey, found you'],
+    ['eba! te achei', 'yay! found you'],
     ['esse é seu', 'this one is yours'],
-    ['escrevi uma carta também', 'i wrote you a letter too'],
-    ['cuidado, tá quente', 'careful, it’s hot'],
+    ['a carta é pra você também :)', 'the letter is for you too :)'],
   ],
   eu: ['Brindar com Wyll', 'Toast with Wyll'],
   min: ['Minimizar', 'Minimize'],
@@ -412,10 +411,26 @@ function caixasDeSom(so) {
     x.fillRect(esq ? w - 4.2 : 3, 0, 1.2, h);
   }
 }
+/* Com a tela parada, a nitidez é toda; enquanto ela anda, a cena é desenhada com menos pontos e com o tubo simples.
+   NV é o nível do movimento, medido no aparelho e lembrado na próxima visita. */
+const NIVEL = [1, 0.8, 0.66, 0.54, 0.44];
+let NV = null,
+  LV = false;
 function qualidade() {
-  M.fw = Math.round((M.W * DQ * QL) / 2) * 2;
-  M.fh = Math.round((M.H * DQ * QL) / 2) * 2;
-  g.quadros(M.fw, M.fh);
+  if (NV == null) {
+    const n = parseInt(guarda('casa-nv'));
+    NV = n >= 0 && n < NIVEL.length ? n : cel ? 2 : 0;
+  }
+  const q = LV ? Math.min(QL, NIVEL[NV]) : QL;
+  M.fw = Math.round((M.W * DQ * q) / 2) * 2;
+  M.fh = Math.round((M.H * DQ * q) / 2) * 2;
+  if (LV) g.quadros(...['W', 'H'].map((k) => Math.round((M[k] * DQ * QL) / 2) * 2)); // o conjunto grande vem antes: o pequeno se mede por ele
+  g.quadros(M.fw, M.fh, +LV);
+}
+function leve(on) {
+  if (on == LV) return;
+  LV = on;
+  qualidade();
 }
 
 /* ---------- desenha todas as peças de interface uma vez ---------- */
@@ -1101,7 +1116,8 @@ function pinta(dt) {
   }
   /* vidro: guarda o fundo desfocado antes de pôr as janelas */
   const usaV = q[3] > 0.01;
-  if (usaV) g.fundoVidro();
+  // andando, o fundo do vidro é refeito um quadro sim, um não
+  if (usaV && !(LV && NV && ++vidroN & 1)) g.fundoVidro();
   /* janelas dos projetos */
   const c = cam(S);
   if (S > 0.001 || liga > 0.9)
@@ -1110,7 +1126,8 @@ function pinta(dt) {
       if (i == 0) y += (1 - pa(CALMO ? 9 : liga, 1.2, 1.7, sa)) * 60;
       const f = 1 - lim(Math.abs(S - p.a) / 0.8);
       p.mk = CALMO ? +!!p.min : lim((p.mk ?? 0) + (p.min ? dt : -dt) / 0.36);
-      K.toca(p, f > 0.45 && p.mk < 1 && !CALMO);
+      // o vídeo só começa quando a tela para: abrir um no meio do caminho engasga o celular
+      K.toca(p, (LV ? !!K.C[p.id]?.on : true) && f > 0.45 && p.mk < 1 && !CALMO);
       if (y > A || y < -h0 - 30) return;
       const J = X.jan[i],
         v = J.v;
@@ -1129,8 +1146,8 @@ function pinta(dt) {
         if (c1 > c0) {
           g.corte(r.x, c0, r.w, c1 - c0);
           const mu = mix(0.42, 1, f),
-            pt = Math.max(1, Math.round(DQ * QL)),
-            op = { al, mu, dt, pt, zoom: 1 + 0.03 * h * f };
+            pt = Math.max(1, Math.round(M.fw / W)),
+            op = { al, mu, dt, pt, zoom: 1 + 0.03 * h * f, quieto: LV };
           const hc = (r.w * 9) / 16,
             sob = r.h - hc;
           if (cel && !p.ex && sob > 52 * e) {
@@ -1224,7 +1241,7 @@ function pinta(dt) {
   Recado.pinta(e);
   /* tubo */
   const lz = CALMO ? 1 : liga < 0.1 ? 0 : lim((liga - 0.1) / 0.35) * (0.82 + 0.18 * Math.sin(liga * 60) * (liga < 0.7 ? 1 : 0) + (liga > 0.7 ? 0.18 : 0));
-  g.termina({ reflexo: REF, mx: mxs, my: mys, K: KC(), an: mix(1, 0.26, sa(lim(S / FIM))) * (cel ? 0.8 : 1), li: Math.min(1, lz), gl: Math.max(glitch, CALMO ? 0 : (1 - pa(liga, 0.2, 0.9)) * 1.6), t: tempo, per: M.per });
+  g.termina({ reflexo: REF, mx: mxs, my: mys, K: KC(), leve: LV && NV > 0, an: mix(1, 0.26, sa(lim(S / FIM))) * (cel ? 0.8 : 1), li: Math.min(1, lz), gl: Math.max(glitch, CALMO ? 0 : (1 - pa(liga, 0.2, 0.9)) * 1.6), t: tempo, per: M.per });
 }
 
 /* ---------- o visitante: passeia pelos andares e é puxado de volta para o elevador ---------- */
@@ -1580,6 +1597,8 @@ let REF = null;
 
 /* ---------- relógio geral ---------- */
 let quadro = 0,
+  vidroN = 0,
+  medeLV = false,
   lento = 0,
   medidos = 0,
   soma = 0,
@@ -1594,6 +1613,7 @@ function anima(n) {
     dt = Math.min(0.05, cru / 1000);
   // parada, a cena roda em meia velocidade de quadros para poupar a máquina
   const quieto = S == Alvo && !Vel && !arr && liga > 3 && performance.now() - mexeu > 900 && !(tg > 0 && tg < 12) && !passeando() && !Recado.mexendo() && (Bar == 0 || Bar == 1);
+  leve(!CALMO && liga > 3 && (Math.abs(S - Alvo) > 0.012 || Math.abs(Vel) > 0.09));
   Gente.anda((n - (Gente.ult || n)) / 1000);
   Gente.ult = n;
   if (quieto && cru < 26) return;
@@ -1608,12 +1628,22 @@ function anima(n) {
     f();
   }
   // se a máquina não acompanhar, desenha com menos pontos
-  if (!quieto && liga > 3) {
-    soma += cru;
-    if (++medidos == 45) {
-      const m = soma / 45;
-      if (m > 24 && QL > 0.6) {
-        QL = Math.max(0.58, QL - 0.16);
+  if (LV != medeLV) {
+    medeLV = LV;
+    soma = 0;
+    medidos = -2; // os dois primeiros quadros depois da troca não contam
+  } else if (!quieto && liga > 3 && cru < 400) {
+    if (++medidos > 0) soma += cru;
+    if (medidos == (LV ? 14 : 40)) {
+      const m = soma / medidos;
+      if (LV && m > 20.5 && NV < NIVEL.length - 1) {
+        // quanto mais longe dos 60, maior o passo
+        NV = Math.min(NIVEL.length - 1, NV + (m > 34 ? 2 : 1));
+        guarda('casa-nv', NV);
+        qualidade();
+      } else if (!LV && m > 34 && QL > 0.7) {
+        // parada, ela quase não perde nitidez: primeiro cai o ritmo
+        QL = Math.max(cel ? 0.8 : 0.66, QL - 0.17);
         qualidade();
       }
       soma = medidos = 0;

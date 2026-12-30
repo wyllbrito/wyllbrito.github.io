@@ -700,6 +700,22 @@
         opacity: 0.16;
         mix-blend-mode: screen;
       }
+      /* No celular o papel fica igual sem mistura nem desfoque, e a rolagem fica leve. A altura é a da tela sem a barra
+         de endereço, para nada ser redesenhado quando ela some. */
+      @media (pointer: coarse) {
+        #ambient-grid,
+        #grain-overlay {
+          bottom: auto;
+          height: 100lvh;
+        }
+        #ambient-grid {
+          filter: none;
+        }
+        #grain-overlay,
+        .dark #grain-overlay {
+          mix-blend-mode: normal;
+        }
+      }
 
       /* Mesma trama de papel do fundo, só que com opacidade já embutida no
            SVG (em vez de um overlay por cima): dá pra recortar dentro de
@@ -1466,6 +1482,7 @@
     </style>
     <!-- Classes Tailwind pré-geradas (fonte em _build/). Fica depois do <style> para manter a mesma prioridade do antigo CDN. -->
     <link rel="stylesheet" href="site.css?v=20261226-1" />
+    <link rel="stylesheet" href="barra.css?v=1" />
   </head>
 
   <body
@@ -2648,6 +2665,7 @@
     <script src="projetos.js?v=20261231-1"></script>
     <script src="textos.js?v=20261231-2"></script>
     <script src="menu.js?v=6"></script>
+    <script src="barra.js?v=1" defer></script>
 
     <script>
       // Ajusta somente o wordmark à largura disponível, mantendo uma única linha.
@@ -2827,8 +2845,12 @@
           dark = root.classList.contains('dark');
         }
         function resize() {
-          width = Math.max(1, root.clientWidth || innerWidth);
-          height = Math.max(1, innerHeight);
+          const l = Math.max(1, root.clientWidth || innerWidth),
+            a = Math.max(1, fine.matches ? innerHeight : canvas.clientHeight);
+          // No celular, a barra de endereço que some muda a janela, mas não a grade.
+          if (!fine.matches && l === width && a === height) return;
+          width = l;
+          height = a;
           const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2400000 / (width * height)));
           canvas.width = Math.round(width * dpr);
           canvas.height = Math.round(height * dpr);
@@ -2854,7 +2876,7 @@
           waves.length = 0;
           current.scroll = target.scroll = scrollY;
           inputVelocity.scroll = 0;
-          previousRowShift = Math.floor((current.scroll * (fine.matches ? 0.04 : 0.015)) / spacing);
+          previousRowShift = Math.floor((current.scroll * (fine.matches ? 0.04 : 0)) / spacing);
           updateColor();
           wake();
         }
@@ -2883,7 +2905,7 @@
         }
         function deform(now, dt) {
           // Keep scroll coordinates continuous; wrapping only happens in offscreen rows.
-          const scrollOffset = current.scroll * (fine.matches ? 0.04 : 0.015);
+          const scrollOffset = current.scroll * (fine.matches ? 0.04 : 0);
           const phase = -scrollOffset;
           const rowShift = Math.floor(scrollOffset / spacing);
           const rowDelta = rowShift - previousRowShift;
@@ -3106,6 +3128,7 @@
         window.addEventListener(
           'scroll',
           () => {
+            if (!fine.matches) return; // no toque a grade não anda com a página: a rolagem fica toda para o conteúdo
             target.scroll = scrollY;
             wake();
           },

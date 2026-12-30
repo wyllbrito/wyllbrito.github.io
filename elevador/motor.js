@@ -86,6 +86,20 @@ s+=(1.-s)*.10*exp(-abs(d+1.)/2.2)*smoothstep(.0,1.,v.x-v.y+.4);
 vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
       VS,
     );
+  // o mesmo tubo com um terço das leituras, para quando a tela está andando
+  const PTL = prog(
+    `in vec2 v;uniform sampler2D t,bl,rf;uniform vec2 z,m;uniform float K,an,li,tm,per,gl;out vec4 o;
+void main(){vec2 c=v*2.-1.,k=c*c;vec2 q=c*(1.+K*vec2(.044*k.y*(.45+.55*k.x),.064*k.x*(.45+.55*k.y)));vec2 u=q*.5+.5;u.y=1.-u.y;float rr=dot(k,k);
+if(gl>0.)u.x+=an*gl*(fract(sin(dot(vec2(floor(u.y*90.),floor(tm*24.)),vec2(12.9898,78.233)))*43758.5453)-.5)*.03;
+vec3 s=texture(t,u).rgb,bb=texture(bl,u).rgb;s+=bb*(1.-.82*min(bb,1.))*mix(.3,.62,an)*(1.-s*.55);
+float l=dot(s,vec3(.3,.59,.11));s=mix(s,mix(vec3(l),s,.86)*vec3(1.035,1.,.915)+vec3(.022,.018,.004),an);
+float y=mod(gl_FragCoord.y,per)/per;s*=1.-an*.17*smoothstep(.35,1.,y)*(1.-l*.45);
+float R=mix(14.,24.,K);vec2 h=abs(q)*z*.5-z*.5+R;float d=length(max(h,0.))+min(max(h.x,h.y),0.)-R;float e=max(-d,0.);
+float w=clamp(rr*.5,0.,1.);s*=(1.-(.16+.26*an)*w*w)*(1.-.5*exp(-e/7.))*(1.-smoothstep(-1.6,1.2,d))*li;
+vec3 f=texture(rf,v*.94+.03+m*.012).rgb;s+=(1.-s)*f*mix(.45,.9,an);
+vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
+    VS,
+  );
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -216,8 +230,10 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.scissor(Math.round(x * e), Math.round((G.H - y - h) * e), Math.max(0, Math.round(w * e)), Math.max(0, Math.round(h * e)));
   };
   /* quadros internos: um grande, suavizado, e três pequenos para o brilho e para o vidro */
+  // e o mesmo conjunto em tamanho menor, para o movimento: trocar de um para o outro não cria nada de novo
   let F = null,
     velhos = [];
+  const FS = [null, null];
   const alvo = (w, h) => {
     const t = gl.createTexture(),
       b = gl.createFramebuffer();
@@ -241,9 +257,10 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     return { t, b, w, h };
   };
   const solta = (a) => a && (gl.deleteTexture(a.t), gl.deleteFramebuffer(a.b));
-  G.quadros = (w, h) => {
-    if (F && F.w == w && F.h == h) return;
-    if (F) velhos.push({ F, n: 3 });
+  G.quadros = (w, h, i = 0) => {
+    const de = FS[i];
+    if (de && de.w == w && de.h == h) return (F = de);
+    if (de) velhos.push({ F: de, n: 3 });
     const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)),
       r = gl.createRenderbuffer(),
       a = gl.createFramebuffer();
@@ -256,7 +273,8 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH24_STENCIL8, w, h);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, st);
     const p = (k) => [Math.max(8, w >> k), Math.max(8, h >> k)];
-    F = { w, h, r, a, s: st, x: alvo(w, h), b1: alvo(...p(2)), b2: alvo(...p(2)), v1: alvo(...p(3)), v2: alvo(...p(3)) };
+    // k: quanto este conjunto é menor que o outro, para o brilho e o vidro terem a mesma largura
+    F = FS[i] = { w, h, r, a, s: st, k: i && FS[0] ? w / FS[0].w : 1, x: alvo(w, h), b1: alvo(...p(2)), b2: alvo(...p(2)), v1: alvo(...p(3)), v2: alvo(...p(3)) };
   };
   // os quadros trocados só são soltos alguns quadros depois
   const varre = () => {
@@ -290,6 +308,7 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, F.x.b);
     gl.blitFramebuffer(0, 0, F.w, F.h, 0, 0, F.w, F.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   };
+  const JOGA = [gl.COLOR_ATTACHMENT0, gl.DEPTH_STENCIL_ATTACHMENT];
   G.comeca = (W, H, esc) => {
     G.W = W;
     G.H = H;
@@ -299,15 +318,16 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.viewport(0, 0, F.w, F.h);
     gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    // limpar tudo evita que a placa do celular traga da memória o quadro passado
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
   };
   // guarda o que já foi desenhado, desfocado, para as janelas de vidro
   G.fundoVidro = () => {
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     resolve();
-    borra(F.x.t, F.v1, 1.6, 0, 0);
-    borra(F.v1.t, F.v2, 0, 1.6, 0);
+    borra(F.x.t, F.v1, 1.6 * F.k, 0, 0);
+    borra(F.v1.t, F.v2, 0, 1.6 * F.k, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, F.a);
     gl.viewport(0, 0, F.w, F.h);
     gl.enable(gl.BLEND);
@@ -328,13 +348,15 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     resolve();
-    borra(F.x.t, F.b1, 1, 0, 0.62);
-    borra(F.b1.t, F.b2, 0, 1, 0);
-    borra(F.b2.t, F.b1, 2.3, 0, 0);
-    borra(F.b1.t, F.b2, 0, 2.3, 0);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, JOGA); // já copiado: não precisa ser guardado
+    const k = F.k;
+    borra(F.x.t, F.b1, k, 0, 0.62);
+    borra(F.b1.t, F.b2, 0, k, 0);
+    borra(F.b2.t, F.b1, 2.3 * k, 0, 0);
+    borra(F.b1.t, F.b2, 0, 2.3 * k, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height);
-    const u = usa(PT);
+    const u = usa(o.leve ? PTL : PT);
     liga(0, F.x.t);
     liga(1, F.b2.t);
     liga(2, o.reflexo);
@@ -342,7 +364,7 @@ vec2 b=(1.-abs(c))*z*.5;s*=1.-.5*exp(-min(b.x,b.y*1.1)/9.);o=vec4(s,1);}`,
     gl.uniform1i(u.bl, 1);
     gl.uniform1i(u.rf, 2);
     gl.uniform2f(u.z, G.W, G.H);
-    gl.uniform2f(u.px, 1 / F.w, 1 / F.h);
+    if (u.px) gl.uniform2f(u.px, 1 / F.w, 1 / F.h);
     gl.uniform2f(u.m, o.mx || 0, o.my || 0);
     gl.uniform1f(u.K, o.K);
     gl.uniform1f(u.an, o.an);

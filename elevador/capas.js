@@ -53,11 +53,11 @@ window.Capas = (g, P) => {
     c.ti = 1;
     const i = new Image();
     i.crossOrigin = 'anonymous';
-    i.onload = () => (c.tt = g.tex(i, 1));
+    i.onload = () => i.decode().catch(() => 0).then(() => (c.tt = g.tex(i, 1)));
     i.src = `i/t-${p.id}.webp`;
   }
   // desenha em r, cobrindo tudo; cy diz que altura da imagem fica no centro
-  function desenha(p, r, { al = 1, mu = 1, zoom = 1, dt = 0, cy = 0.5, pt = 2, inteira = 0 }) {
+  function desenha(p, r, { al = 1, mu = 1, zoom = 1, dt = 0, cy = 0.5, pt = 2, inteira = 0, quieto = false }) {
     const c = C[p.id];
     if (!c?.t) return g.cor(g.ret(r.x, r.y, r.w, r.h), [0.08, 0.09, 0.12], al);
     const [an, n] = FILTRO[p.e];
@@ -74,7 +74,7 @@ window.Capas = (g, P) => {
     };
     const q = g.ret(r.x, r.y, r.w, r.h),
       v = c.v;
-    if (v && v.readyState >= 2 && c.on && (c.novo || !c.tv)) {
+    if (v && v.readyState >= 2 && c.on && !quieto && (c.novo || !c.tv)) {
       c.novo = 0;
       try {
         c.tv = g.tex(v, 0, c.tv);

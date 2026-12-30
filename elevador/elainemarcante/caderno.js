@@ -83,21 +83,31 @@ bool vaza(vec2 u,float r){
     DEF +
     `in vec3 P,N,U;out vec4 cor;
 uniform sampler2D pag,grao;uniform sampler2DArrayShadow som;uniform mat4 lvp[4];uniform vec3 ld[4];uniform float lp[4],raio[4];
-uniform vec3 olho;uniform int qual,taps;uniform float tem,semente,escuro,alt;` +
+uniform vec3 olho;uniform vec2 mapa[4];uniform int qual,taps,fino;uniform float tem,semente,escuro,alt;` +
     FURA +
     `
 // a beira da arte se repete em espelho para cobrir a sobra do revestimento
 float beira(float x,float m){if(x<0.)x=m-abs(mod(x,2.*m)-m);if(x>1.)x=1.-(m-abs(mod(x-1.,2.*m)-m));return x;}
-float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float h2(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+// A página é lida mais fina que a tela, em quatro pontos por pixel, e a média é feita nas cores do arquivo, como o navegador
+// faz com uma foto: assim o texto preto não clareia. As inclinações são medidas antes de furar o papel.
+vec2 ax,ay;
+vec3 arte(vec2 u,vec2 k){
+  if(fino==0)return lin(texture(pag,u,-.35).rgb); // no celular, com a folha no ar, uma leitura basta
+  vec2 x=ax*k,y=ay*k,a=x*.125+y*.375,b=x*.375-y*.125;x*=.5;y*=.5;
+  return lin((textureGrad(pag,u+a,x,y).rgb+textureGrad(pag,u-a,x,y).rgb+textureGrad(pag,u+b,x,y).rgb+textureGrad(pag,u-b,x,y).rgb)*.25);
+}
 float luz(int i,vec3 p,vec3 n){
   vec4 q=lvp[i]*vec4(p+n*.0022,1);vec3 c=q.xyz*.5+.5;
   if(c.x<0.||c.x>1.||c.y<0.||c.y>1.)return 1.;c.z=min(c.z,1.);
   // a busca acompanha a inclinação da própria superfície, para o papel não fazer sombra em si mesmo
   mat4 m=lvp[i];vec3 r0=vec3(m[0][0],m[1][0],m[2][0]),r1=vec3(m[0][1],m[1][1],m[2][1]),r2=vec3(m[0][2],m[1][2],m[2][2]);
   float s2=length(r2),nd=max(dot(n,-r2)/s2,.16);vec2 g=clamp(s2*vec2(dot(n,r0)/dot(r0,r0),dot(n,r1)/dot(r1,r1))/nd,-3.,3.);
-  float a=h2(gl_FragCoord.xy+semente*17.+float(i)*7.)*6.283,s=0.;float r=raio[i];
-  for(int k=0;k<taps;k++){float t=a+float(k)*2.399963,d=sqrt((float(k)+.5)/float(taps));vec2 o=r*d*vec2(cos(t),sin(t));s+=texture(som,vec4(c.xy+o,float(i),min(1.,c.z+dot(g,o)-.0009-r*.035)));}
-  return s/float(taps);
+  float a=h2(gl_FragCoord.xy+semente*5.588+float(i)*23.7)*(semente>0.?6.283:.9),s=0.,r=raio[i],f=(abs(g.x)+abs(g.y))*mapa[i].y;
+  int m1=i==0?taps:(taps+1)/2;
+  for(int k=0;k<m1;k++){float t=a+float(k)*2.399963,d=sqrt((float(k)+.5)/float(m1));vec2 o=r*d*vec2(cos(t),sin(t));s+=texture(som,vec4((c.xy+o)*mapa[i].x,float(i),min(1.,c.z+dot(g,o)-.0009-r*.035-f)));}
+  return s/float(m1);
 }
 // o estúdio que se reflete no dourado e no arame: uma janela grande à esquerda e um rebatedor
 vec3 estudio(vec3 d){
@@ -105,15 +115,15 @@ vec3 estudio(vec3 d){
   float f=smoothstep(.1,.0,abs(d.x-.62))*smoothstep(.8,.3,abs(d.y))*step(0.,d.z);
   return vec3(.20,.17,.15)*(.55+.45*d.z)+vec3(1.,.95,.86)*(j*2.6+f*1.1);
 }
-vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 void main(){
+  ax=dFdx(U.xy);ay=dFdy(U.xy);
   vec3 n=normalize(N),v=normalize(olho-P),al=vec3(1);float bri=0.,met=0.,asp=.6,trans=0.;
   if(!gl_FrontFacing&&tipo==1)n=-n;
   if(tipo==4&&P.z<0.)discard;
   if(tipo==1){
     if(vaza(U.xy,.012))discard;
     vec2 px=U.xy;float gx=max(px.x,55.5/1280.);
-    vec3 im=texture(pag,vec2(gx,1.-px.y)).rgb;im=mix(vec3(.985,.92,.75),im,tem);
+    vec3 im=arte(vec2(gx,1.-px.y),vec2(1,-1));im=mix(vec3(.985,.92,.75),im,tem);
     if(gl_FrontFacing)al=im;
     else al=vec3(.95,.86,.695)*(1.-.085*(1.-dot(im,vec3(.3,.6,.1))));
     vec2 w=texture(grao,px*vec2(W,H)*4.6).rg-.5;
@@ -127,7 +137,7 @@ void main(){
       {
         vec2 a=vec2((q.x*1280.-60.)/(1280.-60.),(q.y-.5)*1.049+.5);
         a=vec2(beira(a.x,.0125),beira(a.y,.024));
-        vec3 im=mix(vec3(.36,.02,.03),texture(pag,vec2(a.x,1.-a.y)).rgb,tem);al=im;
+        vec3 im=mix(vec3(.36,.02,.03),arte(vec2(a.x,1.-a.y),vec2(1280./1220.,-1.049)),tem);al=im;
         float ou=smoothstep(.20,.36,im.g/max(im.r,.02))*smoothstep(.66,.52,im.b/max(im.g,.02))*smoothstep(.12,.3,im.r)*tem;
         float br=smoothstep(.55,.8,im.b)*tem;
         met=ou;n=normalize(n+vec3(w,0)*mix(.42,.10,max(ou,br)));bri=mix(.07,1.,ou);asp=mix(.42,.22,ou);
@@ -140,7 +150,7 @@ void main(){
       }
     }else{ // contracapa
       vec2 a=vec2((q.x*1280.-60.)/(1280.-60.),(q.y-.5)*1.049+.5);
-      a=clamp(a,vec2(.006),vec2(.994));al=mix(vec3(.115,.0015,.004),texture(pag,vec2(a.x,1.-a.y)).rgb,tem);
+      a=clamp(a,vec2(.006),vec2(.994));al=mix(vec3(.115,.0015,.004),arte(vec2(a.x,1.-a.y),vec2(1280./1220.,-1.049)),tem);
       n=normalize(n+vec3(w,0)*.34);bri=.06;asp=.42;
     }
   }else if(tipo==3){
@@ -382,23 +392,34 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       const im = new Image();
       im.decoding = 'async';
       im.src = arquivo(i);
+      // a imagem tem 2560 de largura; a placa recebe uma vez e meia o que a tela mostra, já reduzida fora da linha principal
+      const pede = esc * W * dpr * 1.5,
+        larg = pede <= 1290 ? 1280 : pede <= 2000 ? 1920 : 2560;
       im.decode()
-        .then(() => {
+        .then(() =>
+          larg < im.naturalWidth
+            ? createImageBitmap(im, { resizeWidth: larg, resizeHeight: (larg * 9) / 16, resizeQuality: 'high' }).catch(() => im)
+            : im,
+        )
+        .then((im) => {
           p.t = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, p.t);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+          im.close?.();
           gl.generateMipmap(gl.TEXTURE_2D);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-          if (pags.size > 14)
-            for (const [k, q] of [...pags].sort((a, b) => a[1].uso - b[1].uso).slice(0, pags.size - 14))
+          if (pags.size > 9)
+            for (const [k, q] of [...pags].sort((a, b) => a[1].uso - b[1].uso).slice(0, pags.size - 9))
               if (q.t && Math.abs(k - pos) > 2) {
                 gl.deleteTexture(q.t);
                 pags.delete(k);
               }
-          acorda();
+          // só a página que está à vista redesenha o caderno; as vizinhas chegam em silêncio
+          if (voos.length || canto || i === pos || i === pos - 1 || i === 0 || i === ULT) acorda();
+          else p.f = 1;
         })
         .catch(() => pags.delete(i));
       return p;
@@ -428,21 +449,30 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       cy = 0,
       dpr = 1;
     const MAXA = 40;
+    let max = MAXA;
     // em movimento, se os quadros demoram, a resolução cai um degrau: a fluidez vem antes. Parado, volta tudo ao máximo
     const NIVEIS = [
-      [1, 9],
-      [0.8, 6],
-      [0.62, 5],
-      [0.48, 4],
+      [1, 12],
+      [0.85, 9],
+      [0.72, 7],
+      [0.6, 6],
     ];
-    let nivel = 0,
+    const toque = matchMedia('(pointer:coarse)').matches;
+    // o degrau que serviu da última vez já vale na próxima visita
+    const NV = 'caderno-nivel';
+    let nivel = toque ? 1 : 0,
       lentos = 0,
       pw = 0,
       ph = 0;
+    try {
+      nivel = lim(+(localStorage.getItem(NV) ?? nivel) || 0, toque ? 1 : 0, NIVEIS.length - 1);
+    } catch {}
 
     /* ---------- alvos de desenho ---------- */
     let fb = null;
-    const NS = matchMedia('(pointer:coarse)').matches ? 1024 : 1536,
+    const NS = toque ? 1024 : 1536,
+      // em movimento cada luz usa um pedaço menor do mapa: a borda da sombra sai macia, sem chiado, e custa menos
+      NM = toque ? [512, 192, 192, 192] : [768, 224, 224, 224],
       sTex = gl.createTexture(),
       sFb = gl.createFramebuffer();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, sTex);
@@ -483,11 +513,12 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
         return f;
       };
       const F = flutua ? gl.RGBA16F : gl.RGBA8,
-        ms = flutua ? Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, F, gl.SAMPLES)[0] || 0) : 4;
-      const mov = tex(F),
+        FM = flutua ? gl.SRGB8_ALPHA8 : gl.RGBA8,
+        ms = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, FM, gl.SAMPLES)[0] || 0),
+        mov = tex(FM),
         uma = tex(F),
         soma = tex(F),
-        c4 = rb(F, ms),
+        c4 = rb(FM, ms),
         d4 = rb(gl.DEPTH_COMPONENT24, ms),
         d1 = rb(gl.DEPTH_COMPONENT24, 0);
       fb = { w, h, mov, uma, soma, t: [mov, uma, soma], r: [c4, d4, d1] };
@@ -615,7 +646,7 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       }
       return l;
     }
-    function vistaDaLuz(d) {
+    function vistaDaLuz(d, treme) {
       const x = norma(cruz([0, 1, 0.01], d)),
         y = cruz(d, x),
         a = [1e9, 1e9, 1e9],
@@ -632,8 +663,8 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       }
       const s = [0, 1, 2].map((k) => 2 / (b[k] - a[k] + 0.04)),
         o = [0, 1, 2].map((k) => -(a[k] + b[k]) / 2);
-      const jx = (sorte() - 0.5) / NS,
-        jy = (sorte() - 0.5) / NS;
+      const jx = treme ? (sorte() - 0.5) / NS : 0,
+        jy = treme ? (sorte() - 0.5) / NS : 0;
       return new Float32Array([
         x[0] * s[0],
         y[0] * s[1],
@@ -679,41 +710,43 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
         // a primeira folha que descansa à direita e a última que descansa à esquerda
         d = ar.length ? Math.max(...voos.map((v) => v.fim)) : pos,
         e = ar.length ? Math.min(...ar) - 1 : pos - 1;
+      // da frente para o fundo: o que fica coberto nem chega a ser pintado
+      t(4, mArame, [0, 0, 0, 0], null, 0, 18);
+      for (const v of voos) if (v.i) t(1, mFolha, [v.p, zDir(v.i), zEsq(v.i), v.arr], v.i);
+      const r = Math.max(d, 1);
+      if (r < ULT - 0.5) {
+        t(1, mFolha, [0, zDir(r), zEsq(r), 0], r, 0, 0, d === pos && !voos.length ? [canto, 1] : [0, 0]);
+        if (r < ULT - 1) t(3, mMiolo, [1, TB, zDir(r + 1), 0], null);
+      }
+      if (e >= 1) {
+        t(1, mFolha, [1, zDir(e), zEsq(e), 0], e);
+        if (e > 1) t(3, mMiolo, [-1, TB, zEsq(e - 1), 0], null);
+      }
+      const capaNoAr = voos.find((v) => v.i === 0);
+      t(2, mCapa, [capaNoAr ? capaNoAr.p : d === 0 ? espia : 1, zDir(0) - T, TB, 0], 0, 0);
+      t(2, mCapa, [0, 0, 0, 0], ULT, 1); // contracapa, na mesa
       if (comCor) {
         gl.depthMask(false);
         t(0, mMesa, [0, 0, 0, 0], null);
         gl.depthMask(true);
       }
-      t(2, mCapa, [0, 0, 0, 0], ULT, 1); // contracapa, na mesa
-      const capaNoAr = voos.find((v) => v.i === 0);
-      t(2, mCapa, [capaNoAr ? capaNoAr.p : d === 0 ? espia : 1, zDir(0) - T, TB, 0], 0, 0);
-      const r = Math.max(d, 1);
-      if (r < ULT - 0.5) {
-        if (r < ULT - 1) t(3, mMiolo, [1, TB, zDir(r + 1), 0], null);
-        t(1, mFolha, [0, zDir(r), zEsq(r), 0], r, 0, 0, d === pos && !voos.length ? [canto, 1] : [0, 0]);
-      }
-      if (e >= 1) {
-        if (e > 1) t(3, mMiolo, [-1, TB, zEsq(e - 1), 0], null);
-        t(1, mFolha, [1, zDir(e), zEsq(e), 0], e);
-      }
-      for (const v of voos) if (v.i) t(1, mFolha, [v.p, zDir(v.i), zEsq(v.i), v.arr], v.i);
-      t(4, mArame, [0, 0, 0, 0], null, 0, 18);
     }
     function pinta(n, jx, jy) {
       const L = luzes(n),
-        M = L.map((l) => vistaDaLuz(l[0]));
+        M = L.map((l) => vistaDaLuz(l[0], n !== null)),
+        lado = (i) => (n === null ? NM[i] : NS);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       gl.disable(gl.CULL_FACE);
       gl.useProgram(somb.p);
       gl.bindFramebuffer(gl.FRAMEBUFFER, sFb);
-      gl.viewport(0, 0, NS, NS);
       gl.colorMask(false, false, false, false);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.5, 2);
       for (let i = 0; i < 4; i++) {
         gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, sTex, 0, i);
         gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.viewport(0, 0, lado(i), lado(i));
         gl.uniformMatrix4fv(somb.u.vp, false, M[i]);
         pecas(somb, false);
       }
@@ -744,7 +777,12 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
         u.raio,
         L.map((l) => l[2]),
       );
+      gl.uniform2fv(
+        u.mapa,
+        L.flatMap((l, i) => [lado(i) / NS, n === null ? 1 / lado(i) : 0]),
+      );
       gl.uniform1i(u.taps, n === null ? NIVEIS[nivel][1] : 3);
+      gl.uniform1i(u.fino, n === null && toque ? 0 : 1);
       gl.uniform1f(u.semente, n === null ? 0 : (n % 61) + 1);
       gl.uniform1f(u.escuro, escuro() ? 1 : 0);
       gl.uniform1f(u.alt, n === null ? ph : fb.h);
@@ -788,7 +826,7 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       amostras = 0;
     }
     function refina() {
-      pinta(amostras, espalha(amostras + 1, 2) - 0.5, espalha(amostras + 1, 3) - 0.5);
+      pinta(amostras, (espalha(amostras + 1, 2) - 0.5) * 0.9, (espalha(amostras + 1, 3) - 0.5) * 0.9);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb.fsoma);
       if (!amostras) gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
@@ -869,17 +907,45 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       if (passo(dt)) {
         if (!parado && foi > 0) {
           lentos = Math.max(0, lentos + (foi > 0.12 ? 2 : foi > 0.024 ? 1 : -0.5));
-          if (lentos > 6 && nivel < NIVEIS.length - 1) ((lentos = 0), nivel++);
+          if (lentos > 6 && nivel < NIVEIS.length - 1) {
+            lentos = 0;
+            nivel++;
+            try {
+              localStorage.setItem(NV, nivel);
+            } catch {}
+          }
         }
         parado = 0;
         mexendoAgora();
       } else {
         if (!parado++) mexendoAgora();
-        if (!flutua || amostras >= MAXA) return;
+        // com a página rolando, o acabamento espera: a placa fica livre para a rolagem
+        if (rolando) return;
+        // aparelho mais lento: para antes, quando a diferença já não se vê
+        if (amostras > 1 && foi > 0.045) max = Math.min(max, 16);
+        if (!flutua || amostras >= max) {
+          [pos + 1, pos + 2].forEach(pagina);
+          return;
+        }
         refina();
       }
       quadroId = requestAnimationFrame(laco);
     }
+    let rolando = 0;
+    addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(rolando);
+        rolando = setTimeout(() => {
+          rolando = 0;
+          if (visivel && !quadroId) {
+            antes = performance.now();
+            quadroId = requestAnimationFrame(laco);
+          }
+        }, 160);
+      },
+      { passive: true },
+    );
     function acorda() {
       parado = 0;
       if (visivel && !quadroId) {
@@ -894,7 +960,7 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       const de = pos,
         para = n > de;
       pos = n;
-      [n, n + 1, n - 1, n + 2].forEach(pagina);
+      [n, n + 1, n - 1].forEach(pagina);
       if (modo === 'auto' || calmo.matches) {
         voos = [];
       } else {
@@ -932,7 +998,7 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
         baixo = Math.round(a.width * 0.09 + 18);
       lg = l;
       at = Math.round(a.height + cima + baixo);
-      dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (lg * at)));
+      dpr = Math.min(devicePixelRatio || 1, 3, Math.sqrt(4.2e6 / (lg * at)));
       tela.style.width = lg + 'px';
       tela.style.height = at + 'px';
       tela.style.left = -q.left + 'px';
@@ -993,6 +1059,11 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       const [x, y] = local(e);
       dedo = { id: e.pointerId, x, y, x0: x, y0: y, v: null, t: e.timeStamp, vx: 0 };
     });
+    const levanta = (v) => {
+      if (v === querCanto) return;
+      querCanto = v;
+      acorda();
+    };
     addEventListener('pointermove', (e) => {
       const [x, y] = local(e);
       if (dedo && dedo.id === e.pointerId) {
@@ -1036,16 +1107,17 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
       }
       if (e.pointerType !== 'mouse') return;
       const r = alvo.getBoundingClientRect();
-      if (e.clientY < r.top - 160 || e.clientY > r.bottom + 160) {
-        if (querGiro[0] || querGiro[1]) ((querGiro = [0, 0]), acorda());
-        return;
-      }
-      querGiro = [lim((e.clientX / innerWidth) * 2 - 1, -1, 1), lim(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1)];
+      const perto = e.clientY > r.top - 160 && e.clientY < r.bottom + 160;
+      // fechado, o caderno acompanha o mouse de leve; aberto, fica quieto para a leitura
+      if (perto && !pos && !voos.length) {
+        querGiro = [lim((e.clientX / innerWidth) * 2 - 1, -1, 1), lim(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1)];
+        acorda();
+      } else if (querGiro[0] || querGiro[1]) ((querGiro = [0, 0]), acorda());
+      if (!perto) return;
       const t = e.target === alvo ? toca(x, y) : null,
         borda = t && t[0] > 0.9 && t[0] < 1.03 && pos < ULT;
       alvo.classList.toggle('vira', !!borda);
-      querCanto = borda && pos > 0 && !voos.length ? 1 : 0;
-      acorda();
+      levanta(borda && pos > 0 && !voos.length ? 1 : 0);
     });
     const larga = (e) => {
       if (!dedo || dedo.id !== e.pointerId) return;
@@ -1059,7 +1131,7 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
         v.para = v.para ? segue : !segue;
         v.rit = 1.45 / DUR;
         pos = v.para ? v.i + 1 : v.i;
-        [pos + 1, pos + 2, pos - 1].forEach(pagina);
+        [pos + 1, pos - 1].forEach(pagina);
         aoMudar(pos);
         acorda();
         return;
@@ -1074,9 +1146,8 @@ void main(){vec4 x=texture(a,u*ea)*ma;if(modo==1){c=x;return;}if(mb>0.)x+=textur
     addEventListener('pointerup', larga);
     addEventListener('pointercancel', larga);
     alvo.addEventListener('pointerleave', () => {
-      querCanto = 0;
+      levanta(0);
       alvo.classList.remove('vira');
-      acorda();
     });
     // dois dedos para o lado, no touchpad: um gesto, uma folha
     let roda = 0,

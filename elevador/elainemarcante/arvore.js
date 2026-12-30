@@ -179,13 +179,19 @@
     ceu,
     aceso,
     peca = {};
+  // Num celular que não acompanha, a árvore passa a ser desenhada um pouco menos fina, e o aparelho lembra disso
+  let nitidez = 2,
+    lentas = 0;
+  try {
+    nitidez = +localStorage.getItem('arvore-nitidez') || 2;
+  } catch {}
   function medir() {
     const pw = $('palco').clientWidth,
       ph = $('sonda').offsetHeight;
     if (!pw || !ph) return;
     W = pw;
     H = ph;
-    D = Math.min(devicePixelRatio || 1, 2);
+    D = Math.min(devicePixelRatio || 1, nitidez);
     HC = $('palco').clientHeight;
     tela.width = W * D;
     tela.height = HC * D;
@@ -499,6 +505,15 @@
   function passoAnim(t) {
     rodando = 0;
     if (lista()) return;
+    if (toque.matches && nitidez > 1.5) {
+      lentas = Math.max(0, lentas + (t - antes > 25 ? 1 : -0.5));
+      if (lentas > 16) {
+        nitidez = 1.5;
+        try {
+          localStorage.setItem('arvore-nitidez', nitidez);
+        } catch {}
+      }
+    }
     const alvo = alvoP(rola()),
       real = lim(t - antes, 8, 400) / 1000,
       dt = lim(t - antes, 8, 50);
@@ -528,6 +543,11 @@
     if (espera === 1 && !visto) libera();
     if ((pos !== alvo || perna !== pa || brilho !== luz || (brilho === 1 && !visto)) && visivel())
       rodando = requestAnimationFrame(passoAnim);
+    else if (D > nitidez) {
+      // parada, ninguém vê a troca
+      medir();
+      desenha();
+    }
   }
   // Na folga da base a árvore não sai do lugar, mas a primeira volta do traço vai se preenchendo com a rolagem
   const pernaDe = () => lim(rola() / (FOLGA || 1));
@@ -1189,8 +1209,9 @@
   $('modo').onclick = () => modo(!lista());
 
   // ---------- E-book e apresentação ----------
-  const pag = (n, i, t) =>
-    `<div><img src="e/${n}.jpg" ${i > 1 ? 'loading="lazy"' : ''} width="1280" height="720" alt="${t}" data-i="${i}"></div>`;
+  // e/g guarda as páginas em alta, para o caderno e para a tela cheia
+  const pag = (n, i, t, arq = `g/${n}.webp`) =>
+    `<div><img src="e/${arq}" ${i > 1 ? 'loading="lazy"' : ''} width="1280" height="720" alt="${t}" data-i="${i}"></div>`;
   const de = () => (en() ? 'of' : 'de'),
     altLivro = (i) => `E-book, ${en() ? 'page' : 'página'} ${i + 1}`;
   function fita(el, ant, prox, num, aoMudar) {
@@ -1260,11 +1281,11 @@
   const deitaFita = () => {
       $('livro').className = 'fita';
       $('livro').removeAttribute('role');
-      $('livro').innerHTML = LIVRO.map((n, i) => pag(n, i, altLivro(i))).join('');
+      $('livro').innerHTML = LIVRO.map((n, i) => pag(n, i, altLivro(i), n + '.jpg')).join('');
       return fita($('livro'), $('la'), $('lp'), $('ln'), capitulo);
     },
     caderno = window.CADERNO?.($('livro'), {
-      arquivo: (i) => `e/${LIVRO[i]}.jpg`,
+      arquivo: (i) => `e/g/${LIVRO[i]}.webp`,
       aoMudar: (i) => {
         $('ln').textContent = $('ln2').textContent = `${i + 1} ${de()} ${LIVRO.length}`;
         $('la').disabled = i < 1;

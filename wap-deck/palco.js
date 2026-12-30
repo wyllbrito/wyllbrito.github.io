@@ -566,7 +566,15 @@
     },
     { rootMargin: '5% 0px' },
   ).observe(deck);
-  addEventListener('scroll', () => visivel && mira(), { passive: true });
+  let rolou = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      rolou = agora();
+      if (visivel) mira();
+    },
+    { passive: true },
+  );
   let espera = 0;
   const reve = () => {
     clearTimeout(espera);
@@ -585,7 +593,13 @@
   addEventListener('load', () => {
     if (vivo && marcos.some((m) => '#' + m.id === location.hash))
       vaiPara(passos.findIndex((p) => p.c === marcos.find((m) => '#' + m.id === location.hash).dono));
-    setTimeout(() => vivo && visivel && chama3d(), 3500);
+    // a peça em 3D é montada quando a pessoa para um instante, nunca no meio da rolagem
+    const quieto = () => {
+      if (!vivo || !visivel) return;
+      if (agora() - rolou < 350) setTimeout(quieto, 200);
+      else chama3d();
+    };
+    setTimeout(quieto, 1800);
   });
   // o menu das partes leva direto à cena, sem passar por todas as outras
   document.getElementById('partes').addEventListener(
